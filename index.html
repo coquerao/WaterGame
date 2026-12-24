@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ringtide</title>
+  <meta name="claude:search" content="Ringtide is an arcade game inside a plastic water toy from the eighties. Two rubber buttons squirt water jets to land rings on pegs, a middle button fires special powers, and five bosses fight back. Like a handheld water ring toss crossed with pinball: combos, multi-ring fever, challenges, 20 tanks in five underwater worlds.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="The water toy from your childhood fights back. Two rubber buttons, one secret power, five bosses. Play free in your browser.">
+  <meta property="og:title" content="Ringtide: the water toy that fights back">
+  <meta property="og:description" content="Two rubber buttons, one secret power, five bosses. Play free in your browser.">
+  <meta property="og:image" content="assets/share.jpg">
+  <meta name="theme-color" content="#0b5fa8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ringtide">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/pages.css">
+</head>
+<body>
+  <canvas aria-label="The water toy"></canvas>
+  <div id="ui"></div>
+  <p class="loading">Filling the tank...</p>
+  <noscript>Ringtide needs JavaScript to make waves.</noscript>
+  <script>
+    // If the game cannot start, say why instead of showing an empty tank.
+    const sorry = (reason) => { if (!document.body.classList.contains('is-ready')) document.querySelector('.loading').textContent = `The tank is leaking: ${reason}`; };
+    addEventListener('error', ({ message }) => sorry(message || 'a file did not load'), true);
+    addEventListener('unhandledrejection', ({ reason }) => sorry(reason?.message ?? reason));
+  </script>
+  <script type="module" src="src/app/main.js"></script>
+</body>
+</html>

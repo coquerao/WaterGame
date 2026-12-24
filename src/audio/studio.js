@@ -1,0 +1,81 @@
+/** The mixing desk: a room with echo, a compressor against distortion, and a big soft filter to put the music under water. */
+const ROOM_SECONDS = 1.9;
+const OPEN = 19000;
+const MUFFLED = 420;
+
+function roomSound(context) {
+  const length = Math.round(context.sampleRate * ROOM_SECONDS);
+  const buffer = context.createBuffer(2, length, context.sampleRate);
+  for (const channel of [0, 1]) {
+    const samples = buffer.getChannelData(channel);
+    for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3.4;
+  }
+  return buffer;
+}
+
+export class Studio {
+  #context; #volume; #room; #filter; #pump;
+  music; effects;
+
+  constructor(context) {
+    this.#context = context;
+    const gain = (value, to) => {
+      const node = context.createGain();
+      node.gain.value = value;
+      if (to) node.connect(to);
+      return node;
+    };
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -13;
+    limiter.knee.value = 8;
+    limiter.ratio.value = 9;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.17;
+    limiter.connect(gain(0.84, context.destination));
+    this.#volume = gain(1, limiter);
+    this.#room = context.createConvolver();
+    this.#room.buffer = roomSound(context);
+    this.#room.connect(gain(0.9, this.#volume));
+
+    this.music = gain(0.52, this.#volume);
+    this.effects = gain(0.95, this.#volume);
+    this.effects.connect(gain(0.17, this.#room));
+    this.#filter = context.createBiquadFilter();
+    this.#filter.type = 'lowpass';
+    this.#filter.frequency.value = OPEN;
+    this.#filter.connect(this.music);
+    this.#pump = gain(1, this.#filter);
+  }
+
+  /** Somewhere to play into. @param ducks whether it makes room for the kick drum */
+  channel({ level = 1, room = 0.15, ducks = false } = {}) {
+    const context = this.#context;
+    const node = context.createGain();
+    const send = context.createGain();
+    node.gain.value = level;
+    send.gain.value = room;
+    node.connect(ducks ? this.#pump : this.#filter);
+    node.connect(send).connect(this.#room);
+    return {
+      node,
+      fadeTo: (value, seconds) => node.gain.setTargetAtTime(value, context.currentTime, seconds / 3),
+      close: () => { node.disconnect(); send.disconnect(); },
+    };
+  }
+
+  /** The kick drum pushes the rest of the band away for a moment: that is what makes it pump. */
+  duck(time, seconds) {
+    this.#pump.gain.setTargetAtTime(0.5, time, 0.006);
+    this.#pump.gain.setTargetAtTime(1, time + 0.05, seconds / 3);
+  }
+
+  /** @param depth 0 = in the open air, 1 = deep under water */
+  submerge(depth, seconds = 0.35) {
+    this.#filter.frequency.setTargetAtTime(OPEN * (MUFFLED / OPEN) ** depth, this.#context.currentTime, seconds / 3);
+  }
+
+  set volumes({ music, effects }) {
+    this.music.gain.setTargetAtTime(0.52 * music ** 2, this.#context.currentTime, 0.04);
+    this.effects.gain.setTargetAtTime(0.95 * effects ** 2, this.#context.currentTime, 0.04);
+  }
+}

@@ -1,0 +1,110 @@
+/**
+ * Every sound that is not music. Add an entry and play it with band.effect('name', options).
+ * A sound gets a kit: { note, slide, hiss, tones, time } where `tones` are high notes that fit the music right now.
+ */
+const around = (value, part) => value * (1 + (Math.random() * 2 - 1) * part); // no sound is ever exactly the same twice
+
+const run = (kit, name, steps, { gap = 0.06, seconds = 0.18, loudness = 0.8 } = {}) => steps.forEach((step, i) => kit.note(name, { late: i * gap, seconds, midi: step, loudness }));
+
+export const EFFECTS = {
+  // the toy
+  squeak({ slide, hiss }, { power = 1 }) {
+    const pitch = around(720, 0.12);
+    slide({ seconds: 0.055, level: 0.24, from: pitch, to: pitch * 1.75, type: 'triangle' });
+    slide({ late: 0.05, seconds: 0.07, level: 0.168, from: pitch * 1.6, to: pitch * 1.15, type: 'triangle' });
+    hiss({ seconds: 0.12 + 0.22 * power, level: 0.42 + 0.34 * power, from: 500, to: 2300, q: 0.7, attack: 0.02 });
+    slide({ seconds: 0.11, level: 0.5 * power, from: 170, to: 80 });
+  },
+  release({ slide }) { slide({ seconds: 0.07, level: 0.143, from: around(1250, 0.1), to: 760, type: 'triangle' }); },
+  bubble({ slide }) { const pitch = around(620, 0.4); slide({ seconds: 0.07, level: 0.09, from: pitch, to: pitch * 2.1 }); },
+  wall({ slide }) { slide({ seconds: 0.05, level: 0.216, from: around(430, 0.1), to: 280, type: 'triangle' }); },
+  floor({ slide }) { slide({ seconds: 0.06, level: 0.096, from: around(260, 0.1), to: 170, type: 'triangle' }); },
+  tip({ slide }) { for (const [ratio, level] of [[1, 0.27], [2.76, 0.14]]) slide({ seconds: 0.13, level, from: around(1500, 0.05) * ratio }); },
+  nudge({ slide, hiss }) { slide({ seconds: 0.16, level: 0.6, from: 150, to: 70 }); hiss({ seconds: 0.25, level: 0.21, from: 900, to: 300 }); },
+
+  // rings: the higher the combo, the higher the bell
+  hook({ note, slide, hiss, tones }, { combo = 1, isMatch = false }) {
+    const step = Math.min(tones.length - 3, combo + 1);
+    slide({ seconds: 0.09, level: 0.34, from: 260, to: 720 });
+    hiss({ seconds: 0.1, level: 0.12, type: 'highpass', from: 5000 });
+    note('bell', { seconds: 0.5, midi: tones[step], loudness: 1 });
+    note('bell', { late: 0.06, seconds: 0.5, midi: tones[step + 1], loudness: 0.7 });
+    if (isMatch) note('bell', { late: 0.12, seconds: 0.7, midi: tones[step + 2], loudness: 0.8 });
+  },
+  nearMiss({ slide }) { slide({ late: 0.02, seconds: 0.26, level: 0.18, from: 640, to: 340, type: 'triangle' }); },
+  pegFull(kit) { run(kit, 'super', kit.tones.slice(1, 6), { gap: 0.055, seconds: 0.16, loudness: 0.8 }); kit.hiss({ seconds: 0.9, level: 0.15, type: 'highpass', from: 6000 }); },
+  comboLost({ slide }) { slide({ seconds: 0.3, level: 0.216, from: 420, to: 150, type: 'triangle' }); },
+  ringIn({ slide }) { slide({ seconds: 0.12, level: 0.216, from: 900, to: 260 }); },
+  bump({ slide, note, tones }) {
+    slide({ seconds: 0.18, level: 0.612, from: 130, to: 430, bend: 0.06, type: 'triangle' });
+    note('marimba', { seconds: 0.12, midi: tones[Math.floor(Math.random() * 4)], loudness: 0.9 });
+  },
+  pop({ slide, hiss }) { hiss({ seconds: 0.09, level: 0.672, from: 1900, to: 600 }); slide({ seconds: 0.2, level: 0.512, from: 620, to: 90 }); },
+
+  // surprises
+  powerGot(kit) { run(kit, 'glass', [0, 2, 4, 6].map((i) => kit.tones[i]), { gap: 0.05, seconds: 0.24 }); kit.slide({ seconds: 0.14, level: 0.22, from: 420, to: 1300 }); },
+  magnet({ slide }) { for (const late of [0, 0.12, 0.24]) slide({ late, seconds: 0.34, level: 0.13, from: 90, to: 360, type: 'sawtooth' }); },
+  geyser({ slide, hiss }) { hiss({ seconds: 1.2, level: 0.55, from: 260, to: 3800, q: 0.5, attack: 0.12 }); slide({ seconds: 0.9, level: 0.38, from: 55, to: 210 }); },
+  slow({ slide }) { for (const from of [880, 1108]) slide({ seconds: 1, level: 0.12, from, to: from / 4, type: 'triangle' }); },
+  thunder({ slide, hiss }) {
+    hiss({ seconds: 0.07, level: 0.91, type: 'highpass', from: 3000 });
+    hiss({ late: 0.05, seconds: 1.1, level: 0.65, from: 700, to: 90, q: 0.4 });
+    slide({ seconds: 0.35, level: 0.416, from: 1700, to: 60, type: 'sawtooth' });
+  },
+  twins({ slide }) { for (const late of [0, 0.1]) slide({ late, seconds: 0.15, level: 0.24, from: 380, to: 900, type: 'triangle' }); },
+  rainbow(kit) { run(kit, 'bell', kit.tones.slice(0, 8), { gap: 0.045, seconds: 0.3, loudness: 0.75 }); },
+  powerEnd({ slide }) { slide({ seconds: 0.2, level: 0.144, from: 620, to: 310, type: 'triangle' }); },
+  challenge(kit) { for (const late of [0, 0.14, 0.28]) kit.note('brass', { late, seconds: 0.1, midi: kit.tones[late ? 2 : 0] - 12, loudness: 1.1 }); kit.note('brass', { late: 0.42, seconds: 0.4, midi: kit.tones[3] - 12, loudness: 1.2 }); },
+  challengeWon(kit) { run(kit, 'brass', [0, 1, 2, 3, 4].map((i) => kit.tones[i]), { gap: 0.07, seconds: 0.15, loudness: 1 }); kit.note('super', { late: 0.36, seconds: 0.6, midi: kit.tones[5], loudness: 1 }); },
+  challengeLost({ slide }) { for (const [late, from] of [[0, 392], [0.16, 330], [0.32, 262]]) slide({ late, seconds: 0.2, level: 0.13, from, to: from * 0.94, type: 'triangle' }); },
+  fever(kit) {
+    kit.hiss({ seconds: 0.9, level: 0.32, from: 400, to: 9000, q: 1.2, attack: 0.7 });
+    for (let i = 0; i < 12; i++) kit.note('super', { late: i * 0.055, seconds: 0.07, midi: kit.tones[i % 4] + 12 * Math.floor(i / 8), loudness: 0.75 });
+    for (const step of [0, 2, 4]) kit.note('super', { late: 0.7, seconds: 0.8, midi: kit.tones[step], loudness: 0.9 });
+    kit.hiss({ late: 0.7, seconds: 1.4, level: 0.35, type: 'highpass', from: 5000 });
+  },
+  fish({ slide }) { slide({ seconds: 0.09, level: 0.22, from: 760, to: 1500 }); slide({ late: 0.07, seconds: 0.09, level: 0.17, from: 1150, to: 2100 }); },
+
+  // bosses
+  duckWarn({ slide }) { for (const late of [0, 0.17]) { slide({ late, seconds: 0.14, level: 0.3, from: 560, to: 380, type: 'sawtooth' }); slide({ late, seconds: 0.14, level: 0.2, from: 830, to: 590, type: 'square' }); } },
+  octopusWarn({ slide }) { slide({ seconds: 0.65, level: 0.26, from: 210, to: 520, type: 'sawtooth', bend: 0.3 }); slide({ seconds: 0.65, level: 0.2, from: 214, to: 534, type: 'triangle', bend: 0.3 }); },
+  crabWarn({ hiss }) { for (let i = 0; i < 5; i++) hiss({ late: i * 0.11, seconds: 0.045, level: 0.5, from: 2300, q: 3 }); },
+  drainWarn({ slide }) { for (let i = 0; i < 6; i++) slide({ late: i * 0.1, seconds: 0.12, level: 0.32, from: 95 + (i % 2) * 40, to: 200 + (i % 3) * 60 }); },
+  anglerWarn({ slide }) { for (const from of [73, 77, 110]) slide({ seconds: 0.95, level: 0.22, from, to: from * 1.5, type: 'sawtooth', attack: 0.3 }); },
+  bossAttack({ slide, hiss }) { hiss({ seconds: 0.5, level: 0.504, from: 1500, to: 180, q: 0.5 }); slide({ seconds: 0.35, level: 0.56, from: 190, to: 45 }); },
+  bossHit({ slide, hiss }) { const pitch = around(330, 0.2); slide({ seconds: 0.1, level: 0.714, from: pitch, to: pitch * 0.4, type: 'square' }); hiss({ seconds: 0.07, level: 0.63, from: 1100 }); },
+  boom({ slide, hiss }) {
+    slide({ seconds: 0.55, level: 0.945, from: 230, to: 34, bend: 0.3 });
+    hiss({ seconds: 0.6, level: 0.675, from: 2600, to: 120, q: 0.4 });
+    hiss({ seconds: 0.05, level: 0.675, type: 'highpass', from: 4000 });
+  },
+  bossAngry({ slide, hiss }) { for (const from of [98, 104, 147, 196]) slide({ seconds: 1.1, level: 0.2, from, to: from * 2, type: 'sawtooth', bend: 0.8, attack: 0.08 }); hiss({ seconds: 1.1, level: 0.24, from: 300, to: 5000, attack: 0.8 }); },
+  bossDown({ slide, hiss }) {
+    for (let i = 0; i < 7; i++) { const late = i * 0.17 + Math.random() * 0.05; slide({ late, seconds: 0.4, level: 0.45, from: around(240, 0.4), to: 35, bend: 0.25 }); hiss({ late, seconds: 0.4, level: 0.4, from: around(2200, 0.5), to: 150, q: 0.5 }); }
+    slide({ seconds: 1.5, level: 0.14, from: 900, to: 60, type: 'sawtooth' });
+  },
+  swallow({ slide }) { slide({ seconds: 0.3, level: 0.36, from: 460, to: 70 }); slide({ late: 0.24, seconds: 0.12, level: 0.3, from: 120, to: 260 }); },
+  burp({ slide }) { for (const late of [0, 0.09, 0.18, 0.27]) slide({ late, seconds: 0.13, level: 0.34, from: 120 - late * 90, to: 72, type: 'sawtooth' }); },
+
+  // the round
+  ready({ slide }) { slide({ seconds: 0.12, level: 0.44, from: 523, type: 'triangle' }); },
+  go(kit) { for (const step of [0, 2, 3]) kit.note('super', { seconds: 0.4, midi: kit.tones[step], loudness: 0.9 }); kit.hiss({ seconds: 0.7, level: 0.22, type: 'highpass', from: 6000 }); },
+  tick({ slide }, { left = 9 }) { slide({ seconds: 0.05, level: 0.408, from: left < 4 ? 1480 : 1040, type: 'square' }); },
+  buzzer({ slide }) { for (const from of [185, 233]) slide({ seconds: 0.7, level: 0.2, from, to: from * 0.96, type: 'sawtooth' }); },
+  drama({ hiss, slide }) { for (let i = 0; i < 16; i++) hiss({ late: i * 0.045, seconds: 0.06, level: 0.07 + i * 0.012, from: 420, q: 0.7 }); slide({ seconds: 0.9, level: 0.1, from: 220, to: 880, type: 'triangle', attack: 0.5 }); },
+  saved(kit) { run(kit, 'super', [0, 3, 5].map((i) => kit.tones[i]), { gap: 0.09, seconds: 0.2, loudness: 1 }); },
+  won(kit) {
+    const tune = [[0, 0.13, 0], [0.14, 0.13, 0], [0.28, 0.13, 0], [0.42, 0.42, 2], [0.86, 0.13, 1], [1, 1.2, 4]];
+    for (const [late, seconds, step] of tune) for (const [instrument, shift] of [['brass', 0], ['super', 0], ['bell', 12]]) kit.note(instrument, { late, seconds, midi: kit.home[step] + shift, loudness: 0.8 });
+    for (const step of [0, 1, 2, 3]) kit.note('super', { late: 1, seconds: 1.4, midi: kit.home[step] - 12, loudness: 0.6 });
+    kit.hiss({ late: 1, seconds: 1.8, level: 0.3, type: 'highpass', from: 5000 });
+  },
+  lost(kit) { [[0, 4], [0.24, 3], [0.48, 1], [0.76, 0]].forEach(([late, step], i) => kit.note('brass', { late, seconds: i === 3 ? 0.9 : 0.2, midi: kit.home[step] - 12 - (i === 3 ? 1 : 0), loudness: 1 })); },
+
+  // menus
+  click({ slide }) { slide({ seconds: 0.05, level: 0.32, from: 640, to: 1050, type: 'triangle' }); },
+  back({ slide }) { slide({ seconds: 0.06, level: 0.28, from: 900, to: 520, type: 'triangle' }); },
+  star(kit, { index = 0 }) { for (const extra of [0, 2]) kit.note('bell', { seconds: 0.8, midi: kit.home[index + extra] + 12, loudness: 1 }); kit.slide({ seconds: 0.1, level: 0.3, from: 300, to: 900 }); kit.hiss({ seconds: 0.4, level: 0.14, type: 'highpass', from: 7000 }); },
+  unlock(kit) { run(kit, 'bell', [0, 1, 2, 3, 4, 5].map((i) => kit.home[i] + 12), { gap: 0.07, seconds: 0.5, loudness: 0.9 }); },
+  wash({ hiss, slide }) { hiss({ seconds: 1.5, level: 0.5, from: 250, to: 2600, q: 0.45, attack: 0.5 }); for (let i = 0; i < 9; i++) slide({ late: 0.15 + i * 0.09, seconds: 0.09, level: 0.09, from: around(500, 0.4), to: around(1300, 0.3) }); },
+};

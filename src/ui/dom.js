@@ -1,0 +1,21 @@
+/** A tiny helper to build HTML: h('button', { class: 'big', onclick }, 'Splash!'). Text is always escaped. */
+import { icon } from './icons.js';
+
+export function h(tag, props = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else element.setAttribute(name, value === true ? '' : value);
+  }
+  element.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+  return element;
+}
+
+export const button = (label, onclick, { kind = '', picture = null, sound = 'click' } = {}) => h('button', { type: 'button', class: `button ${kind}`, onclick, 'data-sound': sound }, picture && icon(picture), h('span', {}, label));
+/** A small round button with only a picture; the label is for screen readers. */
+export const roundButton = (label, onclick, picture, { kind = '', sound = 'click' } = {}) => h('button', { type: 'button', class: `round ${kind}`, onclick, 'aria-label': label, title: label, 'data-sound': sound }, icon(picture));
+
+export const stars = (count, most = 3) => h('span', { class: 'stars', role: 'img', 'aria-label': `${count} of ${most} stars` }, Array.from({ length: most }, (_, i) => icon('star', i < count ? 'lit' : '')));
+
+export const digits = (number) => Math.round(number).toLocaleString('en-US');

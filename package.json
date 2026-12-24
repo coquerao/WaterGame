@@ -1,0 +1,12 @@
+{
+  "name": "ringtide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The water toy from your childhood fights back: rings, jets, bosses and pinball madness.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test 'tests/*.test.js'"
+  },
+  "engines": { "node": ">=20" }
+}

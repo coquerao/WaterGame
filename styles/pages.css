@@ -1,0 +1,85 @@
+/* The menus. They live inside the glass of the toy. */
+.pages { left: calc(var(--middle) - 4.75 * var(--unit)); top: calc(var(--zero) - 15.2 * var(--unit)); width: calc(9.5 * var(--unit)); height: calc(15 * var(--unit)); }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.55 * var(--unit)); padding: calc(.5 * var(--unit)); font-size: calc(.52 * var(--unit)); text-align: center; }
+.page.pause-page { gap: calc(.4 * var(--unit)); }
+.page h2 { font: calc(1.15 * var(--unit))/1.05 "Titan One"; -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; filter: drop-shadow(0 .06em 0 var(--ink)); }
+.page p { text-shadow: 0 1px 3px rgb(0 0 0 / .6); font-weight: 800; }
+.page nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(.36 * var(--unit)); width: calc(7 * var(--unit)); }
+.page .row { display: flex; gap: calc(.3 * var(--unit)); justify-content: space-between; align-items: center; }
+.icon { width: 1.15em; aspect-ratio: 1; fill: currentColor; flex: none; }
+
+.button, .round { --face: #27b7ff; --side: #0b6db8; border: 0; color: white; cursor: pointer; font: calc(.66 * var(--unit))/1.1 "Titan One"; background: radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / .75), transparent 60%), var(--face);
+  box-shadow: 0 calc(.18 * var(--unit)) 0 var(--side), 0 calc(.3 * var(--unit)) calc(.5 * var(--unit)) rgb(0 0 0 / .35), inset 0 -2px 3px rgb(0 0 0 / .2); text-shadow: 0 .08em 0 var(--side); transition: transform .12s, box-shadow .12s, filter .2s; }
+.button { display: flex; align-items: center; justify-content: center; gap: .4em; width: 100%; min-height: calc(1.35 * var(--unit)); padding: .3em .7em; border-radius: 99px; }
+.button.main { --face: #ffc21a; --side: #c26a00; font-size: calc(.86 * var(--unit)); min-height: calc(1.65 * var(--unit)); }
+.button.pink { --face: #ff4fa3; --side: #a81560; }
+.button.quiet { --face: #7f86a8; --side: #474c6d; }
+.round { flex: none; width: calc(1.5 * var(--unit)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; --face: #8b5cf6; --side: #4a21a8; padding: 0; }
+.round .icon { width: 58%; }
+.round.small { width: calc(1.25 * var(--unit)); }
+.round.pause { --face: rgb(20 10 60 / .45); --side: rgb(20 10 60 / .5); }
+.off { filter: saturate(.3) brightness(.65); }
+.button:active, .round:active { transform: translateY(calc(.14 * var(--unit))) scale(.98); box-shadow: 0 calc(.04 * var(--unit)) 0 var(--side); }
+:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+.stars { display: inline-flex; gap: .06em; }
+.stars .icon, .result-stars .icon { fill: rgb(20 8 50 / .4); }
+.icon.lit { fill: var(--gold) !important; filter: drop-shadow(0 1px 0 #a85d00); }
+
+.row .button { flex: 1; width: auto; min-width: 0; padding-inline: .4em; font-size: calc(.56 * var(--unit)); }
+
+/* title */
+.title-page { justify-content: space-between; padding-block: calc(1.2 * var(--unit)) calc(.9 * var(--unit)); }
+.logo { display: flex; justify-content: center; font: calc(2.02 * var(--unit))/1 "Titan One"; margin-top: .22em; }
+.logo span { position: relative; color: var(--ink); -webkit-text-stroke: .2em var(--ink); filter: drop-shadow(0 .09em 0 var(--ink)); animation: float 2.6s calc(var(--i) * -.24s) ease-in-out infinite; }
+.logo span::after { content: attr(data-letter); position: absolute; inset: 0; -webkit-text-stroke: 0; color: transparent; background: linear-gradient(#fff 18%, #7ef0ff 45%, #0f9bf2 52%, #a8f3ff 92%); -webkit-background-clip: text; background-clip: text; }
+.logo span:nth-child(3n+2)::after { background-image: linear-gradient(#fff 18%, #ffe98a 45%, #ff9d0a 52%, #ffe98a 92%); }
+.logo span:nth-child(3n)::after { background-image: linear-gradient(#fff 18%, #ffb0d8 45%, #ff3d94 52%, #ffb0d8 92%); }
+@keyframes float { 0%, 100% { transform: translateY(-7%) rotate(-3deg); } 50% { transform: translateY(8%) rotate(3deg); } }
+.claim { display: inline-block; margin-top: calc(.5 * var(--unit)); padding: .15em .9em; border-radius: 99px; background: var(--ink); font-size: calc(.56 * var(--unit)); text-shadow: none !important; }
+.star-count { font: calc(.6 * var(--unit)) "Titan One"; color: var(--gold); -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; }
+
+/* worlds */
+.map-page, .shelf-page { justify-content: space-between; }
+.map-page header, .shelf-page header { width: 100%; display: grid; grid-template-columns: calc(1.25 * var(--unit)) 1fr calc(1.25 * var(--unit)); align-items: start; }
+.map-page h2 { font-size: calc(.88 * var(--unit)); }
+.map-page footer, .shelf-page footer { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: calc(.4 * var(--unit)); }
+.cards { display: grid; gap: calc(.4 * var(--unit)); width: calc(8 * var(--unit)); }
+.tank-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6em; min-height: calc(1.75 * var(--unit)); padding: .3em .8em .3em .45em; border: 0; border-radius: calc(.9 * var(--unit)); color: var(--ink); font: calc(.55 * var(--unit))/1.1 "Titan One"; text-align: left; cursor: pointer; background: linear-gradient(#fff, #dff3ff); box-shadow: 0 calc(.18 * var(--unit)) 0 #7fb2d8, 0 .5em .9em rgb(0 0 0 / .3); transition: transform .12s, box-shadow .12s; }
+.tank-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #7fb2d8; }
+.tank-card .number { display: grid; place-items: center; width: calc(1.15 * var(--unit)); aspect-ratio: 1; border-radius: 50%; color: white; background: linear-gradient(#5cd0ff, #1289e0); }
+.tank-card.boss { background: linear-gradient(#ff8d7d, #ff3650); color: white; box-shadow: 0 calc(.18 * var(--unit)) 0 #9c1027, 0 .5em .9em rgb(0 0 0 / .3); }
+.tank-card.boss .number { background: #5b0719; }
+.tank-card:disabled { filter: saturate(.3) brightness(.72); cursor: default; }
+.tank-card .stars { font-size: calc(.5 * var(--unit)); }
+.map-page .dots { display: flex; gap: .5em; }
+.map-page .dots b { width: .6em; height: .6em; border-radius: 50%; background: rgb(255 255 255 / .4); }
+.map-page .dots .on { background: white; transform: scale(1.4); }
+
+/* result */
+.result-page h2 { font-size: calc(1.4 * var(--unit)); color: var(--gold); }
+.result-page.lost h2 { color: #ffd9e4; }
+.result-stars { list-style: none; padding: 0; display: flex; justify-content: center; gap: calc(.35 * var(--unit)); }
+.result-stars li { width: calc(2.5 * var(--unit)); display: grid; justify-items: center; font-size: calc(.42 * var(--unit)); line-height: 1.1; font-weight: 800; text-shadow: 0 1px 3px rgb(0 0 0 / .7); }
+.result-stars .icon { width: calc(2.1 * var(--unit)); }
+.result-stars li:not(.won) span { opacity: .75; }
+.total { display: grid; gap: .1em; padding: .4em 1.6em .5em; border-radius: calc(.6 * var(--unit)); background: rgb(12 6 36 / .78); }
+.total .points { font: calc(1 * var(--unit)) DSEG7, monospace; color: var(--lcd); text-shadow: 0 0 14px var(--lcd); }
+.total .record { color: var(--gold); font: calc(.62 * var(--unit)) "Titan One"; animation: throb .5s infinite alternate; }
+
+/* pause, settings, shelf */
+.controls { width: calc(8 * var(--unit)); display: grid; gap: calc(.3 * var(--unit)); padding: calc(.45 * var(--unit)); border-radius: calc(.7 * var(--unit)); background: rgb(18 8 52 / .82); text-align: left; }
+.slider, .toggle { display: flex; align-items: center; justify-content: space-between; gap: .8em; min-height: calc(1.15 * var(--unit)); font: calc(.56 * var(--unit))/1.1 "Titan One"; }
+.toggle small { display: block; margin-top: .15em; font: 600 calc(.42 * var(--unit))/1.15 "Baloo 2"; opacity: .85; }
+.slider input { width: 58%; accent-color: var(--gold); height: calc(1 * var(--unit)); }
+.toggle input { appearance: none; flex: none; width: calc(1.75 * var(--unit)); height: calc(1 * var(--unit)); border-radius: 99px; background: #4c4377; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+.toggle input::before { content: ""; position: absolute; top: 12%; left: 7%; height: 76%; aspect-ratio: 1; border-radius: 50%; background: white; transition: left .25s cubic-bezier(.2, 1.6, .4, 1); }
+.toggle input:checked { background: #35d15f; }
+.toggle input:checked::before { left: 50%; }
+.shelf-page .button { font-size: calc(.62 * var(--unit)); }
+.keys { font-size: calc(.42 * var(--unit)); }
+@media (hover: none) { .keys { display: none; } }
+.toy-name { display: grid; gap: .3em; padding: .6em 1.6em; border-radius: calc(.8 * var(--unit)); background: rgb(18 8 52 / .82); }
+.toy-name strong { font: calc(.95 * var(--unit)) "Titan One"; }
+.toy-name .locked { display: flex; gap: .3em; justify-content: center; align-items: center; color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .logo span, .total .record { animation: none; } }

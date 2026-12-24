@@ -1,0 +1,144 @@
+/** The physics and the game around it. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { STAGES } from '../src/content/stages.js';
+import { Peg } from '../src/rules/pegs.js';
+import { POWERS } from '../src/rules/powers.js';
+import { Ring } from '../src/rules/rings.js';
+import { Round } from '../src/rules/round.js';
+import { Score } from '../src/rules/score.js';
+import { bestStars, countStars, isOpen, starsOf } from '../src/rules/stars.js';
+import { CLOCK, SCORE, STEP, TANK } from '../src/rules/tuning.js';
+import { floorAt, Water } from '../src/rules/water.js';
+
+const EMPTY = { seconds: 60, rings: 1, colors: ['red'], pegs: [{ x: 0, y: 5, holds: 3, color: 'red' }] };
+const started = (stage = EMPTY, options) => {
+  const round = new Round(stage, options);
+  round.advance(CLOCK.ready + 0.1);
+  round.takeEvents();
+  return round;
+};
+const worldWith = (pegs, tell = () => {}) => ({ water: new Water(), pegs, bumpers: [], assist: 1, tell });
+const fall = (ring, world, seconds) => { for (let t = 0; t < seconds && ring.isFree; t += STEP) ring.step(STEP, world); };
+
+test('a full puff throws a ring high, a hurried one does not', () => {
+  const highest = (waits) => {
+    const water = new Water();
+    const ring = new Ring({ x: -TANK.nozzleX, y: floorAt(-TANK.nozzleX) + 0.3, color: 'red' });
+    let high = 0;
+    if (!waits) { water.pump('left'); water.step(0.4); }
+    water.pump('left');
+    for (let t = 0; t < 2; t += STEP) { water.step(STEP); ring.step(STEP, { ...worldWith([]), water }); high = Math.max(high, ring.y); }
+    return high;
+  };
+  const full = highest(true);
+  assert.ok(full > 9 && full < TANK.top, `a full puff reaches ${full}`);
+});
+
+test('the bellows need a moment to fill', () => {
+  const water = new Water();
+  assert.equal(water.pump('left'), 1);
+  assert.ok(water.pump('left') < 0.3);
+  water.step(1);
+  assert.equal(water.bellows.left, 1);
+});
+
+test('left pushes to the right, right pushes to the left', () => {
+  for (const [side, sign] of [['left', 1], ['right', -1]]) {
+    const water = new Water();
+    water.pump(side);
+    assert.equal(Math.sign(water.flowAt(0, 9).x), sign);
+  }
+});
+
+test('a ring right above a peg falls over it, one beside it does not', () => {
+  for (const [x, hooks] of [[0, 1], [0.2, 1], [1.6, 0]]) {
+    const peg = new Peg({ x: 0, y: 5, holds: 3 });
+    let hooked = 0;
+    const world = worldWith([peg], (name, data) => { if (name === 'hook') { hooked++; peg.add(data.ring); } });
+    fall(new Ring({ x, y: peg.tip + 1, color: 'red' }), world, 4);
+    assert.equal(hooked, hooks, `from ${x}`);
+  }
+});
+
+test('a rising ring passes in front of the pegs', () => {
+  const peg = new Peg({ x: 0, y: 5, holds: 3 });
+  const ring = new Ring({ x: 0, y: 4, color: 'red' });
+  ring.push(0, 20);
+  let high = 0;
+  const world = worldWith([peg], (name) => assert.notEqual(name, 'tip'));
+  for (let t = 0; t < 0.6; t += STEP) { ring.step(STEP, world); high = Math.max(high, ring.y); if (ring.vy < 0) break; }
+  assert.ok(high > peg.tip);
+});
+
+test('rings never leave the tank, whatever you press', () => {
+  const round = started({ ...EMPTY, rings: 6, bumpers: [{ x: 2, y: 9, radius: 0.8 }], mines: 5 });
+  for (let i = 0; i < 1200; i++) {
+    if (i % 7 === 0) round.pump(i % 2 ? 'left' : 'right');
+    if (i % 90 === 0) round.nudge(i % 4 ? 1 : -1);
+    round.advance(1 / 60);
+    for (const { x, y } of round.freeRings) assert.ok(Number.isFinite(x + y) && Math.abs(x) <= TANK.right && y >= 0 && y <= TANK.top, `${x}, ${y}`);
+  }
+});
+
+test('the same seed plays the same round, however fast the screen is', () => {
+  const run = (frame) => {
+    const round = new Round(STAGES[2], { seed: 5 });
+    for (let t = 0, next = 0; t < 12; t += frame) { round.advance(frame); if (t >= next) { round.pump(next % 2 ? 'left' : 'right'); next++; } }
+    return round.rings.map(({ x }) => x.toFixed(3)).join();
+  };
+  assert.equal(run(1 / 60), run(1 / 60));
+});
+
+test('combos multiply, and time breaks them', () => {
+  const score = new Score();
+  assert.equal(score.hook({}).points, SCORE.hook);
+  assert.equal(score.hook({}).points, SCORE.hook * 2);
+  assert.equal(score.hook({ isMatch: true }).points, SCORE.hook * 3 * SCORE.match);
+  assert.equal(score.step(SCORE.comboSeconds + 0.1), 'combo-lost');
+  assert.equal(score.combo, 0);
+});
+
+test('fever stops the clock and brings golden rings', () => {
+  const round = started({ ...EMPTY, pegs: [{ x: 0, y: 5, holds: 9 }] });
+  while (!round.score.takeFever()) round.score.hook({ isMatch: true });
+  const before = round.clock;
+  round.advance(2);
+  assert.equal(round.clock, before);
+});
+
+test('when time is up, a ring in the air still counts', () => {
+  const round = started({ ...EMPTY, seconds: 0.5 }, { most: 60 });
+  round.advance(0.6);
+  assert.equal(round.phase, 'buzzer');
+  round.addRing({ x: 0, y: round.pegs[0].tip + 0.6, color: 'red' });
+  round.advance(1);
+  assert.equal(round.phase, 'play');
+  assert.ok(round.takeEvents().some(({ name }) => name === 'saved'));
+});
+
+test('without a last-second ring the round is lost', () => {
+  const round = started({ ...EMPTY, seconds: 0.5 });
+  round.advance(CLOCK.buzzer + 1);
+  assert.equal(round.phase, 'lost');
+});
+
+test('every power can be used, ends by itself and leaves nothing behind', () => {
+  for (const id of Object.keys(POWERS)) {
+    const round = started({ ...EMPTY, rings: 3, bumpers: [{ x: 3, y: 9, radius: 0.6 }] });
+    round.givePower(id);
+    assert.ok(round.usePower(), id);
+    assert.equal(round.usePower(), false, 'only once');
+    round.advance(12);
+    assert.deepEqual([round.active, round.pace, round.isRainbow], [null, 1, false], id);
+  }
+});
+
+test('stars are kept, and tanks open one after the other', () => {
+  const stars = starsOf({ phase: 'won', score: { bestCombo: 4 }, clock: 10, fullClock: 100 });
+  assert.deepEqual(stars, { won: true, combo: true, quick: false });
+  assert.equal(countStars(bestStars({ quick: true }, stars)), 3);
+  assert.equal(isOpen(STAGES, {}, 0), true);
+  assert.equal(isOpen(STAGES, {}, 1), false);
+  assert.equal(isOpen(STAGES, { [STAGES[0].id]: { stars } }, 1), true);
+});

@@ -1,0 +1,91 @@
+/**
+ * Challenges that appear in the middle of a round. To add one, add an entry here and its words in content/words.js.
+ *   seconds, need    how long you have, and how often it must happen
+ *   fits(round)      whether it makes sense now
+ *   begin(round)     sets it up; may return a function that cleans up
+ *   counts(event, data)   which events bring you closer
+ */
+import { TANK } from './tuning.js';
+
+const FISH = 7;
+
+export const CHALLENGES = {
+  golden: {
+    seconds: 16, need: 1, reward: 10000,
+    fits: ({ boss }) => !boss,
+    begin(round) { round.addRing({ x: 0, y: TANK.top - 1, kind: 'gold', color: 'gold' }); },
+    counts: (event, { ring }) => event === 'hook' && ring.kind === 'gold',
+  },
+  target: {
+    seconds: 15, need: 1, reward: 6000,
+    fits: ({ boss, pegs }) => !boss && pegs.filter((peg) => !peg.isFull).length > 1,
+    begin(round) {
+      const peg = round.dice.pick(round.pegs.filter(({ isFull }) => !isFull));
+      peg.isMarked = true;
+      return () => { peg.isMarked = false; };
+    },
+    counts: (event, { peg }) => event === 'hook' && peg.isMarked,
+  },
+  boing: {
+    seconds: 13, need: 8, reward: 5000,
+    fits: ({ bumpers }) => bumpers.length > 1,
+    counts: (event, { ring }) => event === 'bump' && Boolean(ring),
+  },
+  fish: {
+    seconds: 13, need: 4, reward: 6000,
+    fits: () => true,
+    begin(round) {
+      for (let i = 0; i < FISH; i++) {
+        const side = i % 2 ? 1 : -1;
+        round.addThing('fish', { x: side * (TANK.right + 0.6 + i * 0.25), y: round.dice.between(4, 12.5), vx: -side * round.dice.between(1.1, 1.9), life: 13 });
+      }
+      return () => round.takeThings('fish');
+    },
+    counts: (event) => event === 'fish',
+  },
+  speed: {
+    seconds: 14, need: 3, reward: 7000,
+    fits: ({ boss, left }) => !boss && left >= 3,
+    counts: (event) => event === 'hook',
+  },
+  storm: {
+    seconds: 13, need: 2, reward: 8000,
+    fits: ({ boss, left }) => !boss && left >= 2,
+    begin(round) {
+      const current = { x: 0, y: 0 };
+      const endCurrent = round.water.addCurrent(current);
+      const endSwing = round.everyStep((age) => { current.x = Math.sin(age * 1.7) * 3; });
+      return () => { endCurrent(); endSwing(); };
+    },
+    counts: (event) => event === 'hook',
+  },
+};
+
+/** One challenge while it lasts. */
+export class Challenge {
+  count = 0;
+  isOver = false;
+  #plan; #cleanUp;
+
+  constructor(id, round) {
+    this.id = id;
+    this.#plan = CHALLENGES[id];
+    this.left = this.seconds = this.#plan.seconds;
+    this.#cleanUp = this.#plan.begin?.(round) ?? (() => {});
+  }
+
+  get need() { return this.#plan.need; }
+  get reward() { return this.#plan.reward; }
+  get isWon() { return this.count >= this.need; }
+
+  hear(event, data) { if (!this.isOver && this.#plan.counts(event, data)) this.count++; }
+
+  step(seconds) {
+    this.left -= seconds;
+    if (this.left > 0 && !this.isWon) return;
+    this.isOver = true;
+    this.#cleanUp();
+  }
+}
+
+export const fittingChallenges = (ids, round) => ids.filter((id) => CHALLENGES[id].fits(round));

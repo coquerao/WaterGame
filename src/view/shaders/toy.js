@@ -1,0 +1,127 @@
+/** The toy itself: a glossy plastic case, two rubber buttons, one power button. Shapes are formulas, so they are sharp at any size. */
+import { NOISE, STUDIO } from './common.js';
+
+const SHAPES = `
+  float box(vec2 p, vec2 middle, vec2 half_, float r) { vec2 q = abs(p - middle) - half_ + r; return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r; }
+  float join(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+  float body(vec2 p) {
+    float tank = box(p, vec2(0.0, 8.35), vec2(5.55, 9.5), 1.15);
+    float base = box(p, vec2(0.0, -2.6), vec2(5.75, 2.42), 1.6);
+    return join(tank, base, 1.1);
+  }
+  float window(vec2 p) { return box(p, vec2(0.0, 7.75), vec2(4.98, 7.75), 0.75); }
+  float display(vec2 p) { return box(p, vec2(0.0, 16.78), vec2(4.72, 0.82), 0.42); }`;
+
+/** The case does not move, so it is drawn once into a layer. Clear where the glass is. */
+export const CASE = `
+  in vec2 uv; out vec4 color;
+  uniform vec2 uFrom, uTo;
+  uniform vec3 uCase, uCaseDark, uTrim;
+  uniform sampler2D uSticker;
+  ${NOISE} ${STUDIO} ${SHAPES}
+  float height(vec2 p) {
+    float h = 0.55 * (1.0 - pow(clamp(1.0 + body(p) / 0.75, 0.0, 1.0), 2.4));
+    h -= 0.42 * (1.0 - smoothstep(0.0, 0.34, window(p)));                 // the frame falls towards the glass
+    h -= 0.13 * (1.0 - smoothstep(-0.02, 0.12, display(p)));
+    float groove = abs(body(p) + 0.36);
+    h -= 0.05 * smoothstep(0.07, 0.02, groove) * step(p.y, -0.4);
+    for (int i = -1; i <= 1; i++) {
+      float seat = i == 0 ? 1.3 : 1.66;
+      vec2 middle = vec2(float(i) * 3.65, i == 0 ? -2.75 : -2.62);
+      h -= 0.2 * smoothstep(seat + 0.12, seat - 0.06, length(p - middle));
+    }
+    return h;
+  }
+  void main() {
+    vec2 p = mix(uFrom, uTo, uv);
+    float d = body(p);
+    float soft = fwidth(d);
+    float inside = smoothstep(soft, -soft, d) * smoothstep(-soft, soft, window(p));
+    vec2 e = vec2(0.02, 0.0);
+    vec2 slope = vec2(height(p + e.xy) - height(p - e.xy), height(p + e.yx) - height(p - e.yx)) / 0.04;
+    vec3 n = normalize(vec3(-slope, 1.0));
+    float high = smoothstep(-5.0, 18.0, p.y);
+    vec3 plastic = mix(uCaseDark, uCase, 0.45 + 0.55 * high);
+    float sun = clamp(dot(n, normalize(vec3(-0.4, 0.75, 0.6))), 0.0, 1.0);
+    vec3 c = plastic * (0.42 + 0.72 * sun);
+    vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
+    c += studio(r, vec3(0.45, 0.5, 0.6), plastic * 0.25) * (0.09 + 0.55 * pow(1.0 - n.z, 2.0));
+    c += plastic * 0.12 * smoothstep(0.35, 0.0, abs(d + 0.3));
+    c += 0.05 * smoothstep(0.55, 0.0, abs(p.x + 3.2 - (p.y - 5.0) * 0.09)) * step(0.0, window(p));      // a long soft reflection
+    c *= 0.985 + 0.03 * noise(p * 60.0);
+    float rim = smoothstep(0.06, 0.0, abs(window(p) - 0.12));
+    c = mix(c, uTrim * (0.6 + 0.6 * sun), rim * 0.85);
+
+    vec2 sticker = (p - vec2(-1.75, -1.24)) / vec2(3.5, 0.74);
+    if (sticker.x > 0.0 && sticker.x < 1.0 && sticker.y > 0.0 && sticker.y < 1.0) {
+      vec4 s = texture(uSticker, sticker);
+      c = mix(c, s.rgb / max(s.a, 0.01) * (0.8 + 0.25 * sun), s.a);
+    }
+    float glass = display(p);
+    vec3 lcd = mix(vec3(0.03, 0.05, 0.07), vec3(0.1, 0.13, 0.17), smoothstep(16.0, 17.6, p.y));
+    lcd += 0.05 * smoothstep(0.02, 0.0, abs(fract(p.x * 0.5 - p.y * 0.5) - 0.5) - 0.32) * step(p.x, -1.0);
+    c = mix(lcd, c, smoothstep(-0.02, 0.02, glass));
+    for (int i = 0; i < 4; i++) {
+      vec2 screw = vec2(i < 2 ? -5.05 : 5.05, i % 2 == 0 ? -4.45 : 17.3);
+      if (i % 2 == 1) screw.x *= 0.985;
+      vec2 q = p - screw; float ds = length(q);
+      float slot = smoothstep(0.045, 0.02, abs(q.x * 0.5 + q.y * 0.86));
+      vec3 metal = vec3(0.72, 0.75, 0.8) * (0.65 + 0.5 * dot(normalize(q + 0.001), vec2(-0.5, 0.8))) + 0.12;
+      c = mix(c, mix(metal, vec3(0.2), slot * 0.8), smoothstep(0.2, 0.17, ds));
+      c *= 1.0 - 0.35 * smoothstep(0.3, 0.2, ds) * smoothstep(0.17, 0.21, ds);
+    }
+    color = vec4(c, 1.0) * inside;
+  }`;
+
+/** One row per copy: place (x, y, radius, press 0..1), color (r, g, b, charge 0..1), look (kind, glow, spin, -) */
+export const BUTTON_VERTEX = `
+  layout(location = 0) in vec4 aPlace;
+  layout(location = 1) in vec4 aColor;
+  layout(location = 2) in vec4 aLook;
+  uniform vec4 uView;
+  out vec2 at; flat out vec4 place; flat out vec4 tint; flat out vec4 look;
+  void main() {
+    at = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0) * 1.35;
+    place = aPlace; tint = aColor; look = aLook;
+    gl_Position = vec4((aPlace.xy + at * aPlace.z) * uView.xy + uView.zw, 0.0, 1.0);
+  }`;
+
+export const BUTTON = `
+  in vec2 at; flat in vec4 place; flat in vec4 tint; flat in vec4 look;
+  out vec4 color;
+  uniform float uTime; uniform sampler2D uIcon;
+  ${STUDIO}
+  void main() {
+    float press = place.w, d = length(at);
+    float px = fwidth(d);
+    vec4 result = vec4(0.0, 0.0, 0.0, 0.55 * smoothstep(1.24, 0.98, length(at - vec2(0.0, -0.1 * (1.0 - press)))));
+    float ring = smoothstep(px, -px, abs(d - 1.1) - 0.05);
+    if (look.x > 0.5) {                                                     // the power button wears a ring of light: how much is left
+      float around = fract(atan(at.x, at.y) / 6.2832 + 1.0);
+      vec3 lamp = mix(vec3(0.12, 0.13, 0.18), tint.rgb * 1.25, step(around, tint.a) * max(look.y, 0.35));
+      result = mix(result, vec4(lamp, 1.0), ring);
+    }
+    vec2 q = at / (1.0 - press * 0.05) + vec2(0.0, press * 0.05);
+    float dome = length(q);
+    float cover = smoothstep(px, -px, dome - 0.98);
+    float bulge = mix(0.86, 0.34, press);
+    vec3 n = normalize(vec3(q * bulge, sqrt(max(0.02, 1.0 - dome * dome * bulge * bulge))));
+    float lip = smoothstep(0.8, 0.86, dome) * smoothstep(0.96, 0.9, dome);
+    n = normalize(n + vec3(q * lip * 0.9, 0.0));
+    float ridges = look.x < 0.5 ? sin(dome * 42.0) * smoothstep(0.25, 0.3, dome) * smoothstep(0.62, 0.56, dome) : 0.0;
+    n = normalize(n - vec3(normalize(q + 0.001) * ridges * 0.16, 0.0));
+    float sun = clamp(dot(n, normalize(vec3(-0.4, 0.8, 0.55))), 0.0, 1.0);
+    vec3 rubber = tint.rgb * (look.x > 0.5 ? mix(0.4, 1.0, look.y) : 1.0);
+    vec3 c = rubber * (0.36 + 0.78 * sun) + rubber * rubber * 0.22;
+    vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
+    c += studio(r, vec3(0.5, 0.55, 0.65), rubber * 0.2) * (0.13 + 0.4 * pow(1.0 - n.z, 2.0));
+    c += rubber * look.y * (0.16 + 0.12 * sin(uTime * 7.0)) * step(0.5, look.x);
+    if (look.x > 0.5) {
+      vec4 icon = texture(uIcon, q * 0.72 + 0.5);
+      c = mix(c, icon.rgb / max(icon.a, 0.01), icon.a);
+    }
+    c *= 1.0 - 0.2 * press;
+    result = mix(result, vec4(c, 1.0), cover);
+    color = vec4(result.rgb * result.a, result.a);
+    if (look.x > 0.5) color.rgb += tint.rgb * look.y * 0.35 * smoothstep(1.35, 1.0, d) * (1.0 - cover) * (0.7 + 0.3 * sin(uTime * 7.0));
+  }`;

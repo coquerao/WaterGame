@@ -1,0 +1,67 @@
+/** Words that jump out: big ones in the middle, small ones where it happened. */
+import { h } from './dom.js';
+
+const MOST_SMALL = 12;
+
+const BIG = [
+  { transform: 'translate(-50%, -50%) scale(.2) rotate(-9deg)', opacity: 0, easing: 'cubic-bezier(.2, 1.7, .4, 1)' },
+  { transform: 'translate(-50%, -50%) scale(1) rotate(-3deg)', opacity: 1, offset: 0.2 },
+  { transform: 'translate(-50%, -50%) scale(1.05) rotate(-2deg)', opacity: 1, offset: 0.78, easing: 'cubic-bezier(.6, 0, 1, .5)' },
+  { transform: 'translate(-50%, -160%) scale(.7) rotate(4deg)', opacity: 0 },
+];
+const SMALL = [
+  { transform: 'translate(-50%, -50%) scale(.3)', opacity: 0, easing: 'cubic-bezier(.2, 1.6, .4, 1)' },
+  { transform: 'translate(-50%, -90%) scale(1)', opacity: 1, offset: 0.22 },
+  { transform: 'translate(-50%, -150%) scale(1)', opacity: 1, offset: 0.65 },
+  { transform: 'translate(-50%, -230%) scale(.9)', opacity: 0 },
+];
+
+export class Callouts {
+  element = h('div', { class: 'callouts', 'aria-live': 'polite' });
+  #layout = () => null; #small = []; #big = null; #coach = h('div', { class: 'coach', hidden: true });
+
+  /** @param layout () => the current Layout */
+  constructor(layout) {
+    this.#layout = layout;
+    this.element.append(this.#coach);
+  }
+
+  /** @param kind a colour class: gold, pink, blue, red */
+  big(text, { kind = 'gold', seconds = 1.5, line = '' } = {}) {
+    this.#big?.remove();
+    const word = h('div', { class: `big ${kind}${text.length > 11 ? ' long' : ''}` }, h('strong', { 'data-text': text }, text), line && h('small', {}, line));
+    const { y } = this.#layout().toScreen(0, 9.6);
+    word.style.top = `${y}px`;
+    this.element.append(word);
+    this.#big = word;
+    word.animate(BIG, { duration: seconds * 1000, fill: 'both' }).finished.then(() => word.remove(), () => {});
+  }
+
+  small(text, x, y, kind = '') {
+    if (this.#small.length >= MOST_SMALL) this.#small.shift().remove();
+    const word = h('div', { class: `small-word ${kind}` }, text);
+    const spot = this.#layout().toScreen(Math.max(-3.9, Math.min(3.9, x)), Math.min(14, y));
+    Object.assign(word.style, { left: `${spot.x}px`, top: `${spot.y}px` });
+    this.element.append(word);
+    this.#small.push(word);
+    word.animate(SMALL, { duration: 950, fill: 'both' }).finished.then(() => {
+      word.remove();
+      this.#small = this.#small.filter((other) => other !== word);
+    }, () => {});
+  }
+
+  /** A friendly voice for the first minutes. Empty = quiet. @param at 'left', 'right', 'power' or null: a button to point at */
+  coach(text, at = null) {
+    if (this.#coach.dataset.text === text) return;
+    this.#coach.dataset.text = text ?? '';
+    this.#coach.hidden = !text;
+    this.#coach.className = `coach ${at ? `at-${at}` : ''}`;
+    this.#coach.replaceChildren(h('span', {}, text ?? ''), ...(at === 'both' ? ['left', 'right'] : [at]).filter(Boolean).map((side) => h('i', { class: `finger ${side}` })));
+  }
+
+  clear() {
+    for (const word of this.element.querySelectorAll('.big, .small-word')) word.remove();
+    this.#small = [];
+    this.coach('');
+  }
+}
