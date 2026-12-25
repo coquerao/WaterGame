@@ -1,12 +1,19 @@
 # Ringtide
 
 The water toy from everybody's childhood, as an arcade game: two rubber buttons squirt water, rings land on pegs, bosses fight back.
-The name is a working title. It lives in `src/content/names.js` (and in `index.html` and `manifest.webmanifest`).
+The name is a working title and **must change before a launch**: an iPhone game called Ringtide exists already. It lives in `src/content/names.js` (and in `index.html` and `manifest.webmanifest`).
 
 ## What the owner wants (always keep these true)
 - **Bring back the childhood toy**, and make it as exciting as a pinball machine: action, combos, multi-ring, bosses, sudden challenges, great music and sounds.
 - A button on the left, one on the right, and **the middle one for special powers**.
-- Amazing graphics and physics. **Every change of scene is a smooth, beautiful transition**, in the game and in the video.
+- **Funny:** people should laugh a lot while they play. And **challenging:** nobody enjoys a game that is too easy.
+- **Not only rings:** many shapes, and each one swims in its own way.
+- **Every win rewards the player** (coins, a medal, a prize capsule).
+- Amazing graphics and physics. **Every change of scene is a smooth, beautiful transition**. The big water wave is only for starting a tank or going to the next one, never for menus.
+- A first lesson for new players, and a quick, exciting trailer before every new tank.
+- Music with action and many instruments; **every world has its own band**.
+- Simple navigation: Play goes straight on, *Levels* shows every world at once.
+- **Use the whole screen** on phones.
 - Many cabinets to choose from, with art like pinball machines.
 - The gyroscope when the phone has one; the game must work without it.
 - Clean architecture, SOLID, DRY, easy to read. Same technology as Flopera: plain JavaScript modules, **no build step, no libraries**.
@@ -16,6 +23,9 @@ The name is a working title. It lives in `src/content/names.js` (and in `index.h
 ## Commands
 - `npm start` serves the game at http://localhost:8140 (`PORT` changes it); `npm test` runs all tests
 - `?stage=disco-boss` opens a tank at once, `&watch` lets the bot play, `&seed=3` repeats the same round
+- `?stage=disco-1&film` shows a trailer first
+- App icons: `NODE_PATH=$(npm root -g) node tools/icons/make.cjs` paints all ideas into `assets/icons/ideas`, with a name behind it that one becomes the icon
+- A push to `main` and to `gh-pages` updates https://coquerao.github.io/WaterGame/
 - Balance, walkthrough and demo video: skill `ringtide-check`
 
 ## Architecture
@@ -31,11 +41,14 @@ Dependencies only point down this list. `tests/architecture.test.js` enforces it
 | `src/rules` | the game itself: pure, repeatable, no browser | nothing |
 
 How a moment travels: `Input` -> `Game` -> `Show` -> `Round` (rules) tells events -> `Director` turns each into sound, light and words.
-Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
+`Game` runs rounds, films and the wave; `Menus` has every page outside a round; `Purse` has coins and prizes; `Commentator` decides when the duck speaks.
+Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `SHAPES`, `CUPS`, `AWARDS`, `DUCKS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
 
 ## Ideas everything depends on
 - **Real physics, 120 steps a second** (`rules/tuning.js` has every number). A ring is two circles on a stick, so it really falls over a peg or bounces off its tip.
   Rising rings pass in front of the pegs; falling ones go behind the glass. Everything floats in `Water.flowAt`, bubbles too.
+- **Shapes:** a `Swimmer` is a `Ring` or a `Ball` (everything else). `SHAPES` in `rules/tuning.js` gives each its weight, bounce, curve, flutter or hop. Cups are in `rules/pegs.js`.
+- **Films in the game** (`app/lesson.js`, `app/trailer.js`) are real rounds played by the bot, with `camera.look` and `ui/film-card.js`. A tap always skips them.
 - **Repeatable:** the same seed and the same presses give the same round. Bots, tests and the video depend on it. No `Math.random` in the rules.
 - **The bot imagines the future** (`rules/bot.js`): it tries left, right and nothing in a copy of the water. It proves every tank can be beaten, plays behind the title and acts in the video.
 - **One picture:** the tank is drawn on its own layer with smooth edges, then glow, then glass, case, lamps and buttons, then the wave (`view/screen.js`).
@@ -51,6 +64,6 @@ Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENG
 - The repository is public: no personal addresses, no keys, nothing we do not own. Everything is original or openly licensed; keep `CREDITS.md` true.
 
 ## Skills
-Ours: `ringtide-tanks`, `ringtide-art`, `ringtide-sound`, `ringtide-feel`, `ringtide-check`. Read the matching one before working on that part.
+Ours: `ringtide-comedy`, `ringtide-tanks`, `ringtide-art`, `ringtide-sound`, `ringtide-feel`, `ringtide-check`. Read the matching one before working on that part.
 General, from the open gamedev-skills collection (Apache-2.0, see `.claude/skills/_licenses`): `game-feel`, `game-visuals`, `shader-programming`, `physics-tuning`,
 `camera-systems`, `audio-design`, `level-design`, `game-ui-ux`, `input-systems`, `performance-optimization`. Their code samples are for other engines; use the ideas.

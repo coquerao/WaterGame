@@ -14,6 +14,8 @@ A toy first, a game second: pressing a button must be fun with nothing to win.
 - **Near misses are fun** (tink!, "So close!"), being robbed is not: hooked rings stay hooked.
 - **The last ring** slows time, leans in and holds its breath (`round.drama`). Keep it rare: only the ring that decides.
 - **When time is up** rings in the air still count. Hooking one buys time back.
+- **Praise stays out of the way:** combo words are small and high (`isAside`). Only the start, fever, bosses and the end may use the middle.
+- **Every win pays:** coins, a silly medal and a capsule with a duck (`rules/rewards.js`, `app/purse.js`). Nothing can be bought with real money.
 - **Losing** takes a second and offers *One more try* first.
 
 ## Sizes of feedback

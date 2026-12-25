@@ -10,8 +10,11 @@ No audio files: everything is synthesized. Songs are data, `arranger.js` turns t
 - Our own melodies only. `lead` is `note/beats` (`F#5/1.5 -/.5`) and must fill its bars; `chords` has one name per bar.
 - Notes on the beat belong to the chord at least 80% of the time (a test checks it). Passing notes go between the beats.
 - Two sections: A is a hook you can whistle after one round, B goes higher and opens up. Repeat A with another voice.
-- Worlds 115-135 bpm, bosses 128-156 and in minor. The first bar must already sound like the world.
-- Layers: 0 always, 1 drums, 2 melody, 3 party. `band.intensity` opens them: 1 waiting, 2 playing, 3 combo or boss. Fever = faster and two semitones up.
+- Fast and full: worlds 134-174 bpm, bosses 142-168. The owner found slower music boring. The first bar must already sound like the world.
+- Every world has its own band: surf rock (bathtub), disco with strings and horns (reef), chip music with guitar (arcade), village brass (slime), metal (volcano). Do not mix them.
+- The band: `power` (rhythm guitar), `riff` with `riffVoice`, `hits` (horns), `perc` (extra percussion) next to bass, comp, pad, arp and drums. Parts named in `DRIVE` (band.js) go through a guitar amplifier.
+- A riser before every new section and an impact on its first beat are added by the arranger.
+- Layers: 0 always, 1 drums, 2 melody, 3 party. `band.intensity` opens them: 2 before the start, 3 from "Go!". Fever = faster and two semitones up.
 
 ## Effects
 - One entry in `EFFECTS`. Tuned sounds use `tones`: they always fit the music of that moment. The bell climbs with the combo.

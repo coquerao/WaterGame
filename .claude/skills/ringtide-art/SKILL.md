@@ -24,7 +24,7 @@ Paint it in `view/cases/` (see `kit.js` for the coordinates), add it to `view/ca
 Parts in the atlas, moved by code. Emotions are in the eyes (`bosses/face.js`): they follow the nearest ring. Exaggerate squash and stretch when hurt.
 
 ## Motion and transitions
-- Nothing cuts. Scenes: the wave (`WASH`). Cabinets: the beam of light (`uSwap`). Menus: float in, float out (`ui/pages.js`). Words: overshoot.
+- Nothing cuts. The wave (`WASH`) belongs to the start of a tank only; the owner finds it annoying in menus. Cabinets: the beam of light (`uSwap`). Before a new tank: a trailer (`app/trailer.js`). Menus: float in, float out (`ui/pages.js`). Words: overshoot.
 - A flash at most twice a second (`Camera.blink`). *Calm picture* turns off shaking, flashes and zoom; check that everything can still be understood.
 
 ## Check
