@@ -4,6 +4,8 @@
 
 **Play:** https://coquerao.github.io/WaterGame/ (phone or computer, sound on!)
 
+[<img src="assets/demo.jpg" width="270" alt="Watch the demo video">](assets/demo.mp4)
+
 ## How to play
 - **Left and right button:** squirt water. Left pushes the rings to the right, right pushes them to the left. Wait until the button is round again for a full blast.
 - **Middle button:** your special power, when you caught one: magnet, geyser, slow-mo, thunder, twins or rainbow.

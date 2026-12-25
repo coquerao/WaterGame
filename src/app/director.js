@@ -131,7 +131,8 @@ const EVENTS = {
     d.sound('hook', { combo, isMatch });
     d.buzz(isMatch ? [15, 30, 25] : 22);
     d.light(peg, isMatch ? 1.2 : 0.7);
-    d.splash(peg.x, peg.tip - 0.3, color, isMatch ? 1.3 : 0.9);
+    if (peg.cup) d.sparks.burst({ x: peg.x, y: peg.tip + 0.3, count: 9, color: [GOLD, WHITE], speed: 7, size: 0.13, life: 0.5, spread: 2 }); // upwards: nobody may miss the face of a gorilla
+    else d.splash(peg.x, peg.tip - 0.3, color, isMatch ? 1.3 : 0.9);
     d.sparks.burst({ x: peg.x, y: peg.tip, count: isMatch ? 9 : 4, color: [GOLD, color], kind: 'star', speed: 5, size: 0.3, life: 0.7 });
     d.wave(peg.x, peg.tip, 0.4 + combo * 0.06);
     d.jolt(0.12 + combo * 0.03);
