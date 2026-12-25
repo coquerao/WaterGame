@@ -158,9 +158,12 @@ export class Game {
 
   // --- the wave: only when a tank begins
 
-  /** A big wave washes everything away; in its middle, `act` changes the scene. */
+  /** A big wave washes everything away; in its middle, `act` changes the scene. A wave that comes too early waits until the last one has left. */
   #washTo(world, act, seconds = WASH_SECONDS.next) {
-    if (this.#wash) return;
+    if (this.#wash) {
+      if (!this.#wash.act) this.#wash.then = () => this.#washTo(world, act, seconds);
+      return;
+    }
     if (this.#save.get('settings').full) fillScreen();
     this.#band.effect('wash');
     this.#clear();
@@ -186,7 +189,10 @@ export class Game {
       act();
     }
     this.#screen.wash = part < 2 ? { part, color: this.#wash.color } : null;
-    if (part >= 2) this.#wash = null;
+    if (part < 2) return;
+    const { then } = this.#wash;
+    this.#wash = null;
+    then?.();
   }
 
   /** Behind the menus the toy plays by itself. */
