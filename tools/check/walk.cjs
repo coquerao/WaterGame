@@ -167,7 +167,7 @@ const STEPS = {
 
   async 'an arcade run ends with a record'(browser) {
     const page = await visit(browser, { save: wonUpTo(1, ['bathtub-1']) });
-    await tap(page, 'Arcade run');
+    await tap(page, 'Arcade');
     await page.locator('.lid').waitFor();
     await page.getByRole('heading', { name: 'Out of time!' }).waitFor();
     await page.context().close();
