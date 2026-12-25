@@ -136,7 +136,7 @@ const EVENTS = {
     d.wave(peg.x, peg.tip, 0.4 + combo * 0.06);
     d.jolt(0.12 + combo * 0.03);
     d.note(`+${digits(points)}`, peg.x, peg.tip + 0.5, isMatch ? 'gold' : '');
-    if (combo > 2) d.say(COMBO_WORDS[combo], { kind: combo > 5 ? 'pink' : 'gold', seconds: 0.95, line: `combo x${combo}` });
+    if (combo > 2) d.say(COMBO_WORDS[combo], { kind: combo > 5 ? 'pink' : 'gold', seconds: 0.95, isAside: true, line: `combo x${combo}` });
   },
   'peg-full'(d, { peg, points }) {
     d.sound('pegFull');
@@ -159,7 +159,7 @@ const EVENTS = {
     d.buzz([20, 30, 60]);
     d.jolt(power === 'thunder' ? 0.9 : 0.4);
     d.wave(0, 1, 1);
-    d.say(`${POWER_WORDS[power].name}!`, { kind: 'blue', seconds: 1.2, line: POWER_WORDS[power].line });
+    d.say(`${POWER_WORDS[power].name}!`, { kind: 'blue', seconds: 1.2, isAside: true, line: POWER_WORDS[power].line });
     if (power === 'thunder') {
       d.blink(0.5);
       for (const x of [-3, 0, 3]) d.sparks.add({ kind: 'bolt', x, y: 8, size: 0.55, stretch: 15, color: [1, 0.95, 0.5], life: 0.38, drag: 0 });

@@ -6,4 +6,6 @@
 .film-end p { font: 800 29px/1.2 "Baloo 2"; padding: .3em 1em; border-radius: 99px; background: var(--ink); }
 .film-end strong { font: 46px "Titan One"; padding: .42em 1.05em .46em; border-radius: 99px; background: linear-gradient(#ffe36b, #ffae00); box-shadow: 0 8px 0 #b86400, 0 16px 30px rgb(0 0 0 / .4); text-shadow: 0 3px 0 #b86400; }
 .glass-hud .pause { display: none; }
-.has-end .callouts { display: none; }
+.has-end .callouts, .is-bare .callouts { display: none; }
+.pages nav { visibility: hidden; }
+.has-end .film-end { padding-bottom: 260px; }

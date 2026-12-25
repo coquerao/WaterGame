@@ -11,6 +11,6 @@ const DRAWINGS = { duck: drawDuck, octopus: drawOctopus, crab: drawCrab, drain: 
 export const BOSS_PARTS = { ...DUCK_PARTS, ...OCTOPUS_PARTS, ...CRAB_PARTS, ...DRAIN_PARTS, ...ANGLER_PARTS };
 
 export function drawBoss(stamps, boss, rings) {
-  const flash = Math.min(1, boss.hurtLeft * 2.2) * 0.7;
+  const flash = Math.min(1, boss.hurtLeft * 2.2) * 0.3;
   DRAWINGS[boss.id](stamps, boss, { gaze: gazeOf(boss, rings), flash });
 }

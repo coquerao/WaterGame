@@ -58,6 +58,8 @@ body > canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-acti
 .callouts { inset: 0; overflow: hidden; }
 .big { position: absolute; z-index: 2; left: var(--middle); width: calc(10.6 * var(--unit)); text-align: center; font: calc(1.6 * var(--unit))/1 "Titan One"; --a: #fff6b0; --b: #ffb800; }
 .big.long { font-size: calc(1.22 * var(--unit)); }
+.big.aside { font-size: calc(1.05 * var(--unit)); }
+.big.aside small { margin-top: .1em; font-size: calc(.42 * var(--unit)); }
 .big.pink { --a: #ffd0ee; --b: #ff3d9a; }
 .big.blue { --a: #d5f6ff; --b: #14a5ff; }
 .big.red { --a: #ffd1c2; --b: #ff3040; }

@@ -15,7 +15,7 @@ const LIDS = {
 function drawCup(stamps, cup, seconds, lit, half) {
   const hit = Math.max(0, lit);
   const jelly = 1 + Math.sin(seconds * 26) * WOBBLE * hit;
-  const pose = { scaleX: jelly, scaleY: 2 - jelly, flash: Math.min(0.5, hit * 0.4) + (cup.isMarked ? 0.12 + 0.12 * Math.sin(seconds * 8) : 0) };
+  const pose = { scaleX: jelly, scaleY: 2 - jelly, flash: Math.min(0.22, hit * 0.2) + (cup.isMarked ? 0.12 + 0.12 * Math.sin(seconds * 8) : 0) };
   if (half === 'back' && LIDS[cup.cup]) {
     LIDS[cup.cup](stamps, cup, pose, seconds);
     return;

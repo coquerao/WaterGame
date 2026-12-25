@@ -6,6 +6,7 @@ import { Band } from '../../src/audio/band.js';
 import { Director } from '../../src/app/director.js';
 import { Show } from '../../src/app/show.js';
 import { GAME } from '../../src/content/names.js';
+import { duckOf } from '../../src/content/ducks.js';
 import { SONGS } from '../../src/content/songs/index.js';
 import { stageOf } from '../../src/content/stages.js';
 import { toyOf } from '../../src/content/toys.js';
@@ -14,6 +15,8 @@ import { Dice } from '../../src/rules/dice.js';
 import { Callouts } from '../../src/ui/callouts.js';
 import { h } from '../../src/ui/dom.js';
 import { Hud } from '../../src/ui/hud.js';
+import { prizePage } from '../../src/ui/prize-page.js';
+import { Sidekick } from '../../src/ui/sidekick.js';
 import { logo } from '../../src/ui/title-page.js';
 import { Camera } from '../../src/view/camera.js';
 import { Screen } from '../../src/view/screen.js';
@@ -54,14 +57,14 @@ const { unit, middleX, zeroY } = screen.layout;
 for (const [name, value] of Object.entries({ '--unit': unit, '--middle': middleX, '--zero': zeroY })) root.style.setProperty(name, `${value}px`);
 
 class Film {
-  time = 0; #band; #camera = new Camera(); #callouts = new Callouts(() => screen.layout); #hud = new Hud({ onPause() {} }); #director; #show; #index = -1; #sceneTime = 0; #caption = h('div', { class: 'film-caption' }); #end = null; #clocks = new WeakMap(); #cues = []; #washed = false;
+  time = 0; #band; #camera = new Camera(); #callouts = new Callouts(() => screen.layout); #hud = new Hud({ onPause() {} }); #director; #show; #index = -1; #sceneTime = 0; #caption = h('div', { class: 'film-caption' }); #end = null; #clocks = new WeakMap(); #cues = []; #washed = false; #sidekick = new Sidekick(); #pages = h('div', { class: 'pages' }); #prize = null;
 
   constructor(band) {
     const dice = new Dice(77);
     Math.random = () => dice.roll(); // the same sparks and sounds in both passes
     this.#band = band;
     this.#director = new Director({ band, screen, camera: this.#camera, callouts: this.#callouts, buzz() {} });
-    root.replaceChildren(this.#hud.element, this.#hud.glass, this.#callouts.element, this.#caption);
+    root.replaceChildren(this.#hud.element, this.#hud.glass, this.#callouts.element, this.#pages, this.#sidekick.element, this.#caption);
     this.#cut();
   }
 
@@ -81,11 +84,14 @@ class Film {
     scene.setup?.(this.#show.round);
     this.#show.direct(this.#director);
     this.#callouts.clear();
-    if (scene.end) this.#hud.hide(); else this.#hud.show(this.#show.round);
-    this.#cues = Object.entries(scene.at ?? {}).map(([time, act]) => ({ time: Number(time), act }));
+    this.#sidekick.hide();
+    this.#pages.replaceChildren();
+    if (scene.end || scene.isBare) this.#hud.hide(); else this.#hud.show(this.#show.round);
+    this.#cues = Object.entries(scene.at ?? {}).map(([time, act]) => ({ time: Number(time), act })).sort((a, b) => a.time - b.time);
     const [song, intensity] = scene.music;
     this.#band.play(song, { fade: 0.5 });
     this.#band.intensity = intensity;
+    root.classList.toggle('is-bare', Boolean(scene.isBare));
     this.#write(scene);
   }
 
@@ -112,6 +118,7 @@ class Film {
     screen.toy.step(FRAME, {}, this.#show.round.water.bellows);
     screen.tank.step(FRAME, this.#show.round);
     this.#show.frame(FRAME, { tilt: 0, camera: this.#camera });
+    this.#sidekick.frame(FRAME);
     this.#wave();
     stepAnimations(FRAME, this.#clocks);
   }
@@ -120,6 +127,20 @@ class Film {
     screen.toy.wear(toyOf(id), screen.layout);
     this.#band.effect('powerGot');
   }
+
+  says(text, duck) {
+    this.#sidekick.look = duckOf(duck);
+    this.#band.effect('babble', { syllables: this.#sidekick.say(text), voice: duckOf(duck).voice });
+  }
+
+  prize(duck) {
+    this.#band.effect('rattle');
+    this.#prize = prizePage({ prize: { duck: duckOf(duck), isNew: true, coins: 0 }, nextLabel: 'Next tank', onNext() {}, onHire() {}, onCrack: () => { this.#band.effect('crack'); this.#band.effect('honk'); for (const x of [-2.5, 0, 2.5]) screen.tank.party(x, 7); } });
+    this.#pages.replaceChildren(this.#prize.element);
+    this.#prize.element.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2, 1.5, .4, 1)', fill: 'backwards' });
+  }
+
+  crack() { this.#prize.ok(); }
 
   /** The wave between two scenes: it starts before the cut and ends after it. */
   #wave() {
@@ -175,6 +196,6 @@ window.scout = (id, { seeds = 12, seconds = 30, skill = 1 } = {}) => Array.from(
   const tell = round.tell.bind(round);
   round.tell = (name, data) => { log.push([round.seconds.toFixed(1), name]); tell(name, data); };
   for (let t = 0; t < seconds && !round.isOver; t += FRAME) show.frame(FRAME, { tilt: 0, camera: new Camera() });
-  return { seed: i + 1, log: log.filter(([, name]) => ['hook', 'boom', 'boss-down', 'boss-attack', 'fever', 'peg-full', 'power-got', 'won', 'trapped', 'swallow', 'bite', 'boss-angry'].includes(name)).map((entry) => entry.join(' ')) };
+  return { seed: i + 1, log: log.filter(([, name]) => ['hook', 'boom', 'boss-down', 'boss-attack', 'fever', 'peg-full', 'power-got', 'won', 'trapped', 'swallow', 'bite', 'boss-angry', 'honk'].includes(name)).map((entry) => entry.join(' ')) };
 });
 document.title = 'ready';

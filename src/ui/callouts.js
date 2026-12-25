@@ -26,11 +26,11 @@ export class Callouts {
     this.element.append(this.#coach);
   }
 
-  /** @param kind a colour class: gold, pink, blue, red */
-  big(text, { kind = 'gold', seconds = 1.5, line = '' } = {}) {
+  /** @param kind a colour class: gold, pink, blue, red @param isAside smaller and higher up: praise must not hide the pegs */
+  big(text, { kind = 'gold', seconds = 1.5, line = '', isAside = false } = {}) {
     this.#big?.remove();
-    const word = h('div', { class: `big ${kind}${text.length > 11 ? ' long' : ''}` }, h('strong', { 'data-text': text }, text), line && h('small', {}, line));
-    const { y } = this.#layout().toScreen(0, 9.6);
+    const word = h('div', { class: `big ${kind}${text.length > 10 ? ' long' : ''}${isAside ? ' aside' : ''}` }, h('strong', { 'data-text': text }, text), line && h('small', {}, line));
+    const { y } = this.#layout().toScreen(0, isAside ? 11.9 : 9.6);
     word.style.top = `${y}px`;
     this.element.append(word);
     this.#big = word;
