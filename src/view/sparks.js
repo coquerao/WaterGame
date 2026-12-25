@@ -29,7 +29,7 @@ export class Sparks {
     }
   }
 
-  wave({ x, y, color, size = 0.4, grow = 9, life = 0.5, alpha = 0.9 }) { this.add({ kind: 'wave', x, y, color, size, grow, life, alpha, drag: 0 }); }
+  wave({ x, y, color, size = 0.4, grow = 9, life = 0.5, alpha = 0.6 }) { this.add({ kind: 'wave', x, y, color, size, grow, life, alpha, drag: 0 }); }
 
   bubble(x, y, { size = between(0.05, 0.16), vx = 0, vy = 0, life = between(1.2, 2.8), color = [0.85, 0.97, 1] } = {}) {
     this.add({ kind: 'bubble', x, y, vx, vy, size, life, color, swims: true, alpha: 0.9 });

@@ -49,7 +49,7 @@ resize();
 addEventListener('resize', resize);
 
 const game = new Game({ save, band, screen, camera, director, pages, hud, callouts, motion });
-game.input = new Input(canvas, { press: (name) => game.press(name), release: (name) => game.release(name), slap: (side) => game.slap(side), pause: () => game.pause() }, () => screen.layout);
+game.input = new Input(canvas, { press: (name, how) => game.press(name, how), release: (name) => game.release(name), slap: (side) => game.slap(side), pause: () => game.pause() }, () => screen.layout);
 
 const query = new URLSearchParams(location.search);
 const rehearsed = stageOf(query.get('stage'));

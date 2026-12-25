@@ -18,7 +18,7 @@ const SMALL = [
 
 export class Callouts {
   element = h('div', { class: 'callouts', 'aria-live': 'polite' });
-  #layout = () => null; #small = []; #big = null; #coach = h('div', { class: 'coach', hidden: true });
+  #layout = () => null; #small = []; #big = null; #count = 0; #coach = h('div', { class: 'coach', hidden: true });
 
   /** @param layout () => the current Layout */
   constructor(layout) {
@@ -40,7 +40,8 @@ export class Callouts {
   small(text, x, y, kind = '') {
     if (this.#small.length >= MOST_SMALL) this.#small.shift().remove();
     const word = h('div', { class: `small-word ${kind}` }, text);
-    const spot = this.#layout().toScreen(Math.max(-3.9, Math.min(3.9, x)), Math.min(14, y));
+    const aside = ((this.#count++ % 3) - 1) * 0.7; // words that come together do not cover each other
+    const spot = this.#layout().toScreen(Math.max(-3.6, Math.min(3.6, x + aside)), Math.min(13.4, y + Math.abs(aside) * 0.6));
     Object.assign(word.style, { left: `${spot.x}px`, top: `${spot.y}px` });
     this.element.append(word);
     this.#small.push(word);

@@ -15,7 +15,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 .is-ready .loading { display: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 #ui > * { position: absolute; }
-#ui button, #ui input { pointer-events: auto; touch-action: manipulation; }
+#ui button, #ui input, #ui label { pointer-events: auto; touch-action: manipulation; }
 
 /* the display */
 .lid { left: calc(var(--middle) - 4.5 * var(--unit)); top: calc(var(--zero) - 17.5 * var(--unit)); width: calc(9 * var(--unit)); height: calc(1.45 * var(--unit)); color: var(--lcd); font-family: DSEG7, monospace; }
@@ -56,7 +56,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 
 /* words */
 .callouts { inset: 0; overflow: hidden; }
-.big { position: absolute; left: var(--middle); width: calc(10.6 * var(--unit)); text-align: center; font: calc(1.6 * var(--unit))/1 "Titan One"; --a: #fff6b0; --b: #ffb800; }
+.big { position: absolute; z-index: 2; left: var(--middle); width: calc(10.6 * var(--unit)); text-align: center; font: calc(1.6 * var(--unit))/1 "Titan One"; --a: #fff6b0; --b: #ffb800; }
 .big.long { font-size: calc(1.22 * var(--unit)); }
 .big.pink { --a: #ffd0ee; --b: #ff3d9a; }
 .big.blue { --a: #d5f6ff; --b: #14a5ff; }

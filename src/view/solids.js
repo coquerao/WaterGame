@@ -6,6 +6,7 @@ import { rainbow, ringColor } from './colors.js';
 import { SOLID, SOLID_VERTEX } from './shaders/solids.js';
 
 const FROST = [0.86, 0.95, 1];
+const PRIZE = [1, 0.72, 0.12];         // the peg on a boss is gold: that is where it hurts
 const DRY = 0.28;                       // how clear a peg is
 const NO_STRETCH = 0;
 
@@ -35,7 +36,7 @@ export class Solids {
 
   #addPeg(peg, seconds, lit) {
     if (peg.isHidden) return;
-    const color = peg.color ? ringColor(peg.color) : FROST;
+    const color = peg.color ? ringColor(peg.color) : peg.isBoss ? PRIZE : FROST;
     const pulse = peg.isMarked || peg.isBoss ? 0.25 + 0.25 * Math.sin(seconds * 7) : 0;
     const glow = lit * 0.9 + pulse;
     this.#pucks.add(peg.x, peg.base, 0, NO_STRETCH, 0, 0.32, 1, glow * 0.6, ...color, 0);

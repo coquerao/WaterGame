@@ -1,0 +1,30 @@
+---
+name: ringtide-tanks
+description: Add or change a tank (stage), boss, challenge, power or drifting creature in Ringtide. Use for src/content/stages.js and src/rules.
+---
+# Tanks, bosses and surprises
+
+The tank is 10 wide (x -5..5) and 15.5 high (y 0..15.5, up is up). The two nozzles are at x -2.7 and 2.7.
+
+## A tank
+One entry in `content/stages.js`; the comment there explains every field.
+- Keep pegs at |x| < 3.6 (swing included) and y between 4 and 12. A ring needs about 1.9 between two pegs.
+- One good squeeze lifts a ring to about y 12, half a squeeze to about 5. Low pegs are gentle, high pegs need a full bellows.
+- `assist`: 1.2 friendly, 0.85 normal, 0.55 hard. It is the strongest difficulty knob; seconds come second.
+- Teach, test, twist: a new thing appears alone first. New worlds start calmer than the last one ended.
+- 8 to 14 rings per tank. Longer feels like work.
+
+## A boss
+One file in `rules/bosses/` (a `move` and a `plan`, a generator that yields seconds), one drawing in `view/bosses/`, words in `BOSS_WORDS`,
+a voice in `audio/effects.js`, and an entry in both index files and in `BOSS_VOICE` (app/director.js).
+- Every attack has a warning of 0.7 to 0.95 s with its own sound and a changed face. No surprise ever costs a ring.
+- Every boss has one idea only he has, and one moment when he is weak (`mood = 'dizzy'`: bumps count three times).
+- Bumping him counts a little, hooking his golden peg counts a lot. So something always happens.
+
+## A challenge, a power, a creature
+One entry in `CHALLENGES`, `POWERS` or `KINDS`, its words in `content/words.js`, its look in `view/power-look.js` or `view/things-view.js`.
+`npm test` tells what you forgot. A power must clean up after itself (`end`).
+
+## Check
+`node tools/check/balance.mjs` lets a sharp, a casual and a random player try every tank. Wanted: sharp and casual nearly always win,
+random wins less than half of the first tank and never quickly. Watch it: `?stage=<id>&watch&seed=3`.

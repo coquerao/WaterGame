@@ -39,6 +39,12 @@ export class Show {
 
   slap(side) { this.round.nudge(side); }
 
+  /** Another director takes over in the middle of the round: the film studio skips ahead in silence. */
+  direct(director) {
+    this.#director = director;
+    director.take(this.round);
+  }
+
   /** @returns 'won' or 'lost' when it is over */
   frame(seconds, { tilt, camera }) {
     const { round } = this;

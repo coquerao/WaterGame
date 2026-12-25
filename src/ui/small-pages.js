@@ -1,4 +1,4 @@
-/** Pause, settings and the shelf with toys. */
+/** Pause, settings and the shelf with cabinets. */
 import { button, h, roundButton } from './dom.js';
 import { icon } from './icons.js';
 
@@ -48,9 +48,9 @@ export function shelfPage({ toys, index, starCount, onTurn, onTake, onBack }) {
   const { toy, isOpen } = toys[index];
   return {
     element: h('section', { class: 'page shelf-page' },
-      h('header', {}, roundButton('Back', onBack, 'home', { kind: 'small', sound: 'back' }), h('div', {}, h('h2', {}, 'Toy shelf'), h('p', {}, `You have ${starCount} stars`))),
-      h('div', { class: 'toy-name', 'data-pop': true }, h('strong', {}, toy.name), isOpen ? h('span', {}, 'Yours!') : h('span', { class: 'locked' }, icon('lock'), `${toy.stars - starCount} more stars`)),
-      h('footer', {}, roundButton('Toy before', () => onTurn(-1), 'back'), button(isOpen ? 'Take it' : 'Locked', onTake, { kind: isOpen ? 'main' : 'quiet off', picture: isOpen ? 'toy' : 'lock' }), roundButton('Next toy', () => onTurn(1), 'next'))),
+      h('header', {}, roundButton('Back', onBack, 'home', { kind: 'small', sound: 'back' }), h('div', {}, h('h2', {}, 'Cabinets'), h('p', {}, `${index + 1} of ${toys.length} · you have ${starCount} ★`))),
+      h('div', { class: 'toy-name', 'data-pop': true }, h('strong', {}, toy.name), h('em', {}, toy.line), isOpen ? h('span', {}, 'Yours!') : h('span', { class: 'locked' }, icon('lock'), `${toy.stars - starCount} more stars`)),
+      h('footer', {}, roundButton('Cabinet before', () => onTurn(-1), 'back'), button(isOpen ? 'Take it' : 'Locked', onTake, { kind: isOpen ? 'main' : 'quiet off', picture: isOpen ? 'toy' : 'lock' }), roundButton('Next cabinet', () => onTurn(1), 'next'))),
     left: () => onTurn(-1), right: () => onTurn(1), ok: onTake, back: onBack,
   };
 }

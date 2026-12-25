@@ -2,11 +2,12 @@
 import { NOISE, STUDIO } from './common.js';
 
 const SHAPES = `
+  uniform vec2 uCorners;
   float box(vec2 p, vec2 middle, vec2 half_, float r) { vec2 q = abs(p - middle) - half_ + r; return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r; }
   float join(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
   float body(vec2 p) {
-    float tank = box(p, vec2(0.0, 8.35), vec2(5.55, 9.5), 1.15);
-    float base = box(p, vec2(0.0, -2.6), vec2(5.75, 2.42), 1.6);
+    float tank = box(p, vec2(0.0, 8.35), vec2(5.55, 9.5), uCorners.x);
+    float base = box(p, vec2(0.0, -2.6), vec2(5.75, 2.42), uCorners.y);
     return join(tank, base, 1.1);
   }
   float window(vec2 p) { return box(p, vec2(0.0, 7.75), vec2(4.98, 7.75), 0.75); }
@@ -17,7 +18,9 @@ export const CASE = `
   in vec2 uv; out vec4 color;
   uniform vec2 uFrom, uTo;
   uniform vec3 uCase, uCaseDark, uTrim;
-  uniform sampler2D uSticker;
+  uniform vec4 uArtSpot;                  // where the art is, in tank units: x, y, width, height
+  uniform float uChrome;
+  uniform sampler2D uSticker, uArt;
   ${NOISE} ${STUDIO} ${SHAPES}
   float height(vec2 p) {
     float h = 0.55 * (1.0 - pow(clamp(1.0 + body(p) / 0.75, 0.0, 1.0), 2.4));
@@ -42,6 +45,8 @@ export const CASE = `
     vec3 n = normalize(vec3(-slope, 1.0));
     float high = smoothstep(-5.0, 18.0, p.y);
     vec3 plastic = mix(uCaseDark, uCase, 0.45 + 0.55 * high);
+    vec4 art = texture(uArt, (p - uArtSpot.xy) / uArtSpot.zw);
+    plastic = mix(plastic, art.rgb / max(art.a, 0.001), art.a * smoothstep(0.0, 0.03, window(p)));
     float sun = clamp(dot(n, normalize(vec3(-0.4, 0.75, 0.6))), 0.0, 1.0);
     vec3 c = plastic * (0.42 + 0.72 * sun);
     vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
@@ -50,7 +55,10 @@ export const CASE = `
     c += 0.05 * smoothstep(0.55, 0.0, abs(p.x + 3.2 - (p.y - 5.0) * 0.09)) * step(0.0, window(p));      // a long soft reflection
     c *= 0.985 + 0.03 * noise(p * 60.0);
     float rim = smoothstep(0.06, 0.0, abs(window(p) - 0.12));
-    c = mix(c, uTrim * (0.6 + 0.6 * sun), rim * 0.85);
+    vec3 rail = uTrim * (0.6 + 0.6 * sun);
+    float bands = 0.5 + 0.5 * sin(n.x * 9.0 + n.y * 7.0 + p.y * 0.8);
+    rail = mix(rail, uTrim * (0.35 + 1.0 * bands) + 0.25 * bands, uChrome);
+    c = mix(c, rail, rim * 0.92);
 
     vec2 sticker = (p - vec2(-1.75, -1.24)) / vec2(3.5, 0.74);
     if (sticker.x > 0.0 && sticker.x < 1.0 && sticker.y > 0.0 && sticker.y < 1.0) {
@@ -71,6 +79,10 @@ export const CASE = `
       c *= 1.0 - 0.35 * smoothstep(0.3, 0.2, ds) * smoothstep(0.17, 0.21, ds);
     }
     color = vec4(c, 1.0) * inside;
+    float over = art.a * smoothstep(0.02, -0.02, window(p));               // figures that reach over the glass, with a shadow under them
+    float under = texture(uArt, (p + vec2(-0.09, 0.13) - uArtSpot.xy) / uArtSpot.zw).a * smoothstep(0.02, -0.02, window(p));
+    color = color * (1.0 - under * 0.35) + vec4(0.0, 0.0, 0.0, under * 0.35) * (1.0 - color.a);
+    color = color * (1.0 - over) + vec4(art.rgb * (0.92 + 0.1 * high), art.a) * step(0.001, over);
   }`;
 
 /** One row per copy: place (x, y, radius, press 0..1), color (r, g, b, charge 0..1), look (kind, glow, spin, -) */

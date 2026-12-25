@@ -13,6 +13,7 @@
 .button { display: flex; align-items: center; justify-content: center; gap: .4em; width: 100%; min-height: calc(1.35 * var(--unit)); padding: .3em .7em; border-radius: 99px; }
 .button.main { --face: #ffc21a; --side: #c26a00; font-size: calc(.86 * var(--unit)); min-height: calc(1.65 * var(--unit)); }
 .button.pink { --face: #ff4fa3; --side: #a81560; }
+.button.purple { --face: #8b5cf6; --side: #4a21a8; }
 .button.quiet { --face: #7f86a8; --side: #474c6d; }
 .round { flex: none; width: calc(1.5 * var(--unit)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; --face: #8b5cf6; --side: #4a21a8; padding: 0; }
 .round .icon { width: 58%; }
@@ -27,9 +28,10 @@
 .icon.lit { fill: var(--gold) !important; filter: drop-shadow(0 1px 0 #a85d00); }
 
 .row .button { flex: 1; width: auto; min-width: 0; padding-inline: .4em; font-size: calc(.56 * var(--unit)); }
+.title-page .row .button { font-size: calc(.66 * var(--unit)); }
 
 /* title */
-.title-page { justify-content: space-between; padding-block: calc(1.2 * var(--unit)) calc(.9 * var(--unit)); }
+.title-page { justify-content: space-between; padding-block: calc(1 * var(--unit)) calc(.5 * var(--unit)); }
 .logo { display: flex; justify-content: center; font: calc(2.02 * var(--unit))/1 "Titan One"; margin-top: .22em; }
 .logo span { position: relative; color: var(--ink); -webkit-text-stroke: .2em var(--ink); filter: drop-shadow(0 .09em 0 var(--ink)); animation: float 2.6s calc(var(--i) * -.24s) ease-in-out infinite; }
 .logo span::after { content: attr(data-letter); position: absolute; inset: 0; -webkit-text-stroke: 0; color: transparent; background: linear-gradient(#fff 18%, #7ef0ff 45%, #0f9bf2 52%, #a8f3ff 92%); -webkit-background-clip: text; background-clip: text; }
@@ -83,3 +85,4 @@
 .toy-name strong { font: calc(.95 * var(--unit)) "Titan One"; }
 .toy-name .locked { display: flex; gap: .3em; justify-content: center; align-items: center; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .logo span, .total .record { animation: none; } }
+.toy-name em { font-style: normal; opacity: .9; }

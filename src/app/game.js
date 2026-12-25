@@ -43,10 +43,11 @@ export class Game {
 
   // --- the three buttons, everywhere
 
-  press(name) {
-    if (this.#wash) return;
+  /** @param isOnGlass the finger is on the tank, not on a button: fine while playing, but in a menu it just missed something */
+  press(name, { isOnGlass = false } = {}) {
+    if (this.#wash?.act) return; // the wave is still rising; once it falls, the new tank listens
     if (this.#mode === 'play') this.#show.press(name);
-    else {
+    else if (!isOnGlass) {
       this.#band.effect('squeak', { power: 0.6 });
       this.#pages.current?.[{ left: 'left', right: 'right', power: 'ok' }[name]]?.();
     }
@@ -56,7 +57,7 @@ export class Game {
   slap(side) { if (this.#mode === 'play') this.#show.slap(side); }
 
   pause() {
-    if (this.#wash) return;
+    if (this.#wash?.act) return;
     if (this.#mode === 'pause') return this.#resume();
     if (this.#mode !== 'play') return this.#pages.current?.back?.();
     this.#mode = 'pause';
@@ -69,7 +70,7 @@ export class Game {
   }
 
   /** The page is hidden: stop, but only if there is something to stop. */
-  hide() { if (this.#mode === 'play' && !this.#wash) this.pause(); }
+  hide() { if (this.#mode === 'play') this.pause(); }
 
   #resume() {
     this.#mode = 'play';
@@ -263,7 +264,7 @@ export class Game {
     const before = this.#save.starCount;
     const record = this.#save.addResult(this.#stage.id, { stars, points });
     const gift = TOYS.find((toy) => toy.stars > before && toy.stars <= this.#save.starCount);
-    const line = gift ? `New toy on the shelf: ${gift.name}!` : pick(won ? WIN_LINES : LOSE_LINES);
+    const line = gift ? `New cabinet: ${gift.name}!` : pick(won ? WIN_LINES : LOSE_LINES);
     if (gift) this.#band.effect('unlock');
     this.#showResult({ won, title: won ? (round.boss ? 'Boss beaten!' : 'Tank clear!') : 'So close!', line, points, stars, ...record }, won ? nextStage(this.#stage.id) : null);
   }

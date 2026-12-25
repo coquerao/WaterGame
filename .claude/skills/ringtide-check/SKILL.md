@@ -1,0 +1,14 @@
+---
+name: ringtide-check
+description: Test Ringtide from beginning to end, take pictures of it, check the balance or make the demo video. Use before every push.
+---
+# Checking the game
+
+1. `npm test`: rules, bots on every tank, music, saves, input, architecture. Seconds.
+2. `node tools/check/balance.mjs`: three kinds of players on every tank. A minute.
+3. `npm start`, then `NODE_PATH=$(npm root -g) node tools/check/walk.cjs /tmp/pictures`: a real browser taps through the whole game,
+   wins, loses, pauses, reloads and unlocks. Minutes on a computer without a graphics card. Any error in the console fails it.
+4. Look at the pictures. Tests cannot see ugly.
+5. A real phone: sound after the first tap, tilt, notch, both thumbs at once, coming back from another app. No tool here can replace this.
+
+The demo video is the real game filmed picture by picture: `tools/film/README.md`. A new feature deserves a scene in `tools/film/script.js`.

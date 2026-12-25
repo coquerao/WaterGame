@@ -68,7 +68,7 @@ export const SPARK = `
     else if (k == 3) {
       float ray = max(0.0, 1.0 - abs(at.x) * 7.0) * max(0.0, 1.0 - abs(at.y)) + max(0.0, 1.0 - abs(at.y) * 7.0) * max(0.0, 1.0 - abs(at.x));
       a = ray + pow(max(0.0, 1.0 - d * 1.6), 2.0); c = mix(c, vec3(1.0), a * 0.5);
-    } else if (k == 4) { a = smoothstep(0.76 - kind.y * 0.1, 0.92, d) * smoothstep(1.0, 0.93, d); }
+    } else if (k == 4) { a = smoothstep(0.86 - kind.y * 0.06, 0.95, d) * smoothstep(1.0, 0.95, d) * 0.7; }
     else if (k == 5) { a = step(abs(at.x), 0.8) * step(abs(at.y), 0.8); light = 0.0; c *= 0.75 + 0.4 * at.y; }
     else { a = pow(max(0.0, 1.0 - abs(at.x)), 3.0) * (1.0 - at.y * at.y * 0.3); c = mix(c, vec3(1.0), pow(max(0.0, 1.0 - abs(at.x) * 2.5), 2.0)); }
     a = clamp(a, 0.0, 1.0) * tint.a;

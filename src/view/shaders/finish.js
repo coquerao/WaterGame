@@ -19,7 +19,8 @@ export const JETS = 4;
 
 export const FINISH = `
   in vec2 uv; out vec4 color;
-  uniform sampler2D uTank, uGlow, uCaseLayer;
+  uniform sampler2D uTank, uGlow, uCaseLayer, uCaseBefore;
+  uniform float uSwap;                    // 0..1: a beam of light changes the old case into the new one
   uniform vec4 uCaseSpot;                 // where the case layer is, in canvas uv: x, y, width, height
   uniform vec4 uView;                     // tank units -> clip
   uniform vec3 uRoomTop, uRoomBottom, uLight, uTop;
@@ -67,7 +68,7 @@ export const FINISH = `
       float split = 0.0012 + uHit * 0.007 + edge * 0.006;
       c = vec3(texture(uTank, at + vec2(split, 0.0)).r, texture(uTank, at).g, texture(uTank, at - vec2(split, 0.0)).b);
       c += texture(uGlow, at).rgb * (0.95 + 0.25 * uBeat);
-      c += uLight * edge * 0.2;
+      c += uLight * edge * 0.07;
       vec2 g = p / vec2(5.0, 7.75) - vec2(0.0, 1.0);
       c *= 1.0 - 0.36 * pow(max(abs(g.x), abs(g.y)), 6.0) - 0.12 * dot(g, g) * 0.5;       // the tank is deep
       float shine = smoothstep(0.0, 0.05, fract((p.x + p.y * 0.42) * 0.1 + 0.52 + uTilt.x * 0.25) - 0.62) * smoothstep(0.93, 0.88, fract((p.x + p.y * 0.42) * 0.1 + 0.52 + uTilt.x * 0.25));
@@ -76,7 +77,13 @@ export const FINISH = `
       c += uFlash;
     }
     vec2 spot = (shaken - uCaseSpot.xy) / uCaseSpot.zw;
-    if (spot.x > 0.0 && spot.y > 0.0 && spot.x < 1.0 && spot.y < 1.0) { vec4 case_ = texture(uCaseLayer, spot); c = c * (1.0 - case_.a) + case_.rgb; }
+    if (spot.x > 0.0 && spot.y > 0.0 && spot.x < 1.0 && spot.y < 1.0) {
+      float beam = spot.x * 0.35 + 1.0 - spot.y - uSwap * 1.6 + 0.12;
+      vec4 case_ = mix(texture(uCaseLayer, spot), texture(uCaseBefore, spot), step(0.0, beam));
+      c = c * (1.0 - case_.a) + case_.rgb;
+      c += vec3(1.0, 0.98, 0.9) * exp(-beam * beam * 260.0) * case_.a * 1.1 * step(uSwap, 0.999);
+      c += vec3(1.0) * case_.a * 0.07 * exp(-pow(p.x * 0.5 + p.y * 0.12 - 1.6 - uTilt.x * 5.0, 2.0));    // the lacquer answers when you lean the phone
+    }
     c = mix(c, c * c * (3.0 - 2.0 * c), 0.22);
     c *= 1.0 - 0.22 * dot(uv - 0.5, uv - 0.5) * 2.0;
     color = vec4(c + (hash(uv * uSize + fract(uTime)) - 0.5) / 160.0, 1.0);

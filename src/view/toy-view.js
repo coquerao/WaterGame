@@ -1,13 +1,17 @@
 /** The plastic toy around the tank: its case (drawn once), and the three buttons that really go in when you press them. */
+import { HIGH, LEFT, TOP, WIDE } from './cases/kit.js';
+import { paintCase } from './cases/index.js';
 import { approach } from '../rules/maths.js';
 import { rgb } from './colors.js';
 import { Copies, COVER, drawCover, Layer, Picture, Program } from './gl/kit.js';
+import { Lamps, moodOf } from './lamps.js';
 import { BUTTONS, TOY } from './layout.js';
 import { makeCanvas } from './paint.js';
 import { powerColor, powerPicture } from './power-look.js';
 import { BUTTON, BUTTON_VERTEX, CASE } from './shaders/toy.js';
 
 const MARGIN = 0.25;
+const SWAP_SECONDS = 0.7;
 const OFF = [0.42, 0.45, 0.55];
 
 function stickerPicture(name, color) {
@@ -25,7 +29,7 @@ function stickerPicture(name, color) {
 }
 
 export class ToyView {
-  #gl; #case; #button; #copies; #icons = new Map(); #layer = null; #press = { left: 0, right: 0, power: 0 }; #toy; #name; #sticker = null;
+  #gl; #case; #button; #copies; #icons = new Map(); #layer = null; #before = null; #swap = 1; #art = null; #lamps; #press = { left: 0, right: 0, power: 0 }; #toy; #name; #sticker = null;
 
   constructor(gl, { name, toy }) {
     this.#gl = gl;
@@ -34,27 +38,44 @@ export class ToyView {
     this.#case = new Program(gl, COVER, CASE);
     this.#button = new Program(gl, BUTTON_VERTEX, BUTTON);
     this.#copies = new Copies(gl, { rows: [4, 4, 4], most: 3 });
+    this.#lamps = new Lamps(gl);
   }
 
-  /** Puts the toy into another case. */
+  /** Puts the toy into another case: a beam of light sweeps over it and leaves the new one behind. */
   wear(toy, layout) {
+    if (toy === this.#toy) return;
     this.#toy = toy;
-    this.#sticker?.free();
-    this.#sticker = null;
-    this.resize(layout);
+    for (const picture of [this.#sticker, this.#art]) picture?.free();
+    this.#sticker = this.#art = null;
+    this.#before?.free();
+    this.#before = this.#layer;
+    this.#layer = null;
+    this.#swap = 0;
+    this.#print(layout);
   }
 
   resize(layout) {
+    this.#before?.free();
+    this.#before = null;
+    this.#swap = 1;
+    this.#layer?.free();
+    this.#print(layout);
+  }
+
+  #print(layout) {
     const gl = this.#gl;
     const { pixelsPerUnit } = layout;
     const from = [TOY.left - MARGIN, TOY.bottom - MARGIN];
     const to = [TOY.right + MARGIN, TOY.top + MARGIN];
-    this.#layer?.free();
     this.#layer = new Layer(gl, (to[0] - from[0]) * pixelsPerUnit, (to[1] - from[1]) * pixelsPerUnit);
     this.#sticker ??= new Picture(gl, stickerPicture(this.#name, this.#toy.letters));
+    this.#art ??= new Picture(gl, paintCase(this.#toy.id));
     this.#layer.begin();
     gl.disable(gl.BLEND);
-    this.#case.use({ uFrom: from, uTo: to, uCase: rgb(this.#toy.case), uCaseDark: rgb(this.#toy.dark), uTrim: rgb(this.#toy.trim), uSticker: this.#sticker, uTilt: [0, 0] });
+    this.#case.use({
+      uFrom: from, uTo: to, uCase: rgb(this.#toy.case), uCaseDark: rgb(this.#toy.dark), uTrim: rgb(this.#toy.trim), uChrome: this.#toy.chrome ? 1 : 0, uCorners: this.#toy.corners,
+      uArt: this.#art, uArtSpot: [LEFT, -(TOP + HIGH), WIDE, HIGH], uSticker: this.#sticker, uTilt: [0, 0],
+    });
     drawCover(gl);
     const [sx, sy, ox, oy] = layout.canvasView;
     const spot = (x, y) => [(x * sx + ox + 1) / 2, (y * sy + oy + 1) / 2];
@@ -63,14 +84,20 @@ export class ToyView {
     this.spot = [x0, y0, x1 - x0, y1 - y0];
   }
 
-  get layer() { return this.#layer; }
+  /** For the last step of the picture. */
+  get uniforms() { return { uCaseLayer: this.#layer, uCaseBefore: this.#before ?? this.#layer, uCaseSpot: this.spot, uSwap: this.#swap }; }
 
   /** @param down { left, right, power }: which buttons a finger is on */
   step(seconds, down, bellows) {
+    this.#swap = Math.min(1, this.#swap + seconds / SWAP_SECONDS);
     for (const name of ['left', 'right', 'power']) {
       const goal = down[name] ? 1 : name === 'power' ? 0 : 0.55 * (1 - bellows[name]);
       this.#press[name] = approach(this.#press[name], goal, goal > this.#press[name] ? 60 : 13, seconds);
     }
+  }
+
+  drawLights(uniforms, round, { seconds, beat, hit }) {
+    this.#lamps.draw(uniforms, { mood: moodOf(round, hit), colors: this.#toy.lamps, seconds, beat });
   }
 
   drawButtons(uniforms, { power, active, seconds }) {

@@ -13,7 +13,8 @@ export function titlePage({ onPlay, onArcade, onClassic, onToys, onSettings, bes
         button(isNew ? 'Play' : 'Continue', onPlay, { kind: 'main', picture: 'play', sound: 'click' }),
         button(best ? `Arcade run · ${best}` : 'Arcade run', onArcade, { kind: 'pink', picture: 'trophy' }),
         button('The old toy', onClassic, { kind: 'blue', picture: 'ring' }),
-        h('div', { class: 'row' }, roundButton('Toy shelf', onToys, 'toy'), h('span', { class: 'star-count' }, `${starCount} / 60 ★`), roundButton('Settings', onSettings, 'gear')))),
+        h('div', { class: 'row' }, button('Cabinets', onToys, { kind: 'purple', picture: 'toy' }), roundButton('Settings', onSettings, 'gear')),
+        h('span', { class: 'star-count' }, `${starCount} / 60 ★`))),
     ok: onPlay, left: onToys, right: onSettings,
   };
 }

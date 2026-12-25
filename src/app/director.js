@@ -37,6 +37,8 @@ export class Director {
     if (!isQuiet) this.#band.intensity = 1;
   }
 
+  take(round) { this.#round = round; }
+
   /** Call it every frame, after the round moved. */
   frame(seconds) {
     for (const event of this.#round.takeEvents()) EVENTS[event.name]?.(this, event);
@@ -48,7 +50,8 @@ export class Director {
   get sparks() { return this.#screen.tank.sparks; }
   get round() { return this.#round; }
   sound(name, options) { if (!this.#isQuiet) this.#band.effect(name, options); }
-  say(text, options) { if (!this.#isQuiet) this.#callouts.big(text, options); }
+  /** The old toy never shouts. */
+  say(text, options) { if (!this.#isQuiet && !this.#round.isZen) this.#callouts.big(text, options); }
   note(text, x, y, kind) { if (!this.#isQuiet) this.#callouts.small(text, x, y, kind); }
   buzz(pattern) { if (!this.#isQuiet) this.#buzz(pattern); }
   light(peg, strength) { this.#screen.tank.light(peg, strength); }

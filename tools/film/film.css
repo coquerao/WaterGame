@@ -1,0 +1,9 @@
+/* Captions of the demo video. */
+.film-caption { left: 0; right: 0; top: 14px; height: 108px; display: grid; place-content: center; justify-items: center; text-align: center; font: 43px/1 "Titan One"; color: white; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; filter: drop-shadow(0 4px 0 var(--ink)); }
+.film-caption small { margin-top: 9px; font-size: 24px; color: var(--gold); -webkit-text-stroke-width: 7px; }
+.film-end { inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; text-align: center; padding-bottom: 210px; }
+.film-end .logo { font-size: 88px; }
+.film-end p { font: 800 29px/1.2 "Baloo 2"; padding: .3em 1em; border-radius: 99px; background: var(--ink); }
+.film-end strong { font: 46px "Titan One"; padding: .42em 1.05em .46em; border-radius: 99px; background: linear-gradient(#ffe36b, #ffae00); box-shadow: 0 8px 0 #b86400, 0 16px 30px rgb(0 0 0 / .4); text-shadow: 0 3px 0 #b86400; }
+.glass-hud .pause { display: none; }
+.has-end .callouts { display: none; }

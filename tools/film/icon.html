@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ringtide icon</title>
+<style>body { margin: 0; } canvas { display: block; }</style>
+<canvas width="1024" height="1024"></canvas>
+<script type="module">
+/** The app icon: a close-up of three real rings on a real peg, one more on its way. */
+import { WORLDS } from '../../src/content/worlds.js';
+import { Peg } from '../../src/rules/pegs.js';
+import { Ring } from '../../src/rules/rings.js';
+import { COVER, drawCover, Layer, openGl, Program } from '../../src/view/gl/kit.js';
+import { TankView } from '../../src/view/tank-view.js';
+
+const UNIT = 270;
+const PLACE = 1.95; // where the bath is empty
+const CLOSE_UP = { x: 6.95, y: 7.15, size: 3.05 }; // in tank units from the lower left corner
+const gl = openGl(document.querySelector('canvas'));
+const tank = new TankView(gl);
+tank.fill(WORLDS[0]);
+const peg = new Peg({ x: PLACE, y: 6, holds: 3, color: 'yellow' });
+const rings = ['blue', 'green'].map((color, i) => Object.assign(new Ring({ x: PLACE, y: 6.2 + i * 0.36, color }), { depth: 0, age: 9 }));
+rings.push(Object.assign(new Ring({ x: PLACE + 0.03, y: 7.42, color: 'red' }), { depth: 0, angle: -0.24, lean: 0.62, age: 9 }));
+for (const [x, y, size] of [[-1.15, 6.6, 0.16], [-1.05, 7.9, 0.12], [1.12, 6.3, 0.2], [1.2, 7.5, 0.11], [0.95, 8.25, 0.15], [-0.75, 8.4, 0.07], [0.8, 5.95, 0.08]]) tank.sparks.bubble(PLACE + x, y, { size });
+const layer = new Layer(gl, 10 * UNIT, 15.5 * UNIT, { smooth: true });
+tank.draw(layer, { rings, pegs: [peg], bumpers: [], things: [], boss: null, freeRings: [], score: { inFever: false }, water: { sway: 0 }, seconds: 0 }, { seconds: 3, beat: 0, tilt: [0, 0] });
+const copy = new Program(gl, COVER, `in vec2 uv; out vec4 color; uniform sampler2D uPicture; uniform vec4 uSpot;
+  void main() { vec3 c = texture(uPicture, uSpot.xy + uv * uSpot.zw).rgb; vec2 p = uv - 0.5; c += vec3(0.5, 0.6, 0.6) * 0.5 * smoothstep(0.62, 0.0, length(p)) * 0.35; c = mix(c, c * c * (3.0 - 2.0 * c), 0.35); color = vec4(c * 1.08, 1.0); }`);
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+gl.viewport(0, 0, 1024, 1024);
+gl.disable(gl.BLEND);
+copy.use({ uPicture: layer, uSpot: [(CLOSE_UP.x - CLOSE_UP.size / 2) / 10, (CLOSE_UP.y - CLOSE_UP.size / 2) / 15.5, CLOSE_UP.size / 10, CLOSE_UP.size / 15.5] });
+drawCover(gl);
+document.title = 'ready';
+</script>

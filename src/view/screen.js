@@ -41,6 +41,7 @@ export class Screen {
     this.tank.draw(this.#layers.tank, round, { ...clock, tilt });
     this.#drawGlow();
     this.#drawFinish(round, { camera, clock, tilt });
+    this.toy.drawLights({ uView: this.layout.canvasView }, round, { ...clock, hit: camera.hit });
     this.toy.drawButtons({ uView: this.layout.canvasView, uTilt: tilt }, { power: round.power, active: round.active, seconds: clock.seconds });
     if (this.#wash) this.#drawWash(clock);
   }
@@ -66,7 +67,7 @@ export class Screen {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
     this.#programs.finish.use({
-      uTank: this.#layers.tank, uGlow: this.#layers.glowA, uCaseLayer: this.toy.layer, uCaseSpot: this.toy.spot, uView: this.layout.canvasView,
+      uTank: this.#layers.tank, uGlow: this.#layers.glowA, ...this.toy.uniforms, uView: this.layout.canvasView,
       uRoomTop: rgb(room[0]), uRoomBottom: rgb(room[1]), uLight: rgb(light), uTop: rgb(water[0]), uSize: [width, height], uTime: clock.seconds % 600, uBeat: clock.beat,
       uShocks: camera.shocks(SHOCKS), uJets: jetsOf(round.water), uHit: camera.hit, uFlash: camera.flash, uZoom: camera.zoom, uZoomAt: camera.zoomAt, uShake: camera.shake, uTilt: tilt,
     });
