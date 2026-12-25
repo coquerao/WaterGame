@@ -39,7 +39,7 @@ export class Swimmer {
     this.#bumpRest -= seconds;
     if (!this.isFree) return;
     this.#swim(seconds, world.water.flowAt(this.x, this.y));
-    this.aim(world.targets);
+    this.aim(world.targets, world);
     if (this.aiming) this.fall(seconds, world);
     this.depth += ((this.aiming ? 0 : 1) - this.depth) * Math.min(1, 9 * seconds);
     if (!this.isFree) return;

@@ -4,6 +4,7 @@ import { wave } from './maths.js';
 
 export class Peg {
   rings = [];
+  extras = 0;                  // sitting on top of a full target for a moment, for a bonus
   vx = 0; vy = 0;
   isMarked = false;            // a challenge asks for this one
   isHidden = false;
@@ -17,9 +18,13 @@ export class Peg {
     this.#path = path;
   }
 
-  get height() { return 0.75 + this.holds * PEG.slot; }
+  get height() { return PEG.spare + this.holds * PEG.slot; }
   get tip() { return this.base + this.height; }
-  get isFull() { return this.isHidden || this.rings.length >= this.holds; }
+  get isDone() { return this.rings.length >= this.holds; }
+  /** Nothing gets in right now. Being full is no reason: what looks as if it had room must never say no (see `Round.#hookExtra`). */
+  get isShut() { return this.isHidden || (this.isBoss && this.isDone); }
+  /** It still needs something, and lets it in. */
+  get isOpen() { return !this.isDone && !this.isShut; }
 
   step(seconds) {
     this.#seconds += seconds;
@@ -55,7 +60,7 @@ export const CUPS = {
   hoop: { takes: 'mirrorball', width: 0.74, height: 0.75, shows: false },
   slot: { takes: 'coin', width: 0.62, height: 1.35, shows: false },
   pipe: { takes: 'frog', width: 0.78, height: 1.1, shows: false },
-  clam: { takes: 'pearl', width: 0.88, height: 0.7, shows: true, opens: { period: 4.6, share: 0.62 } },
+  clam: { takes: 'pearl', width: 0.88, height: 0.7, shows: true, opens: { period: 4.6, share: 0.7 } },
   washer: { takes: 'sock', width: 0.8, height: 1.5, shows: false, opens: { period: 5.2, share: 0.8 } },
   cannon: { takes: 'bowling', width: 0.7, height: 1.2, shows: false },
   gorilla: { takes: 'banana', width: 0.76, height: 1.25, shows: false, opens: { period: 3.8, share: 0.74 } },
@@ -78,19 +83,18 @@ export class Cup extends Peg {
   /** 0 = shut, 1 = wide open. */
   get openness() {
     const { opens } = this.#plan;
-    if (!opens || this.rings.length >= this.holds) return opens ? 0 : 1;
+    if (!opens || this.isDone) return opens ? 0 : 1; // with its job done it stays shut, for everybody to see
     const part = ((this.seconds + this.base) % opens.period) / opens.period;
     return Math.min(1, Math.max(0, Math.min(part, opens.share - part) * 12));
   }
 
-  get isFull() { return super.isFull || this.openness < 0.5; }
-  get isDone() { return this.rings.length >= this.holds; }
+  get isShut() { return super.isShut || this.openness < 0.5; }
 
   /** Where the one in this place sits, seen from the middle of the bottom. */
   placeOf(slot) {
     if (!this.shows) return { x: 0, y: CUP.inside };
-    const row = Math.floor(slot / 2);
-    return { x: slot % 2 ? 0.34 : -0.34, y: 0.42 + row * 0.4 + (slot % 2) * 0.1 };
+    const rowsAbove = Math.ceil(this.holds / 2) - 1 - Math.floor(slot / 2); // the last ones look over the rim, so a full cup looks full
+    return { x: slot % 2 ? 0.34 : -0.34, y: this.height + 0.08 - rowsAbove * 0.42 + (slot % 2) * 0.1 };
   }
 }
 

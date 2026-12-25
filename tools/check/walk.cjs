@@ -12,7 +12,7 @@ const PATIENCE = 900000;  // milliseconds: slow computers play in slow motion
 
 const errors = [];
 
-async function visit(browser, { path = '', save = null, viewport = SMALL } = {}) {
+async function visit(browser, { path = '', save = null, viewport = SMALL, isTool = false } = {}) {
   const context = await browser.newContext({ viewport, hasTouch: true });
   const page = await context.newPage();
   page.setDefaultTimeout(PATIENCE);
@@ -21,7 +21,7 @@ async function visit(browser, { path = '', save = null, viewport = SMALL } = {})
   page.on('requestfailed', (request) => errors.push(`${path}: ${request.url()} did not load`));
   if (save) await context.addInitScript((text) => { if (!localStorage.getItem('splashcade')) localStorage.setItem('splashcade', text); }, JSON.stringify(save));
   await page.goto(HOME + path);
-  await page.waitForSelector('body.is-ready');
+  if (!isTool) await page.waitForSelector('body.is-ready');
   return page;
 }
 
@@ -90,12 +90,24 @@ const STEPS = {
     await page.context().close();
   },
 
+  async 'a whole career: every tank can be won, one after the other, with every page between them'(browser) {
+    for (const seed of [1, 2, 3]) {
+      const page = await visit(browser, { path: 'tools/check/career.html', isTool: true });
+      await page.waitForFunction(() => document.title === 'ready');
+      const { problems, tries } = await page.evaluate((number) => window.career(number), seed);
+      assert.deepEqual(problems, []);
+      assert.equal(Object.keys(tries).length, 20);
+      await page.context().close();
+    }
+  },
+
   async 'losing is friendly, and one more try works'(browser) {
     const page = await visit(browser, { path: '?stage=deep-3' });
     await page.getByRole('heading', { name: 'So close!' }).waitFor();
     await picture(page, '03-lost');
     await page.waitForTimeout(1500);
     await page.keyboard.press('ArrowLeft'); // any rubber button tries again
+    await page.getByText(/\d+ s( behind the sofa)?$/).first().waitFor(); // somebody helps with more time
     await page.locator('.lid').waitFor();
     await page.context().close();
   },

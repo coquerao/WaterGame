@@ -23,10 +23,10 @@ export class Ring extends Swimmer {
   aim(targets) {
     const near = (peg) => peg.takes === 'ring' && Math.abs(this.x - peg.x) < PEG.engageWidth && this.y > peg.tip - 0.02 && this.y < peg.tip + PEG.engageHeight;
     if (this.aiming) {
-      const lost = this.aiming.isFull || Math.abs(this.x - this.aiming.x) > PEG.engageWidth + 0.15 || this.y > this.aiming.tip + PEG.engageHeight + 0.3;
+      const lost = this.aiming.isShut || Math.abs(this.x - this.aiming.x) > PEG.engageWidth + 0.15 || this.y > this.aiming.tip + PEG.engageHeight + 0.3;
       if (lost) this.#giveUp();
     }
-    if (!this.aiming && this.vy < 0.5) this.aiming = targets.find((peg) => !peg.isFull && near(peg)) ?? null;
+    if (!this.aiming && this.vy < 0.5) this.aiming = targets.find((peg) => !peg.isShut && near(peg)) ?? null;
   }
 
   #giveUp() { Object.assign(this, { aiming: null, touched: false }); }

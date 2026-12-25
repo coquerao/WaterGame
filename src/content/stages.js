@@ -20,7 +20,7 @@ export const STAGES = [
     bumpers: [{ x: 0, y: 9.6, radius: 0.8 }],
   },
   {
-    id: 'bathtub-2', world: 'bathtub', name: 'Duckling Dive', seconds: 55, rings: 5, assist: 1.15, colors: ['red', 'yellow'], challenges: EASY,
+    id: 'bathtub-2', world: 'bathtub', name: 'Duckling Dive', seconds: 64, rings: 5, assist: 1.15, colors: ['red', 'yellow'], challenges: EASY,
     pegs: [{ x: -2.5, y: 4.4, holds: 4, cup: 'bucket' }, { x: 2.5, y: 4.4, holds: 4, cup: 'bucket' }, { x: 0, y: 8.6, holds: 3, color: 'red' }],
   },
   {
@@ -77,8 +77,8 @@ export const STAGES = [
     bumpers: [{ x: 0, y: 7.4, radius: 0.85 }],
   },
   {
-    id: 'drain-3', world: 'drain', name: 'Frog Frenzy', seconds: 90, rings: 7, assist: 0.9, colors: FOUR, challenges: WITH_BUMPERS, mines: 10,
-    pegs: [{ x: 0, y: 4.2, holds: 5, cup: 'pipe', path: { dx: 2.4, period: 5.5 } }, { x: -3.1, y: 8.2, holds: 3, cup: 'washer' }, { x: 3.1, y: 8.2, holds: 3, cup: 'gorilla' }, { x: 0, y: 11.2, holds: 3, color: 'red' }],
+    id: 'drain-3', world: 'drain', name: 'Frog Frenzy', seconds: 95, rings: 7, assist: 1, colors: FOUR, challenges: WITH_BUMPERS, mines: 11,
+    pegs: [{ x: 0, y: 4.2, holds: 4, cup: 'pipe', path: { dx: 2.4, period: 5.5 } }, { x: -3.1, y: 8.2, holds: 3, cup: 'washer' }, { x: 3.1, y: 8.2, holds: 3, cup: 'gorilla' }, { x: 0, y: 11.2, holds: 3, color: 'red' }],
     bumpers: [{ x: 0, y: 8.2, radius: 0.65 }],
   },
   { id: 'drain-boss', world: 'drain', name: 'Gurgle', seconds: 75, rings: 6, assist: 0.8, colors: FOUR, challenges: BOSS, boss: { id: 'drain', health: 560 } },

@@ -13,15 +13,15 @@ const PARADE = 9;
 export const CHALLENGES = {
   golden: {
     seconds: 16, need: 1, reward: 10000,
-    fits: ({ boss, pegs }) => !boss && pegs.some((peg) => peg.takes === 'ring' && !peg.isFull),
+    fits: ({ boss, pegs }) => !boss && pegs.some((peg) => peg.takes === 'ring' && peg.isOpen),
     begin(round) { round.addRing({ x: 0, y: TANK.top - 1, kind: 'gold', color: 'gold', toss: 'ring' }); },
     counts: (event, { ring }) => event === 'hook' && ring.kind === 'gold',
   },
   target: {
     seconds: 15, need: 1, reward: 6000,
-    fits: ({ boss, pegs }) => !boss && pegs.filter((peg) => !peg.isFull).length > 1,
+    fits: ({ boss, pegs }) => !boss && pegs.filter(({ isOpen }) => isOpen).length > 1,
     begin(round) {
-      const peg = round.dice.pick(round.pegs.filter(({ isFull }) => !isFull));
+      const peg = round.dice.pick(round.pegs.filter(({ isOpen }) => isOpen));
       peg.isMarked = true;
       return () => { peg.isMarked = false; };
     },

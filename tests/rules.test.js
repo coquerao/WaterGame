@@ -79,7 +79,7 @@ test('every cup catches its own kind from above, and nothing from the side', () 
 test('a clam opens and shuts', () => {
   const clam = new Cup({ x: 0, y: 5, holds: 2, cup: 'clam' });
   const seen = new Set();
-  for (let t = 0; t < CUPS.clam.opens.period; t += 0.1) { clam.step(0.1); seen.add(clam.isFull); }
+  for (let t = 0; t < CUPS.clam.opens.period; t += 0.1) { clam.step(0.1); seen.add(clam.isShut); }
   assert.deepEqual([...seen].toSorted(), [false, true]);
 });
 

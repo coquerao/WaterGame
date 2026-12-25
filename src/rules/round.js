@@ -11,11 +11,12 @@ import { POWERS, POWER_IDS } from './powers.js';
 import { Ring } from './rings.js';
 import { Score } from './score.js';
 import { makeThing, stepThing } from './things.js';
-import { CLOCK, DAMAGE, NUDGE, SCORE, STEP, TANK } from './tuning.js';
+import { CLOCK, DAMAGE, MERCY, NUDGE, SCORE, STEP, TANK } from './tuning.js';
 import { Water } from './water.js';
 import { clamp } from './maths.js';
 
 const RESPAWN = 0.7;
+const EXTRA_STAYS = 0.6;       // seconds something sits on top of a full target
 const CHUTE = 4.28;
 const FIRST_CHALLENGE = 12;
 const CHALLENGE_REST = 13;
@@ -39,17 +40,20 @@ export class Round {
   #events = []; #everyStep = new Set(); #time = 0; #phaseLeft = CLOCK.ready;
   #ringsDue = []; #nextChallenge = FIRST_CHALLENGE; #nextPower = FIRST_POWER; #lastChallenge = null; #nudgeRest = 0; #mineDue = 4;
 
-  /** @param stage see content/stages.js @param seconds on the clock @param most what bonuses may fill it up to */
-  constructor(stage, { seed = 1, seconds = stage.seconds, most = seconds } = {}) {
+  /** @param stage see content/stages.js @param seconds on the clock @param most what bonuses may fill it up to @param help how often this tank was lost before */
+  constructor(stage, { seed = 1, seconds = stage.seconds, most = seconds, help = 0 } = {}) {
+    const mercy = Math.min(MERCY.most, help);
     this.stage = stage;
     this.dice = new Dice(seed);
     this.pegs = (stage.pegs ?? []).map(makeTarget);
     this.bumpers = (stage.bumpers ?? []).map((bumper) => ({ ...bumper }));
-    this.boss = stage.boss ? makeBoss(stage.boss) : null;
+    this.assist = (stage.assist ?? 1) + mercy * MERCY.assist;
+    this.gift = Math.round(seconds * mercy * MERCY.time); // extra seconds
+    this.boss = stage.boss ? makeBoss({ ...stage.boss, health: Math.round(stage.boss.health * (1 - mercy * MERCY.health)) }) : null;
     if (this.boss) this.pegs.push(...this.boss.pegs);
     this.goal = this.pegs.reduce((sum, peg) => sum + (peg.isBoss ? 0 : peg.holds), 0);
-    this.clock = seconds;
-    this.fullClock = most;
+    this.clock = seconds + this.gift;
+    this.fullClock = most + this.gift;
     for (let i = 0; i < stage.rings; i++) this.#ringsDue.push(0.15 + i * 0.16);
   }
 
@@ -192,7 +196,8 @@ export class Round {
   }
 
   #replaceRing() {
-    const coming = this.freeRings.length + this.#ringsDue.length;
+    const needed = this.#needed();
+    const coming = this.freeRings.filter(({ toss }) => needed.has(toss)).length + this.#ringsDue.length;
     if (coming < this.stage.rings && !this.isOver) this.#ringsDue.push(RESPAWN);
   }
 
@@ -206,19 +211,35 @@ export class Round {
     }
   }
 
-  /** What some open target is waiting for, mostly in its colour. Kinds that already swim are less wanted. */
+  /** What the targets that are not done yet take. */
+  #needed() { return new Set(this.pegs.filter(({ isDone, isBoss }) => isBoss || !isDone).map(({ takes }) => takes)); }
+
+  /** Nobody waits for ducklings any more? Then the ones that are left turn into something useful, right where they swim. */
+  #changeUseless() {
+    const needed = this.#needed();
+    if (!needed.size) return;
+    for (const old of this.freeRings) {
+      if (needed.has(old.toss)) continue;
+      old.state = 'gone';
+      const ring = this.addRing({ x: old.x, y: old.y, ...(old.kind === 'gold' && { kind: 'gold', color: 'gold' }) });
+      ring.push(old.vx, old.vy);
+      this.tell('change', { ring, old });
+    }
+  }
+
+  /** What some open target is waiting for, mostly in its colour. The kind that swims least comes first. */
   #wanted() {
-    const open = this.pegs.filter((peg) => peg.rings.length < peg.holds);
+    const open = this.pegs.filter(({ isDone, isBoss }) => isBoss || !isDone);
     if (!open.length) return { toss: 'ring', color: this.dice.pick(this.stage.colors) };
     const swimming = (toss) => this.rings.filter((ring) => ring.isFree && ring.toss === toss).length;
     const rare = Math.min(...open.map(({ takes }) => swimming(takes)));
-    const target = this.dice.pick(open.filter(({ takes }) => swimming(takes) <= rare + 1));
+    const target = this.dice.pick(open.filter(({ takes }) => swimming(takes) === rare));
     const color = target.color && this.dice.chance(0.75) ? target.color : this.dice.pick(this.stage.colors);
     return { toss: target.takes, color };
   }
 
   #moveRings(seconds) {
-    const world = { water: this.water, targets: this.phase === 'ready' ? [] : this.pegs, bumpers: this.bumpers, assist: this.stage.assist ?? 1, tell: (name, data) => this.#ringEvent(name, data) };
+    const world = { water: this.water, targets: this.phase === 'ready' ? [] : this.pegs, bumpers: this.bumpers, assist: this.assist, tell: (name, data) => this.#ringEvent(name, data) };
     const free = this.freeRings;
     keepApart(free, seconds);
     for (const ring of this.rings) {
@@ -237,13 +258,32 @@ export class Round {
   }
 
   #hook({ ring, peg, isClean }) {
+    if (peg.isDone) {
+      this.#hookExtra(ring, peg);
+      return;
+    }
     const isMatch = this.isRainbow || (peg.color !== null && peg.color === ring.color) || ring.kind === 'gold';
     const result = this.score.hook({ isMatch, isGold: ring.kind === 'gold', bonus: isClean ? SCORE.clean : 1 });
     peg.add(ring);
     this.clock = Math.min(this.fullClock, this.clock + CLOCK.hookBonus);
     this.tell('scored', { ring, peg, isClean, ...result });
     if (peg.isBoss) this.#hookBoss(ring, peg);
-    else if (peg.rings.length >= peg.holds) this.tell('peg-full', { peg, points: this.score.add(SCORE.stack) });
+    else if (peg.isDone) {
+      this.tell('peg-full', { peg, points: this.score.add(SCORE.stack) });
+      this.#changeUseless();
+    }
+    this.#replaceRing();
+  }
+
+  /** The target is full, but there is always room for one more: it sits on top for a moment, pays a bonus and turns into stardust. */
+  #hookExtra(ring, peg) {
+    ring.hookOn(peg, peg.holds + peg.extras++);
+    this.tell('extra', { ring, peg, points: this.score.bump(SCORE.extra) });
+    this.#after(EXTRA_STAYS, () => {
+      peg.extras--;
+      ring.state = 'gone';
+      this.tell('extra-gone', { ring, peg });
+    });
     this.#replaceRing();
   }
 
@@ -390,7 +430,7 @@ export class Round {
   /** The last ring is about to fall: everybody holds their breath. */
   #feelDrama(seconds) {
     const decides = this.boss ? this.boss.health <= DAMAGE.hook && !this.boss.isBeaten : this.left === 1;
-    const isClose = decides && this.isPlaying && this.freeRings.some(({ aiming, y, x }) => aiming && y - aiming.tip < DRAMA_HEIGHT && Math.abs(x - aiming.x) < 0.8);
+    const isClose = decides && this.isPlaying && this.freeRings.some(({ aiming, y, x }) => aiming?.isOpen && y - aiming.tip < DRAMA_HEIGHT && Math.abs(x - aiming.x) < 0.8);
     const before = this.drama;
     this.drama = clamp(this.drama + (isClose ? 5 : -3) * seconds);
     if (!before && this.drama) this.tell('drama');

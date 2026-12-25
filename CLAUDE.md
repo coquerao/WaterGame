@@ -30,6 +30,8 @@ The name was chosen by the owner on 25 December 2026 (it was called Ringtide bef
 - App icons: `NODE_PATH=$(npm root -g) node tools/icons/make.cjs` paints all ideas into `assets/icons/ideas`, with a name behind it that one becomes the icon
 - A push to `main` and to `gh-pages` updates https://coquerao.github.io/WaterGame/
 - Nine videos in `videos/` are filmed from the real game: `tools/film/README.md`. When the look or the rules change, film them again
+- After changing rules or tanks: `node tools/check/fuzz.mjs 100` (nothing may break), `node tools/check/balance.mjs 20` (a human should win 14 to 20 of 20, and all after three losses),
+  and `ONLY=career` of the walkthrough (the real game from the first visit to the last boss, in seconds)
 - Balance, walkthrough and videos: skill `splashcade-check`
 
 ## Architecture
@@ -51,6 +53,10 @@ Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENG
 ## Ideas everything depends on
 - **Real physics, 120 steps a second** (`rules/tuning.js` has every number). A ring is two circles on a stick, so it really falls over a peg or bounces off its tip.
   Rising rings pass in front of the pegs; falling ones go behind the glass. Everything floats in `Water.flowAt`, bubbles too.
+- **Never say no where there is room to see** (the owner lost rounds to this): a full target takes one more for a bonus (`Round.#hookExtra`) and shows a green check; dots count the rest;
+  a shut lid knocks you back up instead of ignoring you. `isDone` = nothing missing, `isShut` = nothing gets in now, `isOpen` = worth aiming at.
+- **Whatever swims is of use:** when a kind is no longer needed, the leftovers turn into what is (`#changeUseless`). Without this a tank could never end.
+- **Everybody can win:** each loss of the same tank gives more time, kinder targets and a weaker boss (`MERCY`), and somebody jokes about it.
 - **Shapes:** a `Swimmer` is a `Ring` or a `Ball` (everything else). `SHAPES` in `rules/tuning.js` gives each its weight, bounce, curve, flutter or hop. Cups are in `rules/pegs.js`.
 - **Films in the game** (`app/lesson.js`, `app/trailer.js`) are real rounds played by the bot, with `camera.look` and `ui/film-card.js`. A tap always skips them.
 - **Repeatable:** the same seed and the same presses give the same round. Bots, tests and the video depend on it. No `Math.random` in the rules.

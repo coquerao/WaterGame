@@ -29,7 +29,9 @@ export const JET = {
   swaySeconds: 0.95, mostSway: 5.2,
 };
 
-export const PEG = { thickness: 0.13, slot: 0.36, assist: 7, engageWidth: 1.15, engageHeight: 1.35 };
+/** What helps after losing the same tank again and again, per loss: more time, kinder targets, a weaker boss. */
+export const MERCY = { most: 4, time: 0.2, assist: 0.12, health: 0.1 };
+export const PEG = { thickness: 0.13, slot: 0.36, spare: 0.55, assist: 7, engageWidth: 1.15, engageHeight: 1.35 };
 
 export const BALL = { radius: 0.42 };
 
@@ -58,7 +60,7 @@ export const CUP = { rim: 0.09, inside: 0.25 };
 export const BUMPER = { kick: 10.5, rest: 0.14 };
 
 export const SCORE = {
-  hook: 1000, match: 2, clean: 1.5, gold: 5, stack: 2500, bump: 50, fish: 400, honk: 350,
+  hook: 1000, match: 2, clean: 1.5, gold: 5, stack: 2500, bump: 50, fish: 400, honk: 350, extra: 500,
   comboSeconds: 7, mostCombo: 9,
   feverHook: 0.105, feverBump: 0.011, feverSeconds: 13, feverRings: 4, feverBonus: 2,
 };

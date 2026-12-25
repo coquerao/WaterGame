@@ -9,7 +9,7 @@ const GEYSERS = [-3.6, -1.8, 0, 1.8, 3.6];
 
 function nearestPeg(ring, pegs) {
   const distance = (peg) => Math.hypot(peg.x - ring.x, peg.tip - ring.y);
-  return pegs.filter((peg) => !peg.isFull && peg.takes === ring.toss).sort((a, b) => distance(a) - distance(b))[0];
+  return pegs.filter((peg) => peg.isOpen && peg.takes === ring.toss).sort((a, b) => distance(a) - distance(b))[0];
 }
 
 /** Pulls a ring to a spot just above the peg, then lets it fall. */

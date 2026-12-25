@@ -4,6 +4,7 @@ export const REMARKS = {
   boss: ['I have to go. I left the bath on.', 'He looks nice. RUN.', 'I will be behind you. Far behind you.', 'My lawyer says I was never here.'],
   hook: ['I taught them that.', 'Was that on purpose?', 'My mother is crying.', 'Put it on the fridge!', 'Smooth. Like wet soap.', 'I felt that in my feathers.', 'Somebody has eaten breakfast!'],
   combo: ['STOP. No, do not stop!', 'Who ARE you?!', 'Call the newspaper!', 'I am out of feathers to lose!', 'Is this legal?', 'Marry me. Or lend me money.'],
+  extra: ['That one is full. I sold the extra.', 'Full! But I like your style.', 'See the green check? No? Fine. Bonus!'],
   comboLost: ['Aaand it is gone.', 'It was beautiful while it lasted.', 'I blinked. Do it again.', 'The rings would like to speak to a manager.'],
   miss: ['The peg is the pointy one.', 'So close I could smell it.', 'Even the peg felt bad.', 'Have you tried... in?', 'We will edit that out.', 'Bold. Wrong, but bold.'],
   dry: ['Rings go ON the pegs. Common mistake.', 'I am aging here.', 'Should I call somebody?', 'My cousin does this. He is a brick.', 'Interesting strategy. What is it?'],

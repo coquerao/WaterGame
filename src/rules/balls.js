@@ -16,10 +16,21 @@ export class Ball extends Swimmer {
     if (hop && !this.aiming && Math.floor(this.age * HOPS) !== Math.floor((this.age - seconds) * HOPS)) this.push(this.twist * 2.4, 6.5);
   }
 
-  aim(targets) {
+  aim(targets, world) {
     const near = (cup, more = 0) => Math.abs(this.x - cup.x) < cup.width + 0.55 + more && this.y > cup.tip - 0.25 && this.y < cup.tip + PEG.engageHeight + more;
-    if (this.aiming && (this.aiming.isFull || !near(this.aiming, 0.25))) Object.assign(this, { aiming: null, touched: false });
-    if (!this.aiming && this.vy < 0.5) this.aiming = targets.find((cup) => cup.takes === this.toss && !cup.isFull && this.y > cup.tip && near(cup)) ?? null;
+    if (this.aiming && (this.aiming.isHidden || !near(this.aiming, 0.25))) Object.assign(this, { aiming: null, touched: false });
+    if (!this.aiming && this.vy < 0.5) this.aiming = targets.find((cup) => cup.takes === this.toss && !cup.isShut && this.y > cup.tip && near(cup)) ?? null;
+    if (!this.aiming) this.#knock(targets, world);
+  }
+
+  /** A lid that is shut for a moment is a lid: you bounce off it and may try again. (One that closes over your head waits for you.) */
+  #knock(targets, { tell }) {
+    if (this.vy > -0.5) return;
+    const cup = targets.find(({ takes, isShut, isDone, x, tip, width }) => takes === this.toss && isShut && !isDone && Math.abs(this.x - x) < width && this.y < tip + BALL.radius && this.y > tip - 0.2);
+    if (!cup) return;
+    this.vy = 0;
+    this.push(this.twist * 0.6, 4.6 + this.shape.bounce * 2);
+    tell('knock', { ring: this, peg: cup });
   }
 
   fall(seconds, { assist, tell }) {

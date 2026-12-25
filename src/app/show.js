@@ -2,7 +2,8 @@
 import { Bot } from '../rules/bot.js';
 import { Round } from '../rules/round.js';
 import { TOSSED } from '../content/trailers.js';
-import { BOSS_WORDS, COACH } from '../content/words.js';
+import { BOSS_WORDS, COACH, HELP_LINES } from '../content/words.js';
+import { pick } from './pick.js';
 
 const DRAMA_SLOWS = 0.66;      // how much slower time runs when the last ring falls
 
@@ -18,11 +19,11 @@ export class Show {
   #director; #hud; #callouts; #coach; #bot = null; #basePoints; #pumped = new Set(); #hint;
 
   /**
-   * @param options { seed, seconds, most, isBot, isQuiet, basePoints }
+   * @param options { seed, seconds, most, help, isBot, isQuiet, basePoints }
    * @param coach { wasCoached(name), coach(name) } to teach only once
    */
-  constructor(stage, { director, hud, callouts, coach }, { seed = Math.floor(Math.random() * 1e6) + 1, seconds, most, isBot = false, isQuiet = false, basePoints = 0, skill = 0.75 } = {}) {
-    this.round = new Round(stage, { seed, seconds, most });
+  constructor(stage, { director, hud, callouts, coach }, { seed = Math.floor(Math.random() * 1e6) + 1, seconds, most, help, isBot = false, isQuiet = false, basePoints = 0, skill = 0.75 } = {}) {
+    this.round = new Round(stage, { seed, seconds, most, help });
     this.#director = director;
     this.#hud = hud;
     this.#callouts = callouts;
@@ -32,8 +33,8 @@ export class Show {
     director.begin(this.round, { isQuiet });
     if (isQuiet) return;
     hud.show(this.round, basePoints);
-    const { boss } = this.round;
-    callouts.big(boss ? BOSS_WORDS[boss.id].title : stage.name, { kind: boss ? 'red' : 'gold', seconds: 1.7, line: goalOf(this.round) });
+    const { boss, gift } = this.round;
+    callouts.big(boss ? BOSS_WORDS[boss.id].title : stage.name, { kind: boss ? 'red' : 'gold', seconds: 1.7, line: gift ? pick(HELP_LINES).replace('{n}', gift) : goalOf(this.round) });
   }
 
   press(name) {

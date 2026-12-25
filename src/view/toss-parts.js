@@ -176,5 +176,6 @@ export const TOSS_PARTS = {
     ctx.strokeStyle = '#3a4676'; ctx.lineWidth = 0.055; ctx.lineCap = 'round'; for (const x of [-0.24, 0.24]) ctx.stroke(shape((p) => p.arc(x, -0.36, 0.1, 0.2, Math.PI - 0.2))); ctx.stroke(shape((p) => p.arc(0, -0.2, 0.09, 0.1, Math.PI - 0.1)));
   }],
   'count-on': [[-0.14, -0.14, 0.28, 0.28], (ctx) => { glow(ctx, 0, 0, 0.14, '#ffe14d'); ctx.fillStyle = '#fff6c0'; ctx.fill(oval(0, 0, 0.085)); }, 1.4],
+  'count-done': [[-0.4, -0.4, 0.8, 0.8], (ctx) => { ball(ctx, 0, 0, 0.3, '#2fc65c', { edge: 0.05 }); ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 0.1; ctx.strokeStyle = 'white'; ctx.stroke(shape((p) => { p.moveTo(-0.14, 0.01); p.lineTo(-0.03, 0.12); p.lineTo(0.16, -0.11); })); }, 1.5],
   'count-off': [[-0.14, -0.14, 0.28, 0.28], (ctx) => { ctx.fillStyle = 'rgb(12 6 36 / .75)'; ctx.fill(oval(0, 0, 0.1)); ctx.lineWidth = 0.025; ctx.strokeStyle = 'white'; ctx.stroke(oval(0, 0, 0.1)); }, 1.4],
 };

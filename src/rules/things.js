@@ -72,6 +72,9 @@ const KINDS = {
     radius: 0.85, seconds: 6,
     swim(thing, seconds) {
       drift(thing, seconds);
+      const side = TANK.right - thing.radius;
+      if (Math.abs(thing.x) > side) Object.assign(thing, { x: Math.sign(thing.x) * side, vx: -Math.sign(thing.x) * Math.abs(thing.vx) }); // it stays in the tank, or its ring would leave through the glass
+      thing.y = Math.min(thing.y, TANK.top - thing.radius);
       if (!thing.ring) return;
       thing.held += seconds;
       Object.assign(thing.ring, { x: thing.x, y: thing.y });

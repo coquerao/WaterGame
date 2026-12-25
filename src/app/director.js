@@ -2,20 +2,20 @@
  * Listens to a round and turns every event into sound, light, words and shaking.
  * One entry per event; an event without an entry simply goes unnoticed.
  */
-import { BOSS_WORDS, CHALLENGE_WORDS, COMBO_WORDS, NEAR_MISS, POWER_WORDS } from '../content/words.js';
+import { BOSS_WORDS, CHALLENGE_WORDS, COMBO_WORDS, KNOCKS, NEAR_MISS, POWER_WORDS } from '../content/words.js';
 import { TAUNTS } from '../content/jokes.js';
 import { digits } from '../ui/dom.js';
 import { ringColor, rgb } from '../view/colors.js';
 import { powerColor } from '../view/power-look.js';
 import { SIDES } from '../rules/water.js';
 import { TANK } from '../rules/tuning.js';
+import { pick } from './pick.js';
 
 const WHITE = [1, 1, 1];
 const GOLD = [1, 0.78, 0.2];
 const RED = [1, 0.3, 0.25];
 const PARTY = ['#ff3b4e', '#ffc91f', '#2f9bff', '#35d15f', '#ff62b8'].map(rgb);
 const BOSS_VOICE = { duck: 'duckWarn', octopus: 'octopusWarn', crab: 'crabWarn', drain: 'drainWarn', angler: 'anglerWarn' };
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class Director {
   freeze = 0;                    // seconds the world stands still after a big hit
@@ -145,6 +145,10 @@ const EVENTS = {
     d.confetti(peg.x, peg.tip, 24);
     d.note(`Full! +${digits(points)}`, peg.x, peg.tip + 1.4, 'gold');
   },
+  extra(d, { peg, points }) { d.sound('coin'); d.note(`Bonus! +${digits(points)}`, peg.x, peg.tip + 0.6, 'blue'); },
+  knock(d, { ring, peg }) { d.sound('wall'); d.light(peg, 0.5); if (Math.random() < 0.4) d.note(pick(KNOCKS), peg.x, peg.tip + 0.8, 'soft'); d.sparks.burst({ x: ring.x, y: peg.tip, count: 4, color: WHITE, speed: 3, size: 0.1, life: 0.3 }); },
+  'extra-gone'(d, { ring }) { d.sound('pick'); d.sparks.burst({ x: ring.x, y: ring.y, count: 12, color: [GOLD, WHITE], kind: 'star', speed: 5, size: 0.26, life: 0.6 }); },
+  change(d, { ring }) { d.sound('bubble'); d.sparks.burst({ x: ring.x, y: ring.y, count: 8, color: WHITE, kind: 'foam', speed: 4, size: 0.4, life: 0.4 }); },
   'combo-lost': (d) => d.sound('comboLost'),
   hiccup(d, { x }) { d.sound('hiccup'); d.note('hic!', x, 3, 'pink'); d.jolt(0.14); d.sparks.burst({ x, y: 0.7, count: 6, color: WHITE, kind: 'foam', speed: 5, size: 0.4, life: 0.35, spread: 1.6 }); },
   honk(d, { thing }) { d.sound('honk'); d.jolt(0.12); d.splash(thing.x, thing.y, GOLD, 0.7); d.note(pick(['HONK!', 'Rude!', 'Quack!', 'Mum!', 'Ow!']), thing.x, thing.y + 0.5, 'gold'); },

@@ -30,7 +30,7 @@ export class Bot {
     if (this.#powerRest <= 0 && round.isPlaying) return 'power';
     if (this.#rest > 0) return null;
     this.#rest = THINK_EVERY + (1 - this.#skill) * this.#dice.between(0.1, 0.5);
-    const open = round.pegs.filter((peg) => !peg.isFull);
+    const open = round.pegs.filter(({ isOpen }) => isOpen);
     if (!open.length) return null;
     const costs = [null, 'left', 'right'].map((choice) => ({ choice, cost: this.#imagine(round, open, choice) }));
     const { choice } = costs.reduce((best, plan) => (plan.cost < best.cost ? plan : best));

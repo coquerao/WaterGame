@@ -30,6 +30,9 @@ export const BOSS_WORDS = {
 
 export const COMBO_WORDS = ['', '', 'Double!', 'Triple!', 'Splashing!', 'Soaking!', 'Tidal!', 'Unsinkable!', 'Oceanic!', 'RINGMASTER!'];
 
+export const KNOCKS = ['Knock knock!', 'Occupied!', 'Back in a sec!', 'Shut!'];
+/** Lost the same tank before? Somebody helps, and says so. */
+export const HELP_LINES = ['Bill bribed the clock: +{n} s', 'Mildred found {n} s behind the sofa', 'The clock felt sorry: +{n} s'];
 export const NEAR_MISS = ['So close!', 'Ooooh!', 'Nearly!', 'The rim!', 'Argh!'];
 
 export const COACH = {

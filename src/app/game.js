@@ -14,17 +14,17 @@ import { Menus } from './menus.js';
 import { Show } from './show.js';
 import { Trailer } from './trailer.js';
 import { Workshop } from './workshop.js';
+import { pick } from './pick.js';
 
 const WASH_SECONDS = { next: 1.35, again: 0.8 };
 const AFTER_SECONDS = { won: 2, lost: 1.6 };
 const DEAF_SECONDS = 0.7;      // a new page does not hear the buttons at once: thumbs are still squeaking
 const ARCADE = { seconds: 80, most: 150, bonus: 25, bossBonus: 45, prizeAfter: 3 };
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class Game {
   #parts; #save; #band; #screen; #pages; #hud; #callouts; #camera; #motion; #sidekick; #purse; #menus; #dev; #input;
   #mode = 'menu';              // menu, lesson, trailer, play, pause, after
-  #show = null; #film = null; #stage = null; #options = {}; #arcade = null; #wash = null; #after = null; #tally = new Tally(); #seconds = 0; #pageAge = 0;
+  #show = null; #film = null; #stage = null; #options = {}; #arcade = null; #wash = null; #after = null; #tally = new Tally(); #losses = new Map(); #seconds = 0; #pageAge = 0;
 
   /** @param parts { save, purse, band, screen, camera, director, pages, hud, callouts, motion, sidekick, card, say } */
   constructor(parts) {
@@ -254,7 +254,7 @@ export class Game {
   #begin() {
     this.#mode = 'play';
     this.#tally = new Tally();
-    this.#show = new Show(this.#stage, { ...this.#parts, coach: this.#save }, this.#options);
+    this.#show = new Show(this.#stage, { ...this.#parts, coach: this.#save }, { help: this.#arcade ? 0 : this.#losses.get(this.#stage.id), ...this.#options });
     this.#show.round.isEndless = Boolean(this.#dev.options.isEndless);
     this.#hud.hasDev = this.#dev.isOpen;
   }
@@ -302,6 +302,7 @@ export class Game {
       this.#showResult({ won, title: 'All ten!', line: pick(CLASSIC_LINES), points, stars: null, coins, ...this.#save.addResult(this.#stage.id, { stars: {}, points }) }, { hasPrize: won });
       return;
     }
+    this.#losses.set(this.#stage.id, won ? 0 : (this.#losses.get(this.#stage.id) ?? 0) + 1);
     const stars = starsOf(round);
     const before = this.#save.starCount;
     const record = this.#save.addResult(this.#stage.id, { stars, points });

@@ -1,6 +1,7 @@
 /** Draws cups and what falls into them, in the right order: back of the cup, the thing, front of the cup, then everything that swims in front. */
 
 const WOBBLE = 0.12;
+const DOT = { size: 1.3, gap: 0.35 };
 
 /** Cups that open and shut show it with their back half. */
 const LIDS = {
@@ -21,8 +22,6 @@ function drawCup(stamps, cup, seconds, lit, half) {
     return;
   }
   stamps.add(`${cup.cup}-${half}`, cup.x + (cup.cup === 'washer' && cup.openness < 1 ? Math.sin(seconds * 60) * 0.03 : 0), cup.base, pose);
-  if (half !== 'front') return;
-  for (let i = 0; i < cup.holds; i++) stamps.add(i < cup.rings.length ? 'count-on' : 'count-off', cup.x + (i - (cup.holds - 1) / 2) * 0.27, cup.base - 0.24);
 }
 
 const LOOKS_AHEAD = new Set(['duckling', 'frog', 'sock']);
@@ -35,6 +34,13 @@ function drawBall(stamps, ball, seconds) {
   stamps.add(ball.toss, ball.x, ball.y, { scaleX: size * (flip || 0.05) * (1 + swim), scaleY: size * (1 - swim), angle: ball.angle * (flip < 0 ? -1 : 1), light: 0.4 });
 }
 
+/** One dot for every place, bright when it is taken; a green check when nothing is missing. For cups and pegs alike. */
+function drawCount(stamps, target, seconds) {
+  const y = target.base - (target.cup ? 0.24 : 0.3);
+  if (target.isDone) stamps.add('count-done', target.x, y - 0.06, { scale: 1 + Math.sin(seconds * 4) * 0.05, light: 0.6 });
+  else for (let i = 0; i < target.holds; i++) stamps.add(i < target.rings.length ? 'count-on' : 'count-off', target.x + (i - (target.holds - 1) / 2) * DOT.gap, y, { scale: DOT.size });
+}
+
 export function drawCups(stamps, sparks, round, seconds, lit) {
   const balls = round.rings.filter(({ toss, state }) => toss !== 'ring' && state !== 'gone');
   const cups = round.pegs.filter(({ cup }) => cup);
@@ -42,5 +48,6 @@ export function drawCups(stamps, sparks, round, seconds, lit) {
   for (const cup of cups) drawCup(stamps, cup, seconds, lit.get(cup) ?? 0, 'back');
   for (const ball of balls) if (isInside(ball)) drawBall(stamps, ball, seconds);
   for (const cup of cups) drawCup(stamps, cup, seconds, lit.get(cup) ?? 0, 'front');
+  for (const target of round.pegs) if (!target.isBoss) drawCount(stamps, target, seconds);
   for (const ball of balls) if (!isInside(ball)) drawBall(stamps, ball, seconds);
 }

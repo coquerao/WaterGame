@@ -5,7 +5,8 @@ description: Test Splashcade from beginning to end, take pictures of it, check t
 # Checking the game
 
 1. `npm test`: rules, bots on every tank, music, saves, input, architecture. Seconds.
-2. `node tools/check/balance.mjs`: three kinds of players on every tank. A minute.
+2. `node tools/check/balance.mjs 20`: four kinds of players on every tank, the weak ones also after three losses. Two minutes. Add a part of a tank's name to try only that one.
+   `node tools/check/fuzz.mjs 100`: random buttons, slaps, tilting, every power and challenge; nothing may break, vanish or hang.
 3. `npm start`, then `NODE_PATH=$(npm root -g) node tools/check/walk.cjs /tmp/pictures`: a real browser taps through the whole game,
    wins, loses, pauses, reloads and unlocks. Minutes on a computer without a graphics card. Any error in the console fails it.
 4. Look at the pictures. Tests cannot see ugly.
