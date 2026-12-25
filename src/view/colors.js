@@ -17,9 +17,11 @@ export const ringColor = (name) => rgb(RING_COLORS[name] ?? '#e8f6ff');
 /** All colours of the rainbow, one after the other. */
 export const rainbow = (part) => [0, 1 / 3, 2 / 3].map((shift) => 0.62 + 0.38 * Math.cos((part + shift) * Math.PI * 2));
 
+const RICH = 2.2; // shadows keep their colour: yellow turns to amber, not to mud
+
 /** Lighter (amount > 0) or darker (< 0). */
 export function shade(hex, amount) {
-  const goal = amount > 0 ? 1 : 0;
   const part = Math.abs(amount);
-  return `#${parse(hex).map((value) => Math.round((value + (goal - value) * part) * 255).toString(16).padStart(2, '0')).join('')}`;
+  const change = amount > 0 ? (value) => value + (1 - value) * part : (value) => value ** (1 + part * RICH) * (1 - part);
+  return `#${parse(hex).map((value) => Math.round(change(value) * 255).toString(16).padStart(2, '0')).join('')}`;
 }

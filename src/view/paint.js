@@ -49,7 +49,7 @@ export function vinyl(ctx, path, color, { x, y, w, h, gloss = 1, edge = 0.05 }) 
   ctx.fillRect(x, y, w, h * 1.1);
 
   ctx.strokeStyle = shade(color, -0.72); // a soft shadow along the edge: many thin veils, because Safari cannot blur a canvas
-  ctx.globalAlpha = 0.52 / VEILS;
+  ctx.globalAlpha = 0.4 / VEILS;
   for (let i = 1; i <= VEILS; i++) {
     ctx.lineWidth = Math.min(w, h) * 0.36 * (i / VEILS);
     ctx.stroke(path);

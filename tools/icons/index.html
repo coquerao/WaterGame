@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Icon ideas</title>
+<script type="module">
+/** Paints every idea in tools/icons/icons.js. `paint(name, size)` returns one as a PNG data URL. */
+import { ICONS } from './icons.js';
+window.names = Object.keys(ICONS);
+window.paint = (name, size) => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+  const ctx = canvas.getContext('2d');
+  ctx.scale(size / 10, size / 10);
+  ICONS[name](ctx);
+  return canvas.toDataURL('image/png');
+};
+document.title = 'ready';
+</script>
