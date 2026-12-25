@@ -1,5 +1,5 @@
 /**
- * The cabinets. Stars from any tank open them; the first six are yours from the start.
+ * The cabinets. The first six are yours from the start; the others open with stars, or right away for coins.
  *   case, dark   the plastic behind the art, above and below      trim      the rail around the glass; chrome = it shines like metal
  *   corners      [glass part, button part]: how round it is       lamps     colours of the light bulbs
  * The art itself is painted in view/cases/, under the same id.
@@ -20,5 +20,7 @@ export const TOYS = [
   { id: 'dino', name: 'Dino Rampage', line: 'Loud, hungry and 66 million years late.', stars: 45, case: '#d9552f', dark: '#33120f', trim: '#ffe9c4', buttons: '#7bd13f', letters: '#ffe14d', corners: [1, 1.4], lamps: ['#ffcf3a', '#7bd13f'] },
   { id: 'gold', name: 'Solid Gold', line: 'For the ringmaster. That is you.', stars: 55, case: '#ffbe2e', dark: '#a9660a', trim: '#fff6cf', chrome: true, buttons: '#e0243b', letters: '#ffffff', corners: [1.4, 1.8], lamps: ['#ffffff', '#ffd23a'] },
 ];
+
+for (const toy of TOYS) toy.coins = toy.stars * 25;
 
 export const toyOf = (id) => TOYS.find((toy) => toy.id === id) ?? TOYS[0];

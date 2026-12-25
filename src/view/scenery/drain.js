@@ -25,18 +25,18 @@ export function back(ctx, dice) {
   wash(ctx, ['#cfe86a', '#2f9e6b', '#0b4a45']);
   bricks(ctx);
   glow(ctx, 5, 2, 7, 'rgb(240 255 150 / .75)');
-  haze(ctx, '#4fae72', 0.32);
+  haze(ctx, '#4fae72', 0.16);
   pipe(ctx, [[-1, 5.2], [2.4, 5.2], [2.4, 9.6], [-1, 9.6]], 0.85, '#d08a35');
   pipe(ctx, [[11, 3.6], [7.7, 3.6], [7.7, 8], [11, 8]], 1.05, '#7f93a8');
   ball(ctx, 7.7, 5.8, 0.62, '#e23b3b'); // a valve
   ctx.lineWidth = 0.13; ctx.strokeStyle = '#ffd0c0'; for (let i = 0; i < 3; i++) ctx.stroke(shape((p) => { const at = i * Math.PI / 3; p.moveTo(7.7 - Math.cos(at) * 0.5, 5.8 - Math.sin(at) * 0.5); p.lineTo(7.7 + Math.cos(at) * 0.5, 5.8 + Math.sin(at) * 0.5); }));
-  haze(ctx, '#2b8f63', 0.24);
+  haze(ctx, '#2b8f63', 0.12);
   ball(ctx, 5, 13.2, 2.3, '#5c6f7a', { gloss: 0.2 }); ctx.fillStyle = '#04201f'; ctx.fill(oval(5, 13.2, 1.85));
   for (const x of [-0.45, 0.45]) { ctx.fillStyle = '#e8ff6b'; ctx.fill(oval(5 + x, 12.9, 0.17, 0.22)); ctx.fillStyle = '#04201f'; ctx.fill(oval(5 + x, 12.95, 0.07, 0.15)); } // somebody lives here
   hills(ctx, dice, '#2c6b4c', { y: 14.9, up: 0.7 });
   const colors = ['#ff3b4e', '#ffc91f', '#2f9bff', '#35d15f', '#ff62b8'];
   for (let i = 0; i < 30; i++) tubeLine(ctx, oval(dice(0, 10), dice(14.1, 15.3), 0.38, dice(0.12, 0.3), dice(-0.6, 0.6)), colors[i % 5], 0.13);
-  haze(ctx, '#0f5a4a', 0.12);
+  haze(ctx, '#0f5a4a', 0.06);
 }
 
 export function front(ctx, dice) {

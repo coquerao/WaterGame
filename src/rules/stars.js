@@ -16,5 +16,5 @@ export const countStars = (stars) => Object.values(stars ?? {}).filter(Boolean).
 /** Stars you once had are yours. */
 export const bestStars = (before = {}, now = {}) => Object.fromEntries(['won', 'combo', 'quick'].map((name) => [name, Boolean(before[name] || now[name])]));
 
-/** A tank opens when the one before it is won. */
-export const isOpen = (stages, results, index) => index === 0 || Boolean(results[stages[index - 1].id]?.stars.won);
+/** The first tank of every world is open from the start; the others open when the one before is won. */
+export const isOpen = (stages, results, index) => stages[index - 1]?.world !== stages[index].world || Boolean(results[stages[index - 1].id]?.stars.won);

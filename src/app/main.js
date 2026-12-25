@@ -4,16 +4,21 @@ import { GAME } from '../content/names.js';
 import { SONGS } from '../content/songs/index.js';
 import { stageOf } from '../content/stages.js';
 import { toyOf } from '../content/toys.js';
+import { duckOf } from '../content/ducks.js';
 import { Callouts } from '../ui/callouts.js';
+import { FilmCard } from '../ui/film-card.js';
 import { Hud } from '../ui/hud.js';
 import { Pages } from '../ui/pages.js';
+import { Sidekick } from '../ui/sidekick.js';
 import { Camera } from '../view/camera.js';
 import { Screen } from '../view/screen.js';
+import { Commentator } from './commentator.js';
 import { Director } from './director.js';
 import { Game } from './game.js';
 import { Input } from './input.js';
 import { Motion } from './motion.js';
 import { Pace } from './pace.js';
+import { Purse } from './purse.js';
 import { Save } from './save.js';
 
 const LONGEST_FRAME = 0.05; // seconds; after a hiccup the picture does not try to catch up
@@ -33,9 +38,15 @@ const pages = new Pages();
 const callouts = new Callouts(() => screen.layout);
 const hud = new Hud({ onPause: () => game.pause() });
 const buzz = (pattern) => { if (save.get('settings').buzz) navigator.vibrate?.(pattern); };
-const director = new Director({ band, screen, camera, callouts, buzz });
+const sidekick = new Sidekick();
+const say = (text) => {
+  sidekick.look = duckOf(save.get('duck'));
+  band.effect('babble', { syllables: sidekick.say(text), voice: duckOf(save.get('duck')).voice });
+};
+const director = new Director({ band, screen, camera, callouts, buzz, commentator: new Commentator(say) });
+const card = new FilmCard();
 const motion = new Motion({ onShake: (side) => game.slap(side) });
-root.append(hud.element, hud.glass, callouts.element, pages.element);
+root.append(hud.element, hud.glass, card.element, callouts.element, pages.element, sidekick.element);
 
 function inset(side) { return parseFloat(getComputedStyle(root).getPropertyValue(`padding-${side}`)) || 0; }
 
@@ -48,12 +59,12 @@ const pace = new Pace({ onChange: resize });
 resize();
 addEventListener('resize', resize);
 
-const game = new Game({ save, band, screen, camera, director, pages, hud, callouts, motion });
+const game = new Game({ save, purse: new Purse(save), band, screen, camera, director, pages, hud, callouts, motion, sidekick, card, say });
 game.input = new Input(canvas, { press: (name, how) => game.press(name, how), release: (name) => game.release(name), slap: (side) => game.slap(side), pause: () => game.pause() }, () => screen.layout);
 
 const query = new URLSearchParams(location.search);
 const rehearsed = stageOf(query.get('stage'));
-if (rehearsed) game.rehearse({ stage: rehearsed, isBot: query.has('watch'), seed: Number(query.get('seed')) || undefined });
+if (rehearsed) game.rehearse({ stage: rehearsed, isBot: query.has('watch'), seed: Number(query.get('seed')) || undefined, hasTrailer: query.has('film') });
 else game.open();
 
 // Browsers disagree about which of these counts as permission to make sound, so ask on all of them.

@@ -1,44 +1,53 @@
-/** Which screen, which round, and the wave that carries you from one to the next. */
+/** Which round, which film before it, what comes after it, and the wave that carries you from one tank to the next. */
+import { AWARD_WORDS } from '../content/jokes.js';
 import { CLASSIC, nextStage, STAGES, stagesIn } from '../content/stages.js';
-import { TOYS, toyOf } from '../content/toys.js';
+import { TOYS } from '../content/toys.js';
 import { WORLDS, worldOf } from '../content/worlds.js';
 import { BOSS_WORDS, CLASSIC_LINES, LOSE_LINES, WIN_LINES } from '../content/words.js';
-import { isOpen, starsOf } from '../rules/stars.js';
-import { digits } from '../ui/dom.js';
-import { mapPage } from '../ui/map-page.js';
+import { awardFor, Tally } from '../rules/awards.js';
+import { countStars, starsOf } from '../rules/stars.js';
 import { resultPage } from '../ui/result-page.js';
-import { pausePage, settingsPage, shelfPage } from '../ui/small-pages.js';
-import { titlePage } from '../ui/title-page.js';
+import { pausePage } from '../ui/small-pages.js';
+import { fillScreen, leaveFullScreen, screenAdvice } from './fullscreen.js';
+import { Lesson } from './lesson.js';
+import { Menus } from './menus.js';
 import { Show } from './show.js';
+import { Trailer } from './trailer.js';
 
-const WASH_SECONDS = 1.45;
-const AFTER_SECONDS = { won: 2.1, lost: 1.3 };
-const ARCADE = { seconds: 80, most: 150, bonus: 25, bossBonus: 45 };
+const WASH_SECONDS = { next: 1.35, again: 0.8 };
+const AFTER_SECONDS = { won: 2, lost: 1.6 };
+const DEAF_SECONDS = 0.7;      // a new page does not hear the buttons at once: thumbs are still squeaking
+const ARCADE = { seconds: 80, most: 150, bonus: 25, bossBonus: 45, prizeAfter: 3 };
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class Game {
-  #parts; #save; #band; #screen; #pages; #hud; #callouts; #camera; #motion; #input;
-  #show = null; #mode = 'menu'; #stage = null; #arcade = null; #wash = null; #after = null; #worldIndex = 0; #seconds = 0; #shelf = 0;
+  #parts; #save; #band; #screen; #pages; #hud; #callouts; #camera; #motion; #sidekick; #purse; #menus; #input;
+  #mode = 'menu';              // menu, lesson, trailer, play, pause, after
+  #show = null; #film = null; #stage = null; #options = {}; #arcade = null; #wash = null; #after = null; #tally = new Tally(); #seconds = 0; #pageAge = 0;
 
-  /** @param parts { save, band, screen, camera, director, pages, hud, callouts, motion } */
+  /** @param parts { save, purse, band, screen, camera, director, pages, hud, callouts, motion, sidekick, card, say } */
   constructor(parts) {
     this.#parts = parts;
-    ({ save: this.#save, band: this.#band, screen: this.#screen, pages: this.#pages, hud: this.#hud, callouts: this.#callouts, camera: this.#camera, motion: this.#motion } = parts);
-    this.#worldIndex = Math.max(0, WORLDS.findIndex(({ id }) => id === this.#nextOpen().world));
+    ({ save: this.#save, band: this.#band, screen: this.#screen, pages: this.#pages, hud: this.#hud, callouts: this.#callouts, camera: this.#camera, motion: this.#motion, sidekick: this.#sidekick, purse: this.#purse } = parts);
+    this.#menus = new Menus(parts, {
+      stage: (stage) => this.#start(stage), arcade: () => this.#startArcade(), classic: () => this.#play(CLASSIC), lesson: () => this.#teach(STAGES[0]),
+      set: (name, value) => this.#set(name, value), advice: screenAdvice,
+    });
+    parts.director.listener = (event) => this.#tally.hear(event);
     this.#applySettings();
   }
 
   set input(input) { this.#input = input; }
 
   open() {
-    this.#dream(WORLDS[this.#worldIndex]);
-    this.#title();
+    this.#dream(worldOf(this.#menus.next.world));
+    this.#menus.title();
   }
 
-  /** For building and testing tanks: ?stage=disco-boss, with &watch the bot plays, with &seed=3 always the same round. */
-  rehearse({ stage, isBot, seed }) {
+  /** For building and testing tanks: ?stage=disco-boss, with &watch the bot plays, with &seed=3 always the same round, with &film its trailer first. */
+  rehearse({ stage, isBot, seed, hasTrailer }) {
     this.#dream(worldOf(stage.world));
-    this.#play(stage, { isBot, seed });
+    this.#play(stage, { isBot, seed }, { hasTrailer });
   }
 
   // --- the three buttons, everywhere
@@ -47,9 +56,11 @@ export class Game {
   press(name, { isOnGlass = false } = {}) {
     if (this.#wash?.act) return; // the wave is still rising; once it falls, the new tank listens
     if (this.#mode === 'play') this.#show.press(name);
-    else if (!isOnGlass) {
+    else if (this.#mode === 'trailer') this.#endFilm();
+    else if (this.#mode === 'lesson') { if (this.#film.next()) this.#endFilm(); }
+    else if (!isOnGlass && this.#pages.current && this.#pageAge > DEAF_SECONDS) {
       this.#band.effect('squeak', { power: 0.6 });
-      this.#pages.current?.[{ left: 'left', right: 'right', power: 'ok' }[name]]?.();
+      this.#pages.current[{ left: 'left', right: 'right', power: 'ok' }[name]]?.();
     }
   }
 
@@ -59,13 +70,15 @@ export class Game {
   pause() {
     if (this.#wash?.act) return;
     if (this.#mode === 'pause') return this.#resume();
+    if (this.#film) return this.#endFilm();
     if (this.#mode !== 'play') return this.#pages.current?.back?.();
     this.#mode = 'pause';
     document.body.classList.add('is-paused');
+    this.#sidekick.hide();
     this.#band.submerge(1);
     this.#pages.show(pausePage({
-      settings: this.#save.get('settings'), onChange: (name, value) => this.#set(name, value),
-      onResume: () => this.#resume(), onAgain: () => this.#again(), onLeave: () => this.#leave(),
+      settings: this.#save.get('settings'), advice: screenAdvice(), onChange: (name, value) => this.#set(name, value),
+      onResume: () => this.#resume(), onAgain: () => this.#again(), onLevels: () => this.#leave(() => this.#menus.levels()), onLeave: () => this.#leave(() => this.#menus.title()),
     }));
   }
 
@@ -83,17 +96,21 @@ export class Game {
 
   frame(seconds) {
     this.#seconds += seconds;
+    this.#pageAge = this.#pages.current ? this.#pageAge + seconds : 0;
     this.#motion.frame(seconds);
     this.#band.tick();
     this.#screen.toy.step(seconds, this.#input.down, this.#show.round.water.bellows);
-    if (this.#mode !== 'pause') this.#playOn(seconds);
+    if (this.#mode !== 'pause') {
+      this.#screen.tank.step(seconds, this.#show.round);
+      if (this.#film) this.#playFilm(seconds); else this.#playOn(seconds);
+      this.#sidekick.frame(seconds);
+    }
     this.#pages.current?.frame?.(seconds);
     this.#moveWash(seconds);
     this.#screen.draw(this.#show.round, { camera: this.#camera, clock: { seconds: this.#seconds, beat: this.#band.pulse }, tilt: [this.#motion.lean, this.#motion.pitch] });
   }
 
   #playOn(seconds) {
-    this.#screen.tank.step(seconds, this.#show.round);
     const end = this.#show.frame(seconds, { tilt: this.#motion.lean, camera: this.#camera });
     if (this.#mode === 'play') this.#band.submerge(this.#show.round.drama * 0.55, 0.15);
     if (!end) return;
@@ -106,21 +123,63 @@ export class Game {
     }
   }
 
+  // --- short films: the lesson and the trailers
+
+  #playFilm(seconds) {
+    if (!this.#wash?.act && this.#film.frame(seconds, this.#camera)) this.#endFilm();
+  }
+
+  #roll(mode, film) {
+    this.#mode = mode;
+    this.#film = film;
+    this.#show = film.show;
+  }
+
+  #endFilm() {
+    const wasLesson = this.#mode === 'lesson';
+    this.#film.end();
+    this.#film = null;
+    if (wasLesson) {
+      this.#save.coach('lesson');
+      this.#mode = 'after';
+      this.#play(STAGES[0]);
+      return;
+    }
+    this.#camera.blink(0.5);
+    this.#begin();
+  }
+
+  #teach(stage) {
+    this.#washTo(worldOf(stage.world), () => {
+      this.#band.play('bathtub');
+      this.#roll('lesson', new Lesson(stage, { ...this.#parts, coach: this.#save }));
+    });
+  }
+
+  // --- the wave: only when a tank begins
+
   /** A big wave washes everything away; in its middle, `act` changes the scene. */
-  #washTo(world, act) {
+  #washTo(world, act, seconds = WASH_SECONDS.next) {
     if (this.#wash) return;
+    if (this.#save.get('settings').full) fillScreen();
     this.#band.effect('wash');
+    this.#clear();
+    this.#wash = { time: 0, seconds, color: world.water, act: () => { this.#screen.tank.fill(world); act(); } };
+  }
+
+  #clear() {
     this.#pages.show(null);
     this.#callouts.clear();
+    this.#sidekick.hide();
     this.#hud.hide();
+    this.#band.submerge(0);
     document.body.classList.remove('is-paused');
-    this.#wash = { time: 0, color: world.water, act };
   }
 
   #moveWash(seconds) {
     if (!this.#wash) return;
     this.#wash.time += seconds;
-    const part = Math.min(2, (this.#wash.time / WASH_SECONDS) * 2);
+    const part = Math.min(2, (this.#wash.time / this.#wash.seconds) * 2);
     if (part >= 1 && this.#wash.act) {
       const { act } = this.#wash;
       this.#wash.act = null;
@@ -130,89 +189,48 @@ export class Game {
     if (part >= 2) this.#wash = null;
   }
 
-  // --- pages
-
   /** Behind the menus the toy plays by itself. */
   #dream(world) {
+    this.#clear();
     this.#mode = 'menu';
     this.#arcade = null;
     this.#screen.tank.fill(world);
-    this.#hud.hide();
-    this.#callouts.clear();
     const calm = { ...stagesIn(world.id)[1], isZen: true, mines: 0 }; // no clock and no surprises behind a menu
     this.#show = new Show(calm, { ...this.#parts, coach: this.#save }, { isBot: true, isQuiet: true, skill: 0.4 });
-    this.#band.submerge(0);
     this.#band.play('title');
-    this.#band.intensity = 1;
+    this.#band.intensity = 2;
   }
 
-  #title() {
-    const best = this.#save.get('arcadeBest');
-    this.#pages.show(titlePage({
-      isNew: !this.#save.starCount, best: best ? digits(best) : '', starCount: this.#save.starCount,
-      onPlay: () => (this.#save.starCount ? this.#map() : this.#play(STAGES[0])),
-      onArcade: () => this.#startArcade(), onClassic: () => this.#play(CLASSIC),
-      onToys: () => this.#openShelf(), onSettings: () => this.#settings(),
-    }));
-  }
-
-  #settings() {
-    this.#pages.show(settingsPage({ settings: this.#save.get('settings'), onChange: (name, value) => this.#set(name, value), onBack: () => this.#title() }));
-  }
-
-  #map() {
-    const world = WORLDS[this.#worldIndex];
-    const results = this.#save.get('results');
-    const stages = STAGES.map((stage, i) => ({ stage, isOpen: isOpen(STAGES, results, i), stars: results[stage.id]?.stars })).filter(({ stage }) => stage.world === world.id);
-    this.#pages.show(mapPage({
-      world, stages, index: this.#worldIndex, count: WORLDS.length, isLocked: !stages[0].isOpen,
-      onStage: (stage) => this.#play(stage), onTurn: (step) => this.#turnWorld(step), onBack: () => this.#title(),
-    }));
-  }
-
-  #turnWorld(step) {
-    const index = this.#worldIndex + step;
-    if (!WORLDS[index] || this.#wash) return;
-    this.#worldIndex = index;
-    this.#washTo(WORLDS[index], () => { this.#dream(WORLDS[index]); this.#map(); });
-  }
-
-  #openShelf() {
-    this.#shelf = TOYS.indexOf(toyOf(this.#save.get('toy')));
-    this.#showShelf();
-  }
-
-  #showShelf() {
-    const starCount = this.#save.starCount;
-    const toys = TOYS.map((toy) => ({ toy, isOpen: starCount >= toy.stars }));
-    const { toy, isOpen: isMine } = toys[this.#shelf];
-    this.#screen.toy.wear(toy, this.#screen.layout);
-    this.#pages.show(shelfPage({
-      toys, index: this.#shelf, starCount,
-      onTurn: (step) => { this.#shelf = (this.#shelf + step + TOYS.length) % TOYS.length; this.#showShelf(); },
-      onTake: () => { if (isMine) { this.#save.set('toy', toy.id); this.#band.effect('unlock'); this.#title(); } },
-      onBack: () => { this.#screen.toy.wear(toyOf(this.#save.get('toy')), this.#screen.layout); this.#title(); },
-    }));
+  /** Back to the menus, without a wave: the tank stays, only the page changes. */
+  #leave(show) {
+    this.#dream(this.#screen.tank.world);
+    show();
   }
 
   // --- rounds
 
-  #nextOpen() {
-    const results = this.#save.get('results');
-    return STAGES.find((stage, i) => isOpen(STAGES, results, i) && !results[stage.id]?.stars.won) ?? STAGES[0];
+  /** From a menu or after a win: with everything a new tank deserves. */
+  #start(stage) {
+    if (!this.#save.wasCoached('lesson') && !this.#save.starCount) this.#teach(STAGES[0]);
+    else this.#play(stage, {}, { hasTrailer: !this.#save.get('results')[stage.id]?.stars.won });
   }
 
-  #play(stage, options = {}) {
+  #play(stage, options = {}, { hasTrailer = false, seconds } = {}) {
     const world = worldOf(stage.world);
+    const isNewWorld = STAGES.findIndex(({ world: id }) => id === stage.world) === STAGES.indexOf(stage);
     this.#stage = stage;
+    this.#options = options;
     this.#washTo(world, () => {
-      this.#mode = 'play';
-      this.#worldIndex = WORLDS.indexOf(world);
-      this.#screen.tank.fill(world);
-      this.#band.submerge(0);
       this.#band.play(stage.isZen ? 'classic' : stage.boss ? world.bossSong : world.song);
-      this.#show = new Show(stage, { ...this.#parts, coach: this.#save }, options);
-    });
+      if (hasTrailer) this.#roll('trailer', new Trailer({ stage, world, isNewWorld }, { ...this.#parts, coach: this.#save }));
+      else this.#begin();
+    }, seconds);
+  }
+
+  #begin() {
+    this.#mode = 'play';
+    this.#tally = new Tally();
+    this.#show = new Show(this.#stage, { ...this.#parts, coach: this.#save }, this.#options);
   }
 
   #startArcade() {
@@ -225,20 +243,16 @@ export class Game {
     this.#play(STAGES[index % STAGES.length], { basePoints: points, seconds, most: ARCADE.most });
   }
 
-  #again() { if (this.#arcade) this.#startArcade(); else this.#play(this.#stage); }
+  #again() { if (this.#arcade) this.#startArcade(); else this.#play(this.#stage, {}, { seconds: WASH_SECONDS.again }); }
 
-  #leave() {
-    const world = WORLDS[this.#worldIndex];
-    const wasStage = !this.#arcade && !this.#stage.isZen;
-    this.#washTo(world, () => { this.#dream(world); if (wasStage) this.#map(); else this.#title(); });
-  }
+  // --- after a round
 
   #finish(end) {
     this.#mode = 'after';
     this.#band.stop(0.5);
     this.#band.effect(end);
     const { boss } = this.#show.round;
-    if (end === 'won') this.#callouts.big(boss ? 'Knockout!' : 'Tank clear!', { seconds: 2.2, line: boss ? BOSS_WORDS[boss.id].down : '' });
+    if (end === 'won') this.#callouts.big(boss ? 'Knockout!' : 'Tank clear!', { seconds: 2, line: boss ? BOSS_WORDS[boss.id].down : '' });
     this.#after = { wait: AFTER_SECONDS[end], act: () => (this.#arcade ? this.#arcadeResult(end) : this.#result(end)) };
   }
 
@@ -250,33 +264,43 @@ export class Game {
       return;
     }
     const tanks = this.#arcade.index;
-    this.#showResult({ won: false, title: 'Out of time!', line: `${tanks} ${tanks === 1 ? 'tank' : 'tanks'} cleared in one go`, points, stars: null, ...this.#save.addArcade(points) }, null);
+    this.#purse.earn(tanks * 25);
+    this.#showResult({ won: false, title: 'Out of time!', line: `${tanks} ${tanks === 1 ? 'tank' : 'tanks'} cleared in one go`, points, stars: null, coins: tanks * 25, ...this.#save.addArcade(points) }, { hasPrize: tanks >= ARCADE.prizeAfter });
   }
 
   #result(end) {
     const { round, points } = this.#show;
     const won = end === 'won';
     if (this.#stage.isZen) {
-      this.#showResult({ won, title: 'All ten!', line: pick(CLASSIC_LINES), points, stars: null, ...this.#save.addResult(this.#stage.id, { stars: {}, points }) }, null);
+      const { coins } = this.#purse.settle({ isWon: won });
+      this.#showResult({ won, title: 'All ten!', line: pick(CLASSIC_LINES), points, stars: null, coins, ...this.#save.addResult(this.#stage.id, { stars: {}, points }) }, { hasPrize: won });
       return;
     }
     const stars = starsOf(round);
     const before = this.#save.starCount;
     const record = this.#save.addResult(this.#stage.id, { stars, points });
     const gift = TOYS.find((toy) => toy.stars > before && toy.stars <= this.#save.starCount);
-    const line = gift ? `New cabinet: ${gift.name}!` : pick(won ? WIN_LINES : LOSE_LINES);
+    const { id, count } = awardFor(this.#tally, round, Math.random());
+    const [medal, reason] = AWARD_WORDS[id];
+    const { coins, times, streak } = this.#purse.settle({ isWon: won, starCount: countStars(stars), isBoss: Boolean(round.boss) });
     if (gift) this.#band.effect('unlock');
-    this.#showResult({ won, title: won ? (round.boss ? 'Boss beaten!' : 'Tank clear!') : 'So close!', line, points, stars, ...record }, won ? nextStage(this.#stage.id) : null);
+    this.#showResult({
+      won, title: won ? (round.boss ? 'Boss beaten!' : 'Tank clear!') : 'So close!', line: gift ? `New cabinet: ${gift.name}!` : pick(won ? WIN_LINES : LOSE_LINES), points, stars, ...record,
+      coins, bonus: times > 1 ? `${streak} wins in a row: x${times}` : '', award: { medal, reason: reason.replace('{n}', count) },
+    }, { next: won ? nextStage(this.#stage.id) : null, hasPrize: won });
   }
 
-  #showResult(result, next) {
+  #showResult(result, { next = null, hasPrize = false }) {
     this.#band.play('title');
-    this.#band.intensity = 0;
+    this.#band.intensity = 2;
     this.#hud.hide();
     this.#callouts.clear();
+    const goOn = next ? () => this.#start(next) : () => this.#leave(() => this.#menus.levels());
+    const nextLabel = next ? (next.boss ? 'Fight the boss' : 'Next tank') : 'Levels';
     this.#pages.show(resultPage({
-      result, onNext: next && (() => this.#play(next)), onAgain: () => this.#again(), onMap: () => this.#leave(), onStar: (index) => { this.#band.effect('star', { index }); this.#camera.jolt(0.3); },
-      nextLabel: next?.boss ? 'Fight the boss' : 'Next tank',
+      result, isPrize: hasPrize, onNext: hasPrize ? () => this.#menus.prize({ nextLabel, onNext: goOn }) : null,
+      onAgain: () => this.#again(), onLevels: () => this.#leave(() => this.#menus.levels()),
+      onStar: (index) => { this.#band.effect('star', { index }); this.#camera.jolt(0.3); }, onAward: () => this.#band.effect('rimshot'), onCoin: () => this.#band.effect('coin'),
     }));
   }
 
@@ -291,6 +315,7 @@ export class Game {
   #set(name, value) {
     if (name === 'tilt') return this.#setTilt(value);
     this.#save.setting(name, value);
+    if (name === 'full') { if (value) fillScreen(); else leaveFullScreen(); }
     this.#applySettings();
     return undefined;
   }

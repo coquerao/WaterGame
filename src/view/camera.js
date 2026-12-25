@@ -8,6 +8,7 @@ const WAVE_SECONDS = 1.4;
 export class Camera {
   hit = 0; flash = 0; zoom = 0;
   zoomAt = [0, 7.5];
+  look = null;                     // { x, y, zoom }: a film director points the camera
   isCalm = false;                  // for people who get dizzy: no shaking, no flashes, no zoom
   #trauma = 0; #waves = []; #seconds = 0; #flashedAt = -9;
 
@@ -31,8 +32,10 @@ export class Camera {
     this.#trauma = Math.max(0, this.#trauma - seconds / SHAKE_SECONDS);
     this.hit = approach(this.hit, 0, 7, seconds);
     this.flash = approach(this.flash, 0, 9, seconds);
-    this.zoom = approach(this.zoom, this.isCalm ? 0 : drama * 0.3, 6, seconds);
-    if (focus) this.zoomAt = [approach(this.zoomAt[0], focus.x, 5, seconds), approach(this.zoomAt[1], clamp(focus.y, 3, 12.5), 5, seconds)];
+    const goal = this.look?.zoom ?? drama * 0.3;
+    this.zoom = approach(this.zoom, this.isCalm ? 0 : goal, 6, seconds);
+    const target = this.look ?? focus;
+    if (target) this.zoomAt = [approach(this.zoomAt[0], target.x, 5, seconds), approach(this.zoomAt[1], clamp(target.y, 3, 12.5), 5, seconds)];
     for (const wave of this.#waves) wave.age += seconds;
     this.#waves = this.#waves.filter(({ age }) => age < WAVE_SECONDS);
   }

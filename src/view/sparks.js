@@ -60,15 +60,20 @@ export class Sparks {
   /** One frame only, for things that are drawn anew all the time. */
   flash(kind, x, y, size, color, { alpha = 1, angle = 0, stretch = 1 } = {}) { this.#copies.add(x, y, size, angle, ...color, alpha, SPARK_KINDS[kind], 0, stretch, 0); }
 
+  /** Only what was flashed until now: things behind the pegs. */
+  drawFlashes(uniforms) {
+    if (this.#copies.isEmpty) return;
+    this.#program.use(uniforms);
+    this.#copies.draw();
+  }
+
   draw(uniforms) {
     for (const { kind, x, y, size, angle, color, alpha, age, life, stretch } of this.#all) {
       const left = 1 - age / life;
       const fade = kind === 'bubble' ? Math.min(1, left * 6) : Math.min(1, left * 1.8);
       this.#copies.add(x, y, kind === 'spark' || kind === 'star' ? size * (0.35 + 0.65 * left) : size, kind === 'bubble' || kind === 'wave' ? 0 : angle, ...color, alpha * fade, SPARK_KINDS[kind], 1 - left, stretch, 0);
     }
-    if (this.#copies.isEmpty) return;
-    this.#program.use(uniforms);
-    this.#copies.draw();
+    this.drawFlashes(uniforms);
   }
 
   clear() { this.#all = []; }

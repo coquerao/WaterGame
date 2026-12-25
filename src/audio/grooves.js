@@ -15,7 +15,29 @@ export const DRUM_GROOVES = {
   stomp: { kick: 'x.x...x.x.x...x.', snare: '....x.......x...', tom: '..........o.o.oo', hat: 'x.x.x.x.x.x.x.x.' },
   liquid: { kick: 'x.........x.....', snare: '....x.......x...', hat: 'o.o.o.oxo.o.o.ox', shaker: 'o.oo.oo.o.oo.oo.', rim: '.......o.o......' },
   chase: { kick: 'x..x..x.x..x..x.', snare: '....x.......x..o', hat: 'x.x.x.x.x.x.x.x.', tom: '..............oo' },
+  punk: { kick: 'x.x...x.x.x..ox.', snare: '....x.......x..x', open: 'x...x...x...x...', hat: '..x...x...x...x.', cowbell: '..o...o...o...o.' },
+  rave: { kick: 'x...x...x...x...', clap: '....x.......x..o', open: '..x...x...x...x.', hat: 'xoxoxoxoxoxoxoxo', shaker: 'oxoxoxoxoxoxoxox', tom: '..............oo' },
+  breaks: { kick: 'x..x......x.x...', snare: '....x..o.o..x..x', hat: 'x.xox.xox.xox.xo', open: '......x.......x.', rim: '..o......o......' },
+  bang: { kick: 'x...x...x...x.x.', snare: '....x..o....x.oo', clap: '....x.......x...', hat: 'xxoxxxoxxxoxxxox', cowbell: '..x..x....x..x..' },
   none: {},
+};
+
+/** More hands: played on top of the drums by whoever is free. */
+export const PERCUSSION = {
+  beach: { bongo: 'o.xo.o.xo.xo.oox', tamb: '..x...x...x...x.' },
+  soul: { conga: 'o..ox..oo..ox.xo', tamb: '....x.......x...', timbale: '..............xx' },
+  circus: { tamb: '..x.x.x...x.x.x.', timbale: 'x..x..x.........', cowbell: '....x..x....x..x' },
+  tribe: { tom: 'x.oxo.x.x.oxo.xx', bongo: '..o...oo..o...oo' },
+};
+
+/** Lines for guitars and horns between the melody. Same letters as the bass, two octaves higher. */
+export const RIFFS = {
+  surf: 'r.r.5.R.5.r.5.7.',
+  picking: 'rR5RrR5RrR3RrR5R',
+  funk: 'r.Rr..5R..r5.R3.',
+  engine: 'rrr5rrrRrrr5rr73',
+  polka: '..R...5...R.5.3.',
+  metal: 'r.rr7.rrr.rrR.5.',
 };
 
 export const BASS_LINES = {
@@ -29,6 +51,9 @@ export const BASS_LINES = {
   heavy: 'r-r...r-r-R...7-',
   float: 'r-------..5-r---',
   gallop: 'r.rrr.rrr.rrR.rr',
+  punk: 'rrrrrrrrrrrrRRRR',
+  rave: '..rr..rr..rr..rR',
+  bounceback: 'r.RrR.r.r.RrR.5.',
   slow: 'r---------------',
 };
 
@@ -39,6 +64,13 @@ export const CHORD_RHYTHMS = {
   push: 'x--x--x---x-x---',
   skank: '....x.x.....x.x.',
   chop: '..xx..xx..xx..xx',
+  hype: 'x..x..x...x.x...',
+  chug: 'x-xxx-xxx-xxx-x-',
+  gallop: 'x-xxx-xxx-xxx-xx',
+  ring: 'x-------x---x---',
+  brass: '......x..x......',
+  shout: 'x..x............',
+  oompah: '..x...x...x...x.',
 };
 
 export const ARPS = {
@@ -48,6 +80,8 @@ export const ARPS = {
   pulse: '0.0.2.0.3.0.2.0.',
   bubbles: '0..2.4..3..1.5..',
   box: '0...2...4...2...',
+  siren: '0202020213131313',
+  jump: '0.3.1.4.2.5.3.4.',
 };
 
 export const barsOf = (pattern) => pattern.length / 16;

@@ -15,6 +15,9 @@ export const CHALLENGE_WORDS = {
   fish: { name: 'Fish rush!', ask: 'Tickle the fish' },
   speed: { name: 'Speed toss!', ask: 'Hook three, fast' },
   storm: { name: 'Storm!', ask: 'Hook two in the storm' },
+  hiccup: { name: 'Hiccups!', ask: 'The tank has hiccups. Hook two' },
+  opposite: { name: 'Opposite day!', ask: 'Left is right! Hook two' },
+  parade: { name: 'Duck parade!', ask: 'Honk five ducks' },
 };
 
 export const BOSS_WORDS = {

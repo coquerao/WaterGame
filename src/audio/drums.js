@@ -50,12 +50,12 @@ export function slide(context, output, { time, seconds, level, from, to = from, 
 
 const DRUMS = {
   kick(c, out, time, v) {
-    slide(c, out, { time, seconds: 0.3, level: 0.62 * v, from: 172, to: 44, bend: 0.08, attack: 0.001 });
-    slide(c, out, { time, seconds: 0.07, level: 0.24 * v, from: 420, to: 90, type: 'triangle', attack: 0.001 }); // so small speakers have it too
+    slide(c, out, { time, seconds: 0.3, level: 0.78 * v, from: 185, to: 46, bend: 0.08, attack: 0.001 });
+    slide(c, out, { time, seconds: 0.07, level: 0.34 * v, from: 460, to: 95, type: 'triangle', attack: 0.001 }); // so small speakers have it too
     hiss(c, out, { time, seconds: 0.016, level: 0.3 * v, from: 3600 });
   },
   snare(c, out, time, v) {
-    hiss(c, out, { time, seconds: 0.18, level: 0.34 * v, type: 'highpass', from: 1700 });
+    hiss(c, out, { time, seconds: 0.18, level: 0.42 * v, type: 'highpass', from: 1700 });
     slide(c, out, { time, seconds: 0.11, level: 0.3 * v, from: 255, to: 172, type: 'triangle' });
   },
   clap(c, out, time, v) { for (const [late, strength] of [[0, 0.7], [0.011, 0.8], [0.023, 1]]) hiss(c, out, { time: time + late, seconds: 0.03 + strength * 0.11, level: 0.27 * v * strength, from: 1500, q: 1.1 }); },
@@ -66,6 +66,12 @@ const DRUMS = {
   tom(c, out, time, v) { slide(c, out, { time, seconds: 0.26, level: 0.42 * v, from: 210, to: 92, bend: 0.2, attack: 0.001 }); },
   cowbell(c, out, time, v) { for (const from of [562, 845]) slide(c, out, { time, seconds: 0.16, level: 0.08 * v, from, type: 'square', attack: 0.001 }); },
   crash(c, out, time, v) { hiss(c, out, { time, seconds: 1.7, level: 0.24 * v, type: 'highpass', from: 5200 }); },
+  riser(c, out, time, v) { hiss(c, out, { time, seconds: 1.6, level: 0.2 * v, from: 300, to: 9000, q: 1.4, attack: 1.4 }); slide(c, out, { time, seconds: 1.6, level: 0.07 * v, from: 180, to: 1400, type: 'sawtooth', attack: 1.3 }); }, // here it comes
+  impact(c, out, time, v) { slide(c, out, { time, seconds: 1.1, level: 0.6 * v, from: 130, to: 30, bend: 0.7, attack: 0.002 }); hiss(c, out, { time, seconds: 0.5, level: 0.24 * v, from: 1800, to: 200 }); },
+  conga(c, out, time, v) { slide(c, out, { time, seconds: 0.15, level: 0.3 * v, from: 340, to: 235, bend: 0.05, type: 'triangle', attack: 0.001 }); },
+  bongo(c, out, time, v) { slide(c, out, { time, seconds: 0.09, level: 0.27 * v, from: 560, to: 430, bend: 0.03, type: 'triangle', attack: 0.001 }); },
+  tamb(c, out, time, v) { hiss(c, out, { time, seconds: 0.09, level: 0.15 * v, type: 'highpass', from: 9000 }); hiss(c, out, { time: time + 0.012, seconds: 0.05, level: 0.09 * v, from: 7000, q: 4 }); },
+  timbale(c, out, time, v) { for (const from of [410, 655]) slide(c, out, { time, seconds: 0.14, level: 0.16 * v, from, to: from * 0.93, type: 'square', attack: 0.001 }); },
   drop(c, out, time, v) { slide(c, out, { time, seconds: 0.09, level: 0.2 * v, from: 520, to: 1500, attack: 0.003 }); }, // a drop of water
 };
 

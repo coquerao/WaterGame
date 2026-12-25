@@ -15,7 +15,7 @@ export const WATER = `
     vec3 c = mix(water, scenery.rgb + water * (1.0 - scenery.a), 0.86);
 
     float net = caustics(p * 0.62 + vec2(uTime * 0.12, 0.0), uTime * 0.55 + 23.0);
-    c *= 0.93;
+    c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.22) * 1.02;
     c += uLight * net * (0.05 + 0.26 * (1.0 - smoothstep(0.0, 0.45, uv.y)) + 0.1 * smoothstep(0.8, 1.0, uv.y));
 
     vec2 sun = vec2(3.2 + uSway * 0.2, 18.5);

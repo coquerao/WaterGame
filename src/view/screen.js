@@ -67,13 +67,18 @@ export class Screen {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
     this.#programs.finish.use({
-      uTank: this.#layers.tank, uGlow: this.#layers.glowA, ...this.toy.uniforms, uView: this.layout.canvasView,
+      uTank: this.#layers.tank, uGlow: this.#layers.glowA, ...this.toy.uniforms, uBody: this.#body, uView: this.layout.canvasView,
       uRoomTop: rgb(room[0]), uRoomBottom: rgb(room[1]), uLight: rgb(light), uTop: rgb(water[0]), uSize: [width, height], uTime: clock.seconds % 600, uBeat: clock.beat,
-      uShocks: camera.shocks(SHOCKS), uJets: jetsOf(round.water), uHit: camera.hit, uFlash: camera.flash, uZoom: camera.zoom, uZoomAt: camera.zoomAt, uShake: camera.shake, uTilt: tilt,
+      uShocks: camera.shocks(SHOCKS), uJets: jetsOf(round.water), uHit: camera.hit, uWild: camera.isCalm ? 0 : 0.006 + this.tank.wild * 0.014, uFlash: camera.flash, uZoom: camera.zoom, uZoomAt: camera.zoomAt, uShake: camera.shake, uTilt: tilt,
     });
     drawCover(gl);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  get #body() {
+    const { left, right, bottom, top } = this.layout.body;
+    return [(left + right) / 2, (bottom + top) / 2, (right - left) / 2, (top - bottom) / 2];
   }
 
   #drawWash({ seconds }) {

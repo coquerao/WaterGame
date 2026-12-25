@@ -5,7 +5,8 @@
 import { Challenge, fittingChallenges } from './challenges.js';
 import { makeBoss } from './bosses/index.js';
 import { Dice } from './dice.js';
-import { Peg } from './pegs.js';
+import { Ball } from './balls.js';
+import { makeTarget } from './pegs.js';
 import { POWERS, POWER_IDS } from './powers.js';
 import { Ring } from './rings.js';
 import { Score } from './score.js';
@@ -30,6 +31,7 @@ export class Round {
   phase = 'ready';             // ready, play, buzzer, won, lost
   seconds = 0;
   pace = 1; isRainbow = false; // changed by powers
+  isSwapped = false;           // changed by a challenge: left is right
   power = null; active = null; // the power in the middle button, and the one at work { id, left, seconds }
   challenge = null;
   drama = 0;                   // 0..1: how close the ring is that decides everything
@@ -40,7 +42,7 @@ export class Round {
   constructor(stage, { seed = 1, seconds = stage.seconds, most = seconds } = {}) {
     this.stage = stage;
     this.dice = new Dice(seed);
-    this.pegs = (stage.pegs ?? []).map((peg) => new Peg(peg));
+    this.pegs = (stage.pegs ?? []).map(makeTarget);
     this.bumpers = (stage.bumpers ?? []).map((bumper) => ({ ...bumper }));
     this.boss = stage.boss ? makeBoss(stage.boss) : null;
     if (this.boss) this.pegs.push(...this.boss.pegs);
@@ -59,10 +61,14 @@ export class Round {
 
   // --- what the player does
 
-  pump(side) {
+  pump(pressed) {
+    const side = this.sideOf(pressed);
     const power = this.water.pump(side);
     this.tell('pump', { side, power });
   }
+
+  /** Which jet a button really moves. */
+  sideOf(button) { return this.isSwapped ? { left: 'right', right: 'left' }[button] : button; }
 
   usePower() {
     if (!this.power || !this.isPlaying) return false;
@@ -153,6 +159,7 @@ export class Round {
 
   #finish(phase) {
     this.phase = phase;
+    this.challenge?.stop();
     this.challenge = null;
     this.#endPower();
     if (phase === 'won' && !this.isZen) this.tell('time-bonus', { points: this.score.add((Math.floor(this.clock) * 200) / this.score.multiplier) });
@@ -161,8 +168,12 @@ export class Round {
 
   // --- rings
 
-  addRing({ x, y, color = this.#wantedColor(), kind }) {
-    const ring = new Ring({ x: clamp(x, TANK.left + 0.8, TANK.right - 0.8), y, color, kind });
+  /** Adds a ring, or whatever else is missing in this tank. */
+  addRing({ x, y, color, kind, toss, ...rest }) {
+    const wanted = this.#wanted();
+    const place = { x: clamp(x, TANK.left + 0.8, TANK.right - 0.8), y, kind, color: color ?? wanted.color, toss: toss ?? wanted.toss, twist: this.dice.chance(0.5) ? 1 : -1 };
+    const ring = place.toss === 'ring' ? new Ring(place) : new Ball(place);
+    Object.assign(ring, rest);
     this.rings.push(ring);
     this.tell('ring-in', { ring });
     return ring;
@@ -191,18 +202,26 @@ export class Round {
     }
   }
 
-  /** Mostly a colour that some open peg is waiting for. */
-  #wantedColor() {
-    const wanted = this.pegs.filter((peg) => !peg.isFull && peg.color).map(({ color }) => color);
-    return this.dice.pick(wanted.length && this.dice.chance(0.75) ? wanted : this.stage.colors);
+  /** What some open target is waiting for, mostly in its colour. Kinds that already swim are less wanted. */
+  #wanted() {
+    const open = this.pegs.filter((peg) => peg.rings.length < peg.holds);
+    if (!open.length) return { toss: 'ring', color: this.dice.pick(this.stage.colors) };
+    const swimming = (toss) => this.rings.filter((ring) => ring.isFree && ring.toss === toss).length;
+    const rare = Math.min(...open.map(({ takes }) => swimming(takes)));
+    const target = this.dice.pick(open.filter(({ takes }) => swimming(takes) <= rare + 1));
+    const color = target.color && this.dice.chance(0.75) ? target.color : this.dice.pick(this.stage.colors);
+    return { toss: target.takes, color };
   }
 
   #moveRings(seconds) {
-    const world = { water: this.water, pegs: this.phase === 'ready' ? [] : this.pegs, bumpers: this.bumpers, assist: this.stage.assist ?? 1, tell: (name, data) => this.#ringEvent(name, data) };
+    const world = { water: this.water, targets: this.phase === 'ready' ? [] : this.pegs, bumpers: this.bumpers, assist: this.stage.assist ?? 1, tell: (name, data) => this.#ringEvent(name, data) };
     const free = this.freeRings;
     keepApart(free, seconds);
     for (const ring of this.rings) {
-      if (ring.state === 'hooked') ring.settle(seconds);
+      if (ring.state === 'hooked') {
+        ring.settle(seconds);
+        if (ring.peg.shows === false && ring.depth < 0.12) ring.state = 'gone'; // it counts, but it is inside now
+      }
       else ring.step(seconds, world);
       if (ring.isFree && this.boss && !this.boss.isBeaten && this.boss.isBonkedBy(ring)) this.hurtBoss(DAMAGE.bonk * (this.boss.mood === 'dizzy' ? 3 : 1), ring);
     }
@@ -213,14 +232,14 @@ export class Round {
     else this.tell(name, data);
   }
 
-  #hook({ ring, peg }) {
+  #hook({ ring, peg, isClean }) {
     const isMatch = this.isRainbow || (peg.color !== null && peg.color === ring.color) || ring.kind === 'gold';
-    const result = this.score.hook({ isMatch, isGold: ring.kind === 'gold' });
+    const result = this.score.hook({ isMatch, isGold: ring.kind === 'gold', bonus: isClean ? SCORE.clean : 1 });
     peg.add(ring);
     this.clock = Math.min(this.fullClock, this.clock + CLOCK.hookBonus);
-    this.tell('scored', { ring, peg, ...result });
+    this.tell('scored', { ring, peg, isClean, ...result });
     if (peg.isBoss) this.#hookBoss(ring, peg);
-    else if (peg.isFull) this.tell('peg-full', { peg, points: this.score.add(SCORE.stack) });
+    else if (peg.rings.length >= peg.holds) this.tell('peg-full', { peg, points: this.score.add(SCORE.stack) });
     this.#replaceRing();
   }
 

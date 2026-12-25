@@ -5,12 +5,11 @@ import { approach } from '../rules/maths.js';
 import { rgb } from './colors.js';
 import { Copies, COVER, drawCover, Layer, Picture, Program } from './gl/kit.js';
 import { Lamps, moodOf } from './lamps.js';
-import { BUTTONS, TOY } from './layout.js';
+import { BUTTONS } from './layout.js';
 import { makeCanvas } from './paint.js';
 import { powerColor, powerPicture } from './power-look.js';
 import { BUTTON, BUTTON_VERTEX, CASE } from './shaders/toy.js';
 
-const MARGIN = 0.25;
 const SWAP_SECONDS = 0.7;
 const OFF = [0.42, 0.45, 0.55];
 
@@ -65,15 +64,15 @@ export class ToyView {
   #print(layout) {
     const gl = this.#gl;
     const { pixelsPerUnit } = layout;
-    const from = [TOY.left - MARGIN, TOY.bottom - MARGIN];
-    const to = [TOY.right + MARGIN, TOY.top + MARGIN];
+    const { left, right, bottom, top } = layout.body;
+    const [from, to] = [[left, bottom], [right, top]];
     this.#layer = new Layer(gl, (to[0] - from[0]) * pixelsPerUnit, (to[1] - from[1]) * pixelsPerUnit);
     this.#sticker ??= new Picture(gl, stickerPicture(this.#name, this.#toy.letters));
     this.#art ??= new Picture(gl, paintCase(this.#toy.id));
     this.#layer.begin();
     gl.disable(gl.BLEND);
     this.#case.use({
-      uFrom: from, uTo: to, uCase: rgb(this.#toy.case), uCaseDark: rgb(this.#toy.dark), uTrim: rgb(this.#toy.trim), uChrome: this.#toy.chrome ? 1 : 0, uCorners: this.#toy.corners,
+      uFrom: from, uTo: to, uCase: rgb(this.#toy.case), uCaseDark: rgb(this.#toy.dark), uTrim: rgb(this.#toy.trim), uChrome: this.#toy.chrome ? 1 : 0, uBody: [0, (bottom + top) / 2, right, (top - bottom) / 2], uCorner: layout.isFull ? 0.05 : this.#toy.corners[0],
       uArt: this.#art, uArtSpot: [LEFT, -(TOP + HIGH), WIDE, HIGH], uSticker: this.#sticker, uTilt: [0, 0],
     });
     drawCover(gl);

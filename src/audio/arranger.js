@@ -2,7 +2,7 @@
  * Turns a song (data) into notes. Every note belongs to a layer, so the band can grow without missing a beat:
  *   0 always there   1 drums   2 melody   3 the party: only when things get wild
  */
-import { ARPS, BASS_LINES, CHORD_RHYTHMS, DRUM_GROOVES } from './grooves.js';
+import { ARPS, BASS_LINES, CHORD_RHYTHMS, DRUM_GROOVES, PERCUSSION, RIFFS } from './grooves.js';
 import { chordTones, parseChord, parseMelody } from './notes.js';
 
 const STEP = 0.25; // beats
@@ -25,6 +25,7 @@ export function arrange(song) {
       addDrums(notes, section, beat, { isFirst: bar === 0, isLast });
       addBass(notes, section, beat, chord);
       addChords(notes, section, beat, chord);
+      addGuitars(notes, section, beat, chord);
       addArp(notes, section, beat, chord);
     });
     addLead(notes, section, start);
@@ -38,14 +39,15 @@ const stepsOf = (pattern) => [...pattern];
 /** How many sixteenths a note lasts: itself and the dashes behind it. */
 const lengthAt = (pattern, step) => 1 + (/^-*/.exec(pattern.slice(step + 1))[0].length);
 
-function addDrums(notes, { drums = 'none' }, start, { isFirst, isLast }) {
-  for (const [drum, pattern] of Object.entries(DRUM_GROOVES[drums])) stepsOf(pattern).forEach((mark, step) => {
+function addDrums(notes, { drums = 'none', perc }, start, { isFirst, isLast }) {
+  for (const [drum, pattern] of [...Object.entries(DRUM_GROOVES[drums]), ...Object.entries(PERCUSSION[perc] ?? {})]) stepsOf(pattern).forEach((mark, step) => {
     if (mark === '.') return;
     const layer = drum === 'kick' || drum === 'hat' || drum === 'rim' ? 1 : drum === 'cowbell' || drum === 'shaker' ? 3 : 1;
     notes.push({ beat: start + step * STEP, beats: STEP, drum, loudness: mark === 'x' ? 1 : 0.55, layer });
   });
   if (drums === 'none') return;
-  if (isFirst) notes.push({ beat: start, beats: 1, drum: 'crash', loudness: 0.8, layer: 1 });
+  if (isFirst) for (const drum of ['crash', 'impact']) notes.push({ beat: start, beats: 1, drum, loudness: 0.9, layer: 1 });
+  if (isLast) notes.push({ beat: start, beats: 4, drum: 'riser', loudness: 0.9, layer: 1 });
   if (isLast) for (const [step, loudness] of [[12, 0.6], [13, 0.7], [14, 0.85], [15, 1]]) notes.push({ beat: start + step * STEP, beats: STEP, drum: step % 2 ? 'tom' : 'snare', loudness, layer: 1 });
 }
 
@@ -74,6 +76,14 @@ function addChords(notes, { comp, compVoice = 'stab', pad }, start, chord) {
   });
 }
 
+/** `power`: rhythm guitar on root and fifth. `riff`: a line of single notes. `hits`: the horns shout the chord. */
+function addGuitars(notes, { power, riff, riffVoice = 'twang', hits, hitsVoice = 'section' }, start, chord) {
+  const play = (pattern, act) => pattern && stepsOf(pattern).forEach((mark, step) => { if (mark !== '.' && mark !== '-') act(mark, start + step * STEP, lengthAt(pattern, step) * STEP, step); });
+  play(CHORD_RHYTHMS[power], (_, beat, beats) => notes.push({ beat, beats, instrument: 'power', midi: bassPitch(chord, 'r') + 12, loudness: 0.9, layer: 1, part: 'guitar' }));
+  play(RIFFS[riff], (mark, beat, beats, step) => notes.push({ beat, beats: beats * 0.9, instrument: riffVoice, midi: bassPitch(chord, mark) + 24, loudness: step % 4 ? 0.6 : 0.85, layer: 1, part: riffVoice === 'twang' ? 'guitar' : 'riff' }));
+  play(CHORD_RHYTHMS[hits], (_, beat, beats) => { for (const midi of chordTones(chord, 62, 80).slice(0, 4)) notes.push({ beat, beats: Math.min(beats, 0.5), instrument: hitsVoice, midi, loudness: 0.8, layer: 1, part: 'hits' }); });
+}
+
 function addArp(notes, { arp, arpVoice = 'pluck', arpLayer = 3 }, start, chord) {
   if (!arp) return;
   const tones = chordTones(chord, 60, 96);
@@ -87,7 +97,7 @@ function addLead(notes, { lead, voice, second = null }, start) {
   if (!lead) return;
   for (const { beat, beats, midi } of parseMelody(lead)) {
     if (midi === null) continue;
-    notes.push({ beat: start + beat, beats: beats * 0.92, instrument: voice, midi, loudness: beat % 1 ? 0.85 : 1, layer: 2, part: 'lead' });
+    notes.push({ beat: start + beat, beats: beats * 0.92, instrument: voice, midi, loudness: beat % 1 ? 0.85 : 1, layer: 2, part: voice === 'solo' || voice === 'twang' ? 'solo' : 'lead' });
     if (second) notes.push({ beat: start + beat, beats: beats * 0.92, instrument: second, midi: midi - 12, loudness: 0.55, layer: 2, part: 'second' });
   }
 }

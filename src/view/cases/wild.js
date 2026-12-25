@@ -30,7 +30,7 @@ export const haunted = {
     fade(ctx, '#140a35', '#3b1c74', '#6a2fa0', '#170b3a');
     stars(ctx, dice, 60, ['#fff6c9', '#c9b3ff'], { to: 1 });
     ctx.fillStyle = '#0c0524';
-    ctx.fill(shape((p) => { p.moveTo(-7, 6); p.lineTo(-7, 1.4); p.lineTo(-2.4, 0.9); for (const [x, y] of [[-2.2, 4.3], [-1.5, 4.3], [-1.5, 3.8], [1.5, 3.8], [1.5, 4.3], [2.2, 4.3], [2.4, 0.9], [7, 1.4], [7, 6]]) p.lineTo(x, y); }));
+    ctx.fill(shape((p) => { p.moveTo(-9.8, 6); p.lineTo(-9.8, 1.4); p.lineTo(-2.4, 0.9); for (const [x, y] of [[-2.2, 4.3], [-1.5, 4.3], [-1.5, 3.8], [1.5, 3.8], [1.5, 4.3], [2.2, 4.3], [2.4, 0.9], [9.8, 1.4], [9.8, 6]]) p.lineTo(x, y); }));
     for (const [x, y] of [[-5.4, 4.55], [5.4, 4.55], [-2, 4.75], [2, 4.75], [0, 4.55]]) { glow(ctx, x, y, 0.7, '#ffb52b', 0.8); ctx.fillStyle = '#ffd35c'; ctx.fill(shape((p) => p.roundRect(x - 0.17, y - 0.28, 0.34, 0.5, 0.16))); }
     for (const [x, y, s] of [[-3, -16.5, 0.8], [3.1, -17.4, 0.6], [0.6, 0.35, 0.5], [-1.9, 1.2, 0.45], [5.4, -8, 0.4], [-5.45, -11, 0.4]]) { // bats
       ctx.fillStyle = '#0a0420'; ctx.fill(shape((p) => { p.moveTo(x, y + 0.3 * s); p.quadraticCurveTo(x + 0.4 * s, y - 0.1 * s, x + 0.7 * s, y + 0.25 * s); p.quadraticCurveTo(x + 0.9 * s, y, x + 1.4 * s, y + 0.1 * s); p.quadraticCurveTo(x + 1 * s, y - 0.7 * s, x + 0.2 * s, y - 0.3 * s); p.lineTo(x, y - 0.12 * s); p.lineTo(x - 0.2 * s, y - 0.3 * s); p.quadraticCurveTo(x - 1 * s, y - 0.7 * s, x - 1.4 * s, y + 0.1 * s); p.quadraticCurveTo(x - 0.9 * s, y, x - 0.7 * s, y + 0.25 * s); p.quadraticCurveTo(x - 0.4 * s, y - 0.1 * s, x, y + 0.3 * s); }));
@@ -73,7 +73,7 @@ export const dino = {
 export const pirate = {
   paint(ctx, dice) {
     fade(ctx, '#0b3350', '#0f5b78', '#083047', '#04161f');
-    for (let y = -18; y < 6; y += 0.85) { ctx.fillStyle = ['#6b3d20', '#7a4826', '#5d3319'][Math.floor(dice(0, 3))]; ctx.fillRect(-6.2, y, 12.4, 0.79); ctx.strokeStyle = 'rgb(30 12 5 / .4)'; ctx.lineWidth = 0.035; ctx.stroke(shape((p) => { p.moveTo(-6.2, y + 0.3); p.bezierCurveTo(-2, y + dice(0.1, 0.6), 2, y + dice(0.1, 0.6), 6.2, y + 0.4); })); }
+    for (let y = -19.6; y < 6; y += 0.85) { ctx.fillStyle = ['#6b3d20', '#7a4826', '#5d3319'][Math.floor(dice(0, 3))]; ctx.fillRect(-9, y, 18, 0.79); ctx.strokeStyle = 'rgb(30 12 5 / .4)'; ctx.lineWidth = 0.035; ctx.stroke(shape((p) => { p.moveTo(-6.2, y + 0.3); p.bezierCurveTo(-2, y + dice(0.1, 0.6), 2, y + dice(0.1, 0.6), 6.2, y + 0.4); })); }
     outlined(ctx, blob([[-2.05, 0.2], [2.05, 0.35], [2.2, 1.2], [1.95, 4.9], [-1.9, 4.75], [-2.2, 1.4]], 0.2), '#e8c98a', 0.08); // the map
     ctx.strokeStyle = '#a0461f'; ctx.lineWidth = 0.1; ctx.setLineDash([0.25, 0.18]); ctx.stroke(shape((p) => { p.moveTo(-1.7, 4.4); p.bezierCurveTo(-1, 3.9, -1.8, 2, -1.2, 1.5); })); ctx.setLineDash([]);
     ctx.lineWidth = 0.16; ctx.strokeStyle = '#d3222b'; ctx.stroke(shape((p) => { p.moveTo(1.35, 4.2); p.lineTo(1.75, 4.6); p.moveTo(1.75, 4.2); p.lineTo(1.35, 4.6); }));

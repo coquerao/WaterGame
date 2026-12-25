@@ -31,16 +31,40 @@ export const JET = {
 
 export const PEG = { thickness: 0.13, slot: 0.36, assist: 7, engageWidth: 1.15, engageHeight: 1.35 };
 
+export const BALL = { radius: 0.42 };
+
+/**
+ * How every shape swims. Whatever is not mentioned behaves like BODY.
+ *   heavy     how fast it sinks, and how little a jet lifts it        drag     how tightly the water holds it
+ *   bounce    off rims and walls                                      upright  likes to swim with its head up
+ *   curve     flies sideways while it turns, like a real banana       flutter  sways from side to side while it falls, like a sock
+ *   hop       jumps by itself now and then, because it is a frog
+ */
+export const SHAPES = {
+  ring: {},
+  duckling: { upright: 1 },
+  mirrorball: { bounce: 0.55 },
+  coin: { upright: 0.4, heavy: 1.15 },
+  frog: { upright: 1, hop: 1 },
+  pearl: { heavy: 1.1 },
+  sock: { heavy: 0.72, flutter: 5.5, upright: 0.5 },
+  bowling: { heavy: 1.42, bounce: 0.18 },
+  banana: { curve: 1.05, heavy: 0.95 },
+  star: { bounce: 0.95, heavy: 0.95 },
+};
+
+export const CUP = { rim: 0.09, inside: 0.25 };
+
 export const BUMPER = { kick: 10.5, rest: 0.14 };
 
 export const SCORE = {
-  hook: 1000, match: 2, gold: 5, stack: 2500, bump: 50, fish: 400,
+  hook: 1000, match: 2, clean: 1.5, gold: 5, stack: 2500, bump: 50, fish: 400, honk: 350,
   comboSeconds: 7, mostCombo: 9,
   feverHook: 0.105, feverBump: 0.011, feverSeconds: 13, feverRings: 4, feverBonus: 2,
 };
 
-export const CLOCK = { ready: 1.7, buzzer: 3.4, hookBonus: 1.5, minePenalty: 3, challengeBonus: 8 };
+export const CLOCK = { ready: 1.7, buzzer: 3.4, hookBonus: 1, minePenalty: 3, challengeBonus: 5 };
 
 export const NUDGE = { push: 7, lift: 4, rest: 1.1 };
 
-export const DAMAGE = { bonk: 1, hook: 9, gold: 20, thunder: 10 };
+export const DAMAGE = { bonk: 0.5, hook: 9, gold: 20, thunder: 10 };

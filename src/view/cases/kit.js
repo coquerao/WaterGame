@@ -1,25 +1,34 @@
 /**
  * The brushes for cabinet art: bold, bright and a bit too much, like the side of a pinball machine.
- * (0, 0) is the middle of the lower edge of the glass; x -6..6; y points DOWN: the lid is at -18..-15.5, the buttons at 0..5.
+ * (0, 0) is the middle of the lower edge of the glass; x -5.4..5.4 is always visible, up to -8.8..8.8 on wide phones;
+ * y points DOWN: the lid is at -17..-15.5, the buttons at 0..5.
  * Whatever is painted outside the glass is printed on the plastic; whatever reaches over the glass sticks out in front of it.
  */
 import { ball, blob, glow, makeCanvas, oval, painterDice, shape, star, vinyl } from '../paint.js';
 import { shade } from '../colors.js';
 
-export const LEFT = -6.1;
-export const TOP = -18.35;
-export const WIDE = 12.2;
-export const HIGH = 23.75;
-const UNIT = 74;
+export const LEFT = -8.8;
+export const TOP = -19.8;
+export const WIDE = 17.6;
+export const HIGH = 25.4;
+const UNIT = 64;
+const SQUASH = 0.79;           // the art was drawn for a taller base; below the glass everything moves closer
 
 /** @param paint (ctx, dice) for the plastic @param over (ctx, dice) for what sticks out over the glass */
 export function caseSheet(paint, over) {
   const { canvas, ctx } = makeCanvas(WIDE * UNIT, HIGH * UNIT, UNIT);
   ctx.translate(-LEFT, -TOP);
-  const dice = painterDice(1986);
-  paint?.(ctx, dice);
+  for (const [from, high, squash] of [[TOP, -TOP, 1], [0, 8, SQUASH]]) { // above and below the lower edge of the glass
+    ctx.save();
+    ctx.scale(1, squash);
+    ctx.beginPath();
+    ctx.rect(LEFT, from, WIDE, high);
+    ctx.clip();
+    paint(ctx, painterDice(1986));
+    ctx.restore();
+  }
   ctx.clearRect(-4.95, -15.45, 9.9, 15.4); // the glass
-  over?.(ctx, dice);
+  over?.(ctx, painterDice(1987));
   return canvas;
 }
 

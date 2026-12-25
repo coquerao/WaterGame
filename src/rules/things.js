@@ -52,6 +52,21 @@ const KINDS = {
       return true;
     },
   },
+  /** Ducks in a row. They do not go away when hit; they honk and tumble. */
+  parade: {
+    radius: 0.6, seconds: 15,
+    swim(thing, seconds) {
+      drift(thing, seconds);
+      thing.y += wave(thing.age, 1.1, thing.x * 0.12) * 0.6 * seconds;
+      thing.dizzy = Math.max(0, (thing.dizzy ?? 0) - seconds);
+    },
+    touch(thing, _, round) {
+      if (thing.dizzy) return false;
+      thing.dizzy = 1.1;
+      round.tell('honk', { thing, points: round.score.bump(SCORE.honk) });
+      return false;
+    },
+  },
   /** The duck's soap bubble: it carries a ring away for a moment. */
   trap: {
     radius: 0.85, seconds: 6,
@@ -86,7 +101,7 @@ const KINDS = {
 
 let nextId = 1;
 
-export const makeThing = (kind, { x, y, vx = 0, vy = 0, ...more }) => ({ id: nextId++, kind, x, y, vx, vy, age: 0, phase: (nextId * 0.37) % 1, radius: KINDS[kind].radius, ...more });
+export const makeThing = (kind, { x, y, vx = 0, vy = 0, ...more }) => ({ id: nextId++, kind, x, y, vx, vy, age: 0, phase: Math.abs(x * 0.37 + y * 0.13) % 1, radius: KINDS[kind].radius, ...more });
 
 /** @returns whether it is still there */
 export function stepThing(thing, seconds, round) {
@@ -97,7 +112,7 @@ export function stepThing(thing, seconds, round) {
     if (!ring.isFree || Math.hypot(ring.x - thing.x, ring.y - thing.y) > thing.radius + RING.radius * 0.8) continue;
     if (touch(thing, ring, round)) return false;
   }
-  const gone = thing.age > (thing.life ?? life) || thing.y > TANK.top + 1 || Math.abs(thing.x) > TANK.right + 2.5 || isOver(thing);
+  const gone = thing.age > (thing.life ?? life) || thing.y > TANK.top + 1 || thing.x * Math.sign(thing.vx || thing.x) > TANK.right + 2.5 || isOver(thing);
   if (gone) {
     end(thing);
     round.tell('thing-gone', { thing });

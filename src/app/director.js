@@ -3,6 +3,7 @@
  * One entry per event; an event without an entry simply goes unnoticed.
  */
 import { BOSS_WORDS, CHALLENGE_WORDS, COMBO_WORDS, NEAR_MISS, POWER_WORDS } from '../content/words.js';
+import { TAUNTS } from '../content/jokes.js';
 import { digits } from '../ui/dom.js';
 import { ringColor, rgb } from '../view/colors.js';
 import { powerColor } from '../view/power-look.js';
@@ -18,9 +19,11 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class Director {
   freeze = 0;                    // seconds the world stands still after a big hit
-  #band; #screen; #camera; #callouts; #buzz; #round = null; #isQuiet = false; #seconds = 0; #bubbleDue = 0;
+  #band; #screen; #camera; #callouts; #buzz; #round = null; #isQuiet = false; #seconds = 0; #bubbleDue = 0; #commentator; #tauntRest = 0; #listener = () => {};
 
-  constructor({ band, screen, camera, callouts, buzz }) {
+  /** @param commentator see commentator.js; the film studio has none */
+  constructor({ band, screen, camera, callouts, buzz, commentator = null }) {
+    this.#commentator = commentator;
     this.#band = band;
     this.#screen = screen;
     this.#camera = camera;
@@ -28,20 +31,29 @@ export class Director {
     this.#buzz = buzz;
   }
 
+  /** @param listener (event): somebody who only counts */
+  set listener(listener) { this.#listener = listener; }
+
   /** @param isQuiet the toy plays by itself behind the menu: no sounds, no words */
   begin(round, { isQuiet = false } = {}) {
     this.#round = round;
     this.#isQuiet = isQuiet;
     this.freeze = 0;
     this.#screen.tank.begin();
-    if (!isQuiet) this.#band.intensity = 1;
+    if (!isQuiet) { this.#band.intensity = 2; this.#commentator?.begin(); }
   }
 
   take(round) { this.#round = round; }
 
   /** Call it every frame, after the round moved. */
   frame(seconds) {
-    for (const event of this.#round.takeEvents()) EVENTS[event.name]?.(this, event);
+    for (const event of this.#round.takeEvents()) {
+      this.#listener(event);
+      EVENTS[event.name]?.(this, event);
+      if (!this.#isQuiet) this.#commentator?.hear(event, this.#round);
+    }
+    if (!this.#isQuiet) this.#commentator?.frame(seconds, this.#round);
+    this.#tauntRest -= seconds;
     this.#seconds += seconds;
     this.freeze = Math.max(0, this.freeze - seconds);
     this.#breathe(seconds);
@@ -60,6 +72,13 @@ export class Director {
   jolt(strength) { if (!this.#isQuiet) this.#camera.jolt(strength); }
   blink(strength) { if (!this.#isQuiet) this.#camera.blink(strength); }
   music(change) { if (!this.#isQuiet) Object.assign(this.#band, change); }
+
+  /** A boss shouts, now and then. */
+  taunt({ id, x, y }) {
+    if (this.#tauntRest > 0) return;
+    this.#tauntRest = 7;
+    this.note(pick(TAUNTS[id]), x, y + 3, 'speech');
+  }
 
   /** A splash of light and rings of water: small for a bump, big for a boss. */
   splash(x, y, color, size = 1) {
@@ -118,7 +137,6 @@ const EVENTS = {
     d.jolt(0.12 + combo * 0.03);
     d.note(`+${digits(points)}`, peg.x, peg.tip + 0.5, isMatch ? 'gold' : '');
     if (combo > 2) d.say(COMBO_WORDS[combo], { kind: combo > 5 ? 'pink' : 'gold', seconds: 0.95, line: `combo x${combo}` });
-    d.music({ intensity: d.round.boss || combo > 2 ? 3 : 2 });
   },
   'peg-full'(d, { peg, points }) {
     d.sound('pegFull');
@@ -126,7 +144,9 @@ const EVENTS = {
     d.confetti(peg.x, peg.tip, 24);
     d.note(`Full! +${digits(points)}`, peg.x, peg.tip + 1.4, 'gold');
   },
-  'combo-lost': (d) => { d.sound('comboLost'); d.music({ intensity: 2 }); },
+  'combo-lost': (d) => d.sound('comboLost'),
+  hiccup(d, { x }) { d.sound('hiccup'); d.note('hic!', x, 3, 'pink'); d.jolt(0.14); d.sparks.burst({ x, y: 0.7, count: 6, color: WHITE, kind: 'foam', speed: 5, size: 0.4, life: 0.35, spread: 1.6 }); },
+  honk(d, { thing }) { d.sound('honk'); d.jolt(0.12); d.splash(thing.x, thing.y, GOLD, 0.7); d.note(pick(['HONK!', 'Rude!', 'Quack!', 'Mum!', 'Ow!']), thing.x, thing.y + 0.5, 'gold'); },
   pop(d, { ring }) { d.sound('pop'); d.jolt(0.3); d.buzz(45); d.splash(ring.x, ring.y, ringColor(ring.color), 1.2); d.note('-3 s', ring.x, ring.y, 'red'); },
   mine(d, { thing }) { d.splash(thing.x, thing.y, [0.75, 0.35, 1], 1.4); d.wave(thing.x, thing.y, 0.7); },
   'mine-burst'(d, { thing }) { d.sound('pop'); d.splash(thing.x, thing.y, [0.75, 0.35, 1], 1); },
@@ -146,9 +166,9 @@ const EVENTS = {
     }
     if (power === 'slow') d.music({ intensity: 1 });
   },
-  'power-end': (d, { power }) => { d.sound('powerEnd'); if (power === 'slow') d.music({ intensity: 2 }); },
+  'power-end': (d, { power }) => { d.sound('powerEnd'); if (power === 'slow') d.music({ intensity: 3 }); },
   challenge(d, { id }) { d.sound('challenge'); d.say(CHALLENGE_WORDS[id].name, { kind: 'pink', line: CHALLENGE_WORDS[id].ask }); d.music({ intensity: 3 }); },
-  'challenge-won'(d, { points }) { d.sound('challengeWon'); d.confetti(0, 9, 60); d.jolt(0.35); d.say('Brilliant!', { line: `+${digits(points)} and 8 seconds` }); },
+  'challenge-won'(d, { points }) { d.sound('challengeWon'); d.confetti(0, 9, 60); d.jolt(0.35); d.say('Brilliant!', { line: `+${digits(points)} and 5 seconds` }); },
   'challenge-lost': (d) => { d.sound('challengeLost'); d.note('Too late!', 0, 11, 'soft'); },
   fever(d) {
     d.sound('fever');
@@ -160,9 +180,9 @@ const EVENTS = {
     d.say('Multi-ring!', { kind: 'pink', seconds: 2, line: 'Time stops. Points double. GO!' });
     d.music({ isWild: true });
   },
-  'fever-end': (d) => d.music({ isWild: false, intensity: 2 }),
+  'fever-end': (d) => d.music({ isWild: false, intensity: 3 }),
 
-  'boss-warn'(d, { boss }) { d.sound(BOSS_VOICE[boss.id]); d.note('!', boss.x, boss.y + 3.4, 'red alarm'); },
+  'boss-warn'(d, { boss }) { d.sound(BOSS_VOICE[boss.id]); d.note('!', boss.x, boss.y + 3.4, 'red alarm'); d.taunt(boss); },
   'boss-attack'(d, { boss, attack }) {
     if (attack === 'burp') { d.sound('burp'); d.note('Buuurp', boss.x, boss.y + 2.5, 'gold'); return; }
     d.sound('bossAttack');
@@ -202,7 +222,7 @@ const EVENTS = {
   go(d) {
     d.sound('go');
     d.say('Go!', { kind: 'blue', seconds: 0.9 });
-    d.music({ intensity: 2 });
+    d.music({ intensity: 3 });
   },
   tick: (d, { left }) => d.sound('tick', { left }),
   buzzer(d) { d.sound('buzzer'); d.say('Last chance!', { kind: 'red', line: 'Hook one now!' }); d.jolt(0.3); },

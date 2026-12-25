@@ -2,15 +2,22 @@
 import { GAME } from '../content/names.js';
 import { bestStars, countStars } from '../rules/stars.js';
 
-const EMPTY = { results: {}, toy: 'classic', arcadeBest: 0, settings: { music: 0.8, effects: 1, tilt: false, calm: false, buzz: true }, coached: [] };
+const EMPTY = { results: {}, toy: 'classic', arcadeBest: 0, coins: 0, streak: 0, ducks: ['bill'], duck: 'bill', cabinets: [], settings: { music: 0.8, effects: 1, tilt: false, calm: false, buzz: true, full: true }, coached: [] };
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isCount = (value) => Number.isInteger(value) && value >= 0;
+const isWords = (value) => Array.isArray(value) && value.every((name) => typeof name === 'string');
 const HEALTHY = {
   results: (value) => isObject(value) && Object.values(value).every((result) => isObject(result?.stars) && Number.isFinite(result.points)),
   toy: (value) => typeof value === 'string',
   arcadeBest: (value) => Number.isFinite(value) && value >= 0,
+  coins: isCount,
+  streak: isCount,
+  ducks: (value) => isWords(value) && value.includes('bill'),
+  duck: (value) => typeof value === 'string',
+  cabinets: isWords,
   settings: isObject,
-  coached: (value) => Array.isArray(value) && value.every((name) => typeof name === 'string'),
+  coached: isWords,
 };
 
 function understand(text) {

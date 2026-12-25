@@ -4,8 +4,8 @@ import { ball, blob, bothSides, dots, eyes, fade, leaf, oval, outlined, rays, sh
 /** The one from the shop window in 1984: a rainbow of tape stripes. */
 export const classic = {
   paint(ctx) {
-    stripes(ctx, ['#ffd21f', '#ff9a1f', '#ff6a2b', '#8c0f2c'], (p) => { p.moveTo(-7, 0.45); p.lineTo(-2.3, 0.45); p.lineTo(-1.2, 3.95); p.lineTo(1.2, 3.95); p.lineTo(2.3, 0.45); p.lineTo(7, 0.45); }, 0.17);
-    stripes(ctx, ['#ffd21f', '#ff9a1f', '#ff6a2b'], (p) => { p.moveTo(-7, -18.15); p.lineTo(7, -18.15); }, 0.13);
+    stripes(ctx, ['#ffd21f', '#ff9a1f', '#ff6a2b', '#8c0f2c'], (p) => { p.moveTo(-9.8, 0.45); p.lineTo(-2.3, 0.45); p.lineTo(-1.2, 3.95); p.lineTo(1.2, 3.95); p.lineTo(2.3, 0.45); p.lineTo(9.8, 0.45); }, 0.17);
+    stripes(ctx, ['#ffd21f', '#ff9a1f', '#ff6a2b'], (p) => { p.moveTo(-9.8, -18.15); p.lineTo(9.8, -18.15); }, 0.13);
   },
 };
 
@@ -15,7 +15,7 @@ export const pool = {
     rays(ctx, 0, -15.5, ['rgb(255 255 255 / .3)', 'transparent'], { count: 36, reach: 10 });
     for (const [y, color] of [[0.35, '#ffffff'], [0.75, '#35c3f0'], [2.3, '#1a93dc'], [3.9, '#0c62b4']]) {
       ctx.fillStyle = color;
-      ctx.fill(shape((p) => { p.moveTo(-7, 6); p.lineTo(-7, y); for (let x = -7; x < 7; x += 1.4) p.bezierCurveTo(x + 0.35, y - 0.55, x + 0.9, y - 0.45, x + 1.4, y); p.lineTo(7, 6); }));
+      ctx.fill(shape((p) => { p.moveTo(-9.8, 6); p.lineTo(-9.8, y); for (let x = -9.8; x < 9.8; x += 1.4) p.bezierCurveTo(x + 0.35, y - 0.55, x + 0.9, y - 0.45, x + 1.4, y); p.lineTo(9.8, 6); }));
     }
   },
   over(ctx) {
@@ -34,9 +34,9 @@ export const pool = {
 export const candy = {
   paint(ctx) {
     fade(ctx, '#fff2fb', '#ffc4e4', '#ff8cc6');
-    for (let i = -16; i < 18; i += 2) { ctx.fillStyle = '#ff4f9e'; ctx.fill(shape((p) => { p.moveTo(i, -18.5); p.lineTo(i + 1, -18.5); p.lineTo(i + 7, 6); p.lineTo(i + 6, 6); })); }
+    for (let i = -22; i < 20; i += 2) { ctx.fillStyle = '#ff4f9e'; ctx.fill(shape((p) => { p.moveTo(i, -20); p.lineTo(i + 1, -20); p.lineTo(i + 7, 6); p.lineTo(i + 6, 6); })); }
     ctx.fillStyle = '#ffffff';
-    ctx.fill(shape((p) => { p.moveTo(-7, -0.5); p.lineTo(-7, 0.5); for (let x = -7; x < 7; x += 1) p.bezierCurveTo(x + 0.1, 1.5 + (x % 2) * 0.4, x + 0.9, 1.5 + (x % 2) * 0.4, x + 1, 0.5); p.lineTo(7, -0.5); }));
+    ctx.fill(shape((p) => { p.moveTo(-9.8, -0.5); p.lineTo(-9.8, 0.5); for (let x = -9.8; x < 9.8; x += 1) p.bezierCurveTo(x + 0.1, 1.5 + (x % 2) * 0.4, x + 0.9, 1.5 + (x % 2) * 0.4, x + 1, 0.5); p.lineTo(9.8, -0.5); }));
     for (const [x, y, c] of [[-5.3, 4.5, '#7ae7ff'], [-1.8, 4.5, '#ffe14d'], [1.8, 4.45, '#7dff9b'], [5.3, 4.5, '#ffe14d'], [-1.9, 1.75, '#7ae7ff'], [1.9, 1.75, '#ffe14d']]) ball(ctx, x, y, 0.3, c);
   },
   over(ctx) {

@@ -3,7 +3,7 @@
  * It proves that every tank can be beaten, and it plays behind the title and in the demo video.
  */
 import { Dice } from './dice.js';
-import { BODY, RING, TANK } from './tuning.js';
+import { BODY, RING, SHAPES, TANK } from './tuning.js';
 import { clamp } from './maths.js';
 import { floorAt } from './water.js';
 
@@ -33,7 +33,8 @@ export class Bot {
     const open = round.pegs.filter((peg) => !peg.isFull);
     if (!open.length) return null;
     const costs = [null, 'left', 'right'].map((choice) => ({ choice, cost: this.#imagine(round, open, choice) }));
-    return costs.reduce((best, plan) => (plan.cost < best.cost ? plan : best)).choice;
+    const { choice } = costs.reduce((best, plan) => (plan.cost < best.cost ? plan : best));
+    return choice && round.sideOf(choice);
   }
 
   #imagine({ water, freeRings }, pegs, choice) {
@@ -42,7 +43,7 @@ export class Bot {
       if (future.bellows[choice] < 0.5) return Infinity;
       future.pump(choice);
     }
-    const rings = freeRings.map(({ x, y, vx, vy }) => ({ x, y, vx, vy, cost: null }));
+    const rings = freeRings.map(({ x, y, vx, vy, toss }) => ({ x, y, vx, vy, toss, cost: null }));
     const blur = (1 - this.#skill) * 0.5;
     for (let t = 0; t < LOOK_AHEAD; t += BLINK) {
       future.step(BLINK);
@@ -56,10 +57,12 @@ export class Bot {
     const flow = water.flowAt(ring.x, ring.y);
     const before = ring.y;
     ring.vx += (flow.x - ring.vx) * BODY.drag * BLINK;
-    ring.vy += ((flow.y - ring.vy) * BODY.drag - BODY.sink) * BLINK;
+    const { heavy = 1 } = SHAPES[ring.toss];
+    ring.vy += (((flow.y - ring.vy) * BODY.drag) / Math.sqrt(heavy) - BODY.sink * heavy) * BLINK;
     ring.x = clamp(ring.x + ring.vx * BLINK, TANK.left + RING.reach, TANK.right - RING.reach);
     ring.y = clamp(ring.y + ring.vy * BLINK, floorAt(ring.x) + 0.2, TANK.top - 0.5);
     for (const peg of pegs) {
+      if (peg.takes !== ring.toss) continue;
       const tip = peg.tip + peg.vy * t;
       if (before < tip || ring.y >= tip) continue;
       const miss = Math.abs(ring.x - peg.x - peg.vx * Math.min(t, 0.8)) + this.#dice.between(0, blur);

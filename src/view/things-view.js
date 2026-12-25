@@ -18,6 +18,11 @@ const DRAWINGS = {
     const wag = Math.sin(seconds * 13 + id) * 0.12;
     stamps.add('fish', x, y, { scaleX: Math.sign(vx) * (0.86 + wag * 0.5), scaleY: 0.86, angle: wag, tint: FISH_COLORS[id % FISH_COLORS.length], alpha: Math.min(1, age * 5) });
   },
+  parade(stamps, _, { x, y, vx, age, dizzy = 0, isMother }, seconds) {
+    const size = (isMother ? 1.75 : 1.05) * Math.min(1, age * 4);
+    const waddle = Math.sin(seconds * 9 + x * 1.7);
+    stamps.add('duckling', x, y + Math.abs(waddle) * 0.1, { scaleX: size * (Math.sign(vx) || 1), scaleY: size, angle: dizzy ? dizzy * 11 : waddle * 0.13, light: 0.4 });
+  },
   trap(stamps, _, { x, y, age, ring }, seconds) {
     const wobble = Math.sin(seconds * 8 + age) * 0.05;
     const size = Math.min(1, age * 4) * (ring ? 1.05 : 0.85);

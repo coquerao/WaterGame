@@ -1,4 +1,5 @@
 /** Everything behind the glass, drawn on its own layer: scenery, boss, rings, creatures, sparks, plants. */
+import { ACTOR_PARTS, drawActors } from './actors.js';
 import { Atlas } from './atlas.js';
 import { BOSS_PARTS, drawBoss } from './bosses/index.js';
 import { rgb, ringColor } from './colors.js';
@@ -6,18 +7,22 @@ import { COVER, drawCover, Picture, Program } from './gl/kit.js';
 import { TANK_VIEW } from './layout.js';
 import { paintBack, paintFront } from './scenery/index.js';
 import { PLANTS, WATER } from './shaders/water.js';
+import { drawCups } from './cups-view.js';
+import { drawFaces, FACE_PARTS } from './faces.js';
 import { Solids } from './solids.js';
 import { Sparks } from './sparks.js';
 import { Stamps } from './stamps.js';
 import { drawThings } from './things-view.js';
 import { THING_PARTS } from './thing-parts.js';
+import { TOSS_PARTS } from './toss-parts.js';
 import { approach } from '../rules/maths.js';
 
+const PARTY = ['#ff3b4e', '#ffc91f', '#2f9bff', '#35d15f', '#ff62b8'].map(rgb);
 const BRIGHT_WORLD = [0, 0, 1, 0];
 
 export class TankView {
   sparks;
-  #gl; #water; #plants; #solids; #stamps; #back = null; #front = null; #world; #dark = 0; #angry = 0; #fever = 0; #lit = new Map(); #sway = 0;
+  #gl; #water; #plants; #solids; #stamps; #back = null; #front = null; #world; #dark = 0; #angry = 0; #fever = 0; #lit = new Map(); #sway = 0; #wild = 0;
 
   constructor(gl) {
     this.#gl = gl;
@@ -28,6 +33,9 @@ export class TankView {
     const atlas = new Atlas();
     atlas.addAll(THING_PARTS);
     atlas.addAll(BOSS_PARTS);
+    atlas.addAll(TOSS_PARTS);
+    atlas.addAll(ACTOR_PARTS);
+    atlas.addAll(FACE_PARTS);
     this.#stamps = new Stamps(gl, atlas);
   }
 
@@ -42,9 +50,14 @@ export class TankView {
   }
 
   get world() { return this.#world; }
+  /** 0..1: how much is going on. */
+  get wild() { return this.#wild; }
 
   /** Makes a peg shine for a moment. */
   light(peg, strength = 1) { this.#lit.set(peg, strength); }
+
+  /** Confetti, for a prize. */
+  party(x, y) { this.sparks.burst({ x, y, count: 34, color: PARTY, kind: 'confetti', speed: 13, size: 0.13, life: 2.2, fall: 5, stretch: 0.6, drag: 2.4 }); }
 
   begin() {
     this.#lit.clear();
@@ -57,6 +70,7 @@ export class TankView {
     this.#dark = approach(this.#dark, round.boss?.isDark && !round.boss.isBeaten ? 1 : 0, 1.6, seconds);
     this.#angry = approach(this.#angry, round.boss?.isAngry && !round.boss.isBeaten ? 1 : 0, 2, seconds);
     this.#fever = approach(this.#fever, round.score.inFever ? 1 : 0, 4, seconds);
+    this.#wild = approach(this.#wild, round.score.inFever ? 1 : Math.min(1, round.score.combo / 6), 2.5, seconds);
     this.#sway = approach(this.#sway, round.water.sway, 4, seconds);
     this.sparks.step(seconds, round.water);
   }
@@ -79,9 +93,14 @@ export class TankView {
     drawCover(gl);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    drawActors(this.#world, this.#stamps, this.sparks, { seconds: seconds % 600, beat, wild: this.#wild });
+    this.#stamps.draw(all);
+    this.sparks.drawFlashes(all);
     if (round.boss) drawBoss(this.#stamps, round.boss, round.rings);
     this.#stamps.draw(all);
     this.#solids.draw(round, all, { seconds, beat, lit: this.#lit });
+    drawFaces(this.#stamps, round, seconds);
+    drawCups(this.#stamps, this.sparks, round, seconds, this.#lit);
     drawThings(this.#stamps, this.sparks, round, seconds);
     this.#stamps.draw(all);
     if (this.#dark > 0.1) for (const ring of round.freeRings) this.sparks.flash('foam', ring.x, ring.y, 1.5, ringColor(ring.color), { alpha: 0.55 * this.#dark });

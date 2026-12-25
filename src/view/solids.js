@@ -35,7 +35,7 @@ export class Solids {
   }
 
   #addPeg(peg, seconds, lit) {
-    if (peg.isHidden) return;
+    if (peg.isHidden || peg.cup) return;
     const color = peg.color ? ringColor(peg.color) : peg.isBoss ? PRIZE : FROST;
     const pulse = peg.isMarked || peg.isBoss ? 0.25 + 0.25 * Math.sin(seconds * 7) : 0;
     const glow = lit * 0.9 + pulse;
@@ -58,7 +58,7 @@ export class Solids {
   }
 
   #addRing(ring, round, seconds) {
-    if (ring.state === 'gone') return;
+    if (ring.state === 'gone' || ring.toss !== 'ring') return;
     const isGold = ring.kind === 'gold';
     const color = round.isRainbow && ring.isFree ? rainbow(seconds * 0.8 + ring.id * 0.17) : ringColor(ring.color);
     const newborn = Math.min(1, ring.age * 5);

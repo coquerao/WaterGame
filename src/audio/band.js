@@ -13,7 +13,9 @@ const SILENT = 0.001;
 const HIGH = [69, 105];
 const HOME_CHORD = [72, 76, 79, 84, 88, 91];      // when no music plays
 const DUCKED = new Set(['pad', 'comp', 'arp', 'bass']);
-const ROOM = { pad: 0.35, arp: 0.3, lead: 0.24, second: 0.24, comp: 0.14, bass: 0.02, drums: 0.07 };
+const DRIVE = { guitar: 7, solo: 9 };
+const LOUD = { drums: 1.18, bass: 1.1, lead: 1.1, solo: 0.8, guitar: 0.62, hits: 0.95 };
+const ROOM = { pad: 0.35, arp: 0.3, lead: 0.24, second: 0.24, comp: 0.14, bass: 0.02, drums: 0.07, guitar: 0.13, solo: 0.28, riff: 0.12, hits: 0.2 };
 const AT_ONCE = 0.03;                             // the same sound twice within this time is only noise
 
 export class Band {
@@ -86,7 +88,7 @@ export class Band {
 
   #levelOf(key) {
     const layer = Number(key[0]);
-    return layer <= (this.#isWild ? LAYERS : this.#intensity) ? LAYER_LEVEL[layer] : 0;
+    return layer <= (this.#isWild ? LAYERS : this.#intensity) ? LAYER_LEVEL[layer] * (LOUD[key.slice(1)] ?? 1) : 0;
   }
 
   #kit(time) {
@@ -108,7 +110,7 @@ export class Band {
     const group = note.drum ? 'drums' : note.part;
     const key = `${note.layer}${group}`;
     const level = this.#levelOf(key);
-    if (!parts.has(key)) parts.set(key, this.#studio.channel({ level, room: ROOM[group], ducks: DUCKED.has(group) }));
+    if (!parts.has(key)) parts.set(key, this.#studio.channel({ level, room: ROOM[group], ducks: DUCKED.has(group), drive: DRIVE[group] }));
     const { node } = parts.get(key);
     if (note.drum === 'kick' && level) this.#studio.duck(time, secondsPerBeat * 0.7);
     if (!level && node.gain.value < SILENT) return; // nobody would hear it

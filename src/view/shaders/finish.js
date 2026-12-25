@@ -21,12 +21,13 @@ export const FINISH = `
   in vec2 uv; out vec4 color;
   uniform sampler2D uTank, uGlow, uCaseLayer, uCaseBefore;
   uniform float uSwap;                    // 0..1: a beam of light changes the old case into the new one
+  uniform vec4 uBody;                     // the cabinet: middle x, y, half width, half height
   uniform vec4 uCaseSpot;                 // where the case layer is, in canvas uv: x, y, width, height
   uniform vec4 uView;                     // tank units -> clip
   uniform vec3 uRoomTop, uRoomBottom, uLight, uTop;
   uniform vec4 uShocks[${SHOCKS}];        // x, y, age, strength
   uniform vec4 uJets[${JETS}];            // x, lean, height, strength
-  uniform float uTime, uBeat, uHit, uFlash, uZoom;
+  uniform float uTime, uBeat, uHit, uFlash, uZoom, uWild;
   uniform vec2 uZoomAt, uShake, uTilt, uSize;
   ${NOISE}
   vec3 room(vec2 at) {
@@ -44,10 +45,11 @@ export const FINISH = `
   void main() {
     vec2 shaken = uv + uShake;
     vec2 p = (shaken * 2.0 - 1.0 - uView.zw) / uView.xy;
+    p = mix(p, vec2(0.0, 7.75), uBeat * uWild * step(abs(p.x), 5.0) * step(0.0, p.y) * step(p.y, 15.5));      // the tank jumps to the beat
     p = mix(p, uZoomAt, uZoom * step(-5.0, p.x) * step(p.x, 5.0) * step(0.0, p.y) * step(p.y, 15.5));
     vec3 c = room(uv);
 
-    float shade_ = length(max(abs(p - vec2(0.0, 6.2)) - vec2(4.8, 10.4), 0.0));
+    float shade_ = length(max(abs(p - uBody.xy) - uBody.zw + 0.9, 0.0));
     c *= 1.0 - 0.5 * smoothstep(2.2, 0.0, shade_);
 
     if (abs(p.x) < 5.02 && p.y > -0.02 && p.y < 15.52) {

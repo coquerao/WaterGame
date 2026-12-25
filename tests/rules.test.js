@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { STAGES } from '../src/content/stages.js';
-import { Peg } from '../src/rules/pegs.js';
+import { Ball } from '../src/rules/balls.js';
+import { Cup, CUPS, Peg } from '../src/rules/pegs.js';
 import { POWERS } from '../src/rules/powers.js';
 import { Ring } from '../src/rules/rings.js';
 import { Round } from '../src/rules/round.js';
@@ -18,7 +19,7 @@ const started = (stage = EMPTY, options) => {
   round.takeEvents();
   return round;
 };
-const worldWith = (pegs, tell = () => {}) => ({ water: new Water(), pegs, bumpers: [], assist: 1, tell });
+const worldWith = (pegs, tell = () => {}) => ({ water: new Water(), targets: pegs, bumpers: [], assist: 1, tell });
 const fall = (ring, world, seconds) => { for (let t = 0; t < seconds && ring.isFree; t += STEP) ring.step(STEP, world); };
 
 test('a full puff throws a ring high, a hurried one does not', () => {
@@ -59,6 +60,26 @@ test('a ring right above a peg falls over it, one beside it does not', () => {
     fall(new Ring({ x, y: peg.tip + 1, color: 'red' }), world, 4);
     assert.equal(hooked, hooks, `from ${x}`);
   }
+});
+
+test('every cup catches its own kind from above, and nothing from the side', () => {
+  for (const [name, { takes }] of Object.entries(CUPS)) for (const [x, hooks] of [[0, 1], [2.2, 0]]) {
+    const cup = new Cup({ x: 0, y: 5.3, holds: 3, cup: name });
+    cup.step(0.5); // so a clam is open
+    let caught = 0;
+    const world = worldWith([cup], (event, data) => { if (event === 'hook') { caught++; cup.add(data.ring); } });
+    fall(new Ball({ x, y: cup.tip + 1.1, color: 'red', toss: takes }), world, 3);
+    assert.equal(caught, hooks, `${name} from ${x}`);
+    fall(new Ring({ x: 0, y: cup.tip + 1.1, color: 'red' }), world, 3);
+    assert.equal(caught, hooks, `${name} takes no rings`);
+  }
+});
+
+test('a clam opens and shuts', () => {
+  const clam = new Cup({ x: 0, y: 5, holds: 2, cup: 'clam' });
+  const seen = new Set();
+  for (let t = 0; t < CUPS.clam.opens.period; t += 0.1) { clam.step(0.1); seen.add(clam.isFull); }
+  assert.deepEqual([...seen].toSorted(), [false, true]);
 });
 
 test('a rising ring passes in front of the pegs', () => {

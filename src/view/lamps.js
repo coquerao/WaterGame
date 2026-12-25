@@ -3,10 +3,10 @@ import { rainbow, rgb } from './colors.js';
 import { Copies, Program } from './gl/kit.js';
 import { TANK } from '../rules/tuning.js';
 
-const SIDE = 5.29;
-const SIZE = 0.15;
+const SIDE = 5.2;
+const SIZE = 0.125;
 const [LOW, HIGH, SIDES] = [0.75, 14.75, 15];
-const [TOP_ROW, BOTTOM_ROW, ROW] = [15.75, -0.26, 10];
+const [TOP_ROW, BOTTOM_ROW, ROW] = [15.68, -0.22, 10];
 
 /** Once around the glass, clockwise from the lower left. */
 const SPOTS = [

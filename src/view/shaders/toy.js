@@ -2,16 +2,12 @@
 import { NOISE, STUDIO } from './common.js';
 
 const SHAPES = `
-  uniform vec2 uCorners;
+  uniform vec4 uBody;                     // middle x, y, half width, half height
+  uniform float uCorner;
   float box(vec2 p, vec2 middle, vec2 half_, float r) { vec2 q = abs(p - middle) - half_ + r; return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r; }
-  float join(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
-  float body(vec2 p) {
-    float tank = box(p, vec2(0.0, 8.35), vec2(5.55, 9.5), uCorners.x);
-    float base = box(p, vec2(0.0, -2.6), vec2(5.75, 2.42), uCorners.y);
-    return join(tank, base, 1.1);
-  }
-  float window(vec2 p) { return box(p, vec2(0.0, 7.75), vec2(4.98, 7.75), 0.75); }
-  float display(vec2 p) { return box(p, vec2(0.0, 16.78), vec2(4.72, 0.82), 0.42); }`;
+  float body(vec2 p) { return box(p, uBody.xy, uBody.zw, uCorner); }
+  float window(vec2 p) { return box(p, vec2(0.0, 7.75), vec2(4.98, 7.75), 0.6); }
+  float display(vec2 p) { return box(p, vec2(0.0, 16.42), vec2(4.86, 0.52), 0.3); }`;
 
 /** The case does not move, so it is drawn once into a layer. Clear where the glass is. */
 export const CASE = `
@@ -23,14 +19,12 @@ export const CASE = `
   uniform sampler2D uSticker, uArt;
   ${NOISE} ${STUDIO} ${SHAPES}
   float height(vec2 p) {
-    float h = 0.55 * (1.0 - pow(clamp(1.0 + body(p) / 0.75, 0.0, 1.0), 2.4));
+    float h = 0.55 * (1.0 - pow(clamp(1.0 + body(p) / 0.6, 0.0, 1.0), 2.4));
     h -= 0.42 * (1.0 - smoothstep(0.0, 0.34, window(p)));                 // the frame falls towards the glass
     h -= 0.13 * (1.0 - smoothstep(-0.02, 0.12, display(p)));
-    float groove = abs(body(p) + 0.36);
-    h -= 0.05 * smoothstep(0.07, 0.02, groove) * step(p.y, -0.4);
     for (int i = -1; i <= 1; i++) {
-      float seat = i == 0 ? 1.3 : 1.66;
-      vec2 middle = vec2(float(i) * 3.65, i == 0 ? -2.75 : -2.62);
+      float seat = i == 0 ? 1.2 : 1.5;
+      vec2 middle = vec2(float(i) * 3.55, i == 0 ? -1.78 : -1.92);
       h -= 0.2 * smoothstep(seat + 0.12, seat - 0.06, length(p - middle));
     }
     return h;
@@ -60,18 +54,17 @@ export const CASE = `
     rail = mix(rail, uTrim * (0.35 + 1.0 * bands) + 0.25 * bands, uChrome);
     c = mix(c, rail, rim * 0.92);
 
-    vec2 sticker = (p - vec2(-1.75, -1.24)) / vec2(3.5, 0.74);
+    vec2 sticker = (p - vec2(-1.5, -3.66)) / vec2(3.0, 0.62);
     if (sticker.x > 0.0 && sticker.x < 1.0 && sticker.y > 0.0 && sticker.y < 1.0) {
       vec4 s = texture(uSticker, sticker);
       c = mix(c, s.rgb / max(s.a, 0.01) * (0.8 + 0.25 * sun), s.a);
     }
     float glass = display(p);
-    vec3 lcd = mix(vec3(0.03, 0.05, 0.07), vec3(0.1, 0.13, 0.17), smoothstep(16.0, 17.6, p.y));
+    vec3 lcd = mix(vec3(0.03, 0.05, 0.07), vec3(0.1, 0.13, 0.17), smoothstep(15.9, 16.9, p.y));
     lcd += 0.05 * smoothstep(0.02, 0.0, abs(fract(p.x * 0.5 - p.y * 0.5) - 0.5) - 0.32) * step(p.x, -1.0);
     c = mix(lcd, c, smoothstep(-0.02, 0.02, glass));
-    for (int i = 0; i < 4; i++) {
-      vec2 screw = vec2(i < 2 ? -5.05 : 5.05, i % 2 == 0 ? -4.45 : 17.3);
-      if (i % 2 == 1) screw.x *= 0.985;
+    for (int i = 0; i < 2; i++) {
+      vec2 screw = vec2(i == 0 ? -5.02 : 5.02, -3.42);
       vec2 q = p - screw; float ds = length(q);
       float slot = smoothstep(0.045, 0.02, abs(q.x * 0.5 + q.y * 0.86));
       vec3 metal = vec3(0.72, 0.75, 0.8) * (0.65 + 0.5 * dot(normalize(q + 0.001), vec2(-0.5, 0.8))) + 0.12;

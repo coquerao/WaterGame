@@ -1,5 +1,5 @@
-/** Bathtub Bay: tiles, a chain, a sponge castle, a sunken soap boat and somebody's toes. */
-import { ball, blob, oval, shape, vinyl } from '../paint.js';
+/** Bathtub Bay: tiles, a water slide with a loop, a sponge castle and somebody's toes. */
+import { ball, blob, oval, shape, tubeLine, vinyl } from '../paint.js';
 import { shade } from '../colors.js';
 import { haze, hills, HIGH, pebbles, rounded, wash, weed, WIDE } from './kit.js';
 
@@ -31,18 +31,25 @@ function spongeCastle(ctx, dice) {
   ctx.fill(shape((p) => { p.moveTo(1.6, 15.5); p.lineTo(1.6, 12.6); p.arc(2.2, 12.6, 0.6, Math.PI, 0); p.lineTo(2.8, 15.5); }));
 }
 
+/** A water slide with a loop: somebody has been building all night. */
+function slide(ctx) {
+  const track = shape((p) => { p.moveTo(10.4, 1.2); p.bezierCurveTo(8.4, 2.4, 9.4, 5.2, 7.6, 6.4); p.bezierCurveTo(5.6, 7.7, 4.4, 5.8, 5.6, 4.9); p.bezierCurveTo(7, 4, 7.4, 6.6, 5.4, 8.3); p.bezierCurveTo(4.2, 9.4, 5.4, 11, 7.2, 11.4); });
+  tubeLine(ctx, track, '#ff4f9a', 0.95);
+  ctx.setLineDash([0.32, 0.42]);
+  ctx.lineWidth = 0.3; ctx.strokeStyle = 'rgb(255 255 255 / .75)'; ctx.stroke(track);
+  ctx.setLineDash([]);
+}
+
 export function back(ctx, dice) {
   wash(ctx, ['#a9fff4', '#3fd0e2', '#1583c4']);
   tiles(ctx);
-  ctx.strokeStyle = 'rgb(255 255 255 / .55)'; ctx.lineWidth = 0.09;
-  for (let i = 0; i < 17; i++) ctx.stroke(oval(5.4 + Math.sin(i * 0.5) * 0.2, 0.2 + i * 0.34, i % 2 ? 0.07 : 0.13, 0.19));
-  ball(ctx, 5.55, 6.35, 0.55, '#e4455c');
-  haze(ctx, '#4fd6e6', 0.4);
+  haze(ctx, '#4fd6e6', 0.20);
+  slide(ctx);
   toes(ctx);
-  haze(ctx, '#38c2dd', 0.22);
+  haze(ctx, '#38c2dd', 0.11);
   hills(ctx, dice, '#49c8b4', { y: 13.4, up: 0.9 });
   spongeCastle(ctx, dice);
-  haze(ctx, '#28b5d6', 0.16);
+  haze(ctx, '#28b5d6', 0.08);
   hills(ctx, dice, '#ffe2a0', { y: 14.6, up: 0.5 });
   pebbles(ctx, dice, ['#ff8f7a', '#ffd76b', '#7ee0d2', '#ffffff'], { y: 14.6, count: 46 });
 }

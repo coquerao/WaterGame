@@ -31,7 +31,7 @@ function cabinet(ctx, x, y, size, color, screen, angle = 0) {
   ctx.fillStyle = '#0a0524'; ctx.fill(rounded(-0.75, -2.95, 1.5, 1.3, 0.12));
   glow(ctx, 0, -2.3, 1.4, screen, 0.55);
   ctx.fillStyle = screen;
-  for (const [px, py] of [[-1, 0], [0, 0], [1, 0], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1], [-2, 2], [0, 2], [2, 2], [-1, 3], [1, 3]]) ctx.fillRect(px * 0.17 - 0.08, -2.65 + py * 0.17, 0.16, 0.16);
+  for (const [px, py] of [[-2, 0], [-1, 0], [1, 0], [2, 0], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1], [-1, 2], [0, 2], [1, 2], [0, 3]]) ctx.fillRect(px * 0.17 - 0.08, -2.65 + py * 0.17, 0.16, 0.16);
   ctx.fillStyle = '#fff4c2'; ctx.fill(rounded(-0.72, -3.62, 1.44, 0.42, 0.08));
   ball(ctx, -0.35, -1.36, 0.13, '#ff3b4e'); for (const bx of [0.15, 0.45]) ball(ctx, bx, -1.33, 0.1, '#ffe14d');
   ctx.fillStyle = '#0a0524'; ctx.fill(rounded(-0.3, -0.9, 0.6, 0.5, 0.05));
@@ -39,16 +39,16 @@ function cabinet(ctx, x, y, size, color, screen, angle = 0) {
 }
 
 export function back(ctx, dice) {
-  wash(ctx, ['#4a2bd0', '#2c1a94', '#140a4a']);
+  wash(ctx, ['#6a2be8', '#3a1fc0', '#1c0f6b']);
   lightSpots(ctx, dice, 'rgb(255 255 255 / .95)', 60, { to: 9, size: 0.12 });
   sun(ctx);
   grid(ctx);
-  haze(ctx, '#2747c9', 0.16);
+  haze(ctx, '#2747c9', 0.08);
   cabinet(ctx, 1.05, 14.3, 1.25, '#e0398f', '#7dff6b', -0.07);
   cabinet(ctx, 8.95, 14.5, 1.32, '#2f9bff', '#ffe14d', 0.09);
   cabinet(ctx, 2.95, 13.1, 0.8, '#7b3fe0', '#38e8ff', 0.03);
   cabinet(ctx, 7.15, 13.1, 0.8, '#ff8b2b', '#ff4fd8', -0.03);
-  haze(ctx, '#1b2f9c', 0.14);
+  haze(ctx, '#1b2f9c', 0.07);
   for (let i = 0; i < 16; i++) { const [x, y] = [dice(0.3, 9.7), dice(14.3, 15.3)]; ball(ctx, x, y, 0.2, '#ffcf3a', { edge: 0.03 }); ctx.fillStyle = '#b87400'; ctx.fill(star(x, y, 0.1)); }
 }
 

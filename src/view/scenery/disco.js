@@ -41,9 +41,9 @@ export function back(ctx, dice) {
   }
   mirrorBall(ctx, 5, 3, 1.35);
   hills(ctx, dice, '#7a3ac4', { y: 12.2, up: 1.6 });
-  haze(ctx, '#a044d8', 0.3);
+  haze(ctx, '#a044d8', 0.15);
   for (const [x, size, color] of [[1.2, 3.4, '#ff6fb1'], [8.9, 3.9, '#ff9b54'], [2.9, 2.2, '#ffd166'], [7.2, 2.1, '#5ee7df']]) coral(ctx, dice, x, 14.4, size, color);
-  haze(ctx, '#7c2fc0', 0.16);
+  haze(ctx, '#7c2fc0', 0.08);
   speaker(ctx, 0.1, 11.1, 1.15); speaker(ctx, 8.2, 11.1, 1.15);
   for (let row = 0; row < 3; row++) for (let i = -5; i < 6; i++) { // the dance floor
     const [y, wide] = [13.7 + row * 0.6, 0.95 + row * 0.2];

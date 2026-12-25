@@ -26,7 +26,7 @@ export const neon = {
     ctx.save(); ctx.shadowBlur = 14; ctx.lineWidth = 0.05;
     ctx.strokeStyle = ctx.shadowColor = '#22e6ff';
     for (let i = -14; i <= 14; i++) ctx.stroke(shape((p) => { p.moveTo(i * 0.42, 0.2); p.lineTo(i * 1.3, 5.6); }));
-    for (let i = 0; i < 9; i++) ctx.stroke(shape((p) => { const y = 0.2 + (i / 8) ** 1.7 * 5.2; p.moveTo(-7, y); p.lineTo(7, y); }));
+    for (let i = 0; i < 9; i++) ctx.stroke(shape((p) => { const y = 0.2 + (i / 8) ** 1.7 * 5.2; p.moveTo(-9.8, y); p.lineTo(9.8, y); }));
     ctx.strokeStyle = ctx.shadowColor = '#ff3ddb'; ctx.lineWidth = 0.12;
     ctx.stroke(shape((p) => { for (const [x, y] of [[-6, -15.8], [-5.5, -17.9], [-3.4, -17.9], [-3, -16.05], [3, -16.05], [3.4, -17.9], [5.5, -17.9], [6, -15.8]]) p.lineTo(x, y); }));
     bothSides(ctx, () => { for (let y = -14.4; y < 0; y += 2.4) ctx.stroke(shape((p) => { p.moveTo(5.9, y); p.lineTo(5.25, y + 0.7); p.lineTo(5.9, y + 1.4); })); });
@@ -46,8 +46,8 @@ export const neon = {
 export const robot = {
   paint(ctx, dice) {
     fade(ctx, '#9fb0c4', '#5d6f88', '#34435a', '#1b2536');
-    for (let y = -18; y < 5; y += 2.3) for (let x = -6; x < 6; x += 2.4) { ctx.fillStyle = `rgb(255 255 255 / ${dice(0.02, 0.12)})`; ctx.fill(shape((p) => p.roundRect(x + 0.04, y + 0.04, 2.32, 2.22, 0.12))); ctx.strokeStyle = 'rgb(10 18 30 / .55)'; ctx.lineWidth = 0.05; ctx.stroke(shape((p) => p.roundRect(x + 0.04, y + 0.04, 2.32, 2.22, 0.12))); for (const [dx, dy] of [[0.25, 0.25], [2.15, 0.25], [0.25, 2.05], [2.15, 2.05]]) ball(ctx, x + dx, y + dy, 0.075, '#dfe7f2', { edge: 0.02 }); }
-    for (let x = -7; x < 7; x += 0.7) { ctx.fillStyle = Math.round(x / 0.7) % 2 ? '#ffc21f' : '#1a1a22'; for (const y of [0.28, 4.72]) ctx.fill(shape((p) => { p.moveTo(x, y); p.lineTo(x + 0.7, y); p.lineTo(x + 0.45, y + 0.42); p.lineTo(x - 0.25, y + 0.42); })); }
+    for (let y = -20.3; y < 5; y += 2.3) for (let x = -8.4; x < 8.4; x += 2.4) { ctx.fillStyle = `rgb(255 255 255 / ${dice(0.02, 0.12)})`; ctx.fill(shape((p) => p.roundRect(x + 0.04, y + 0.04, 2.32, 2.22, 0.12))); ctx.strokeStyle = 'rgb(10 18 30 / .55)'; ctx.lineWidth = 0.05; ctx.stroke(shape((p) => p.roundRect(x + 0.04, y + 0.04, 2.32, 2.22, 0.12))); for (const [dx, dy] of [[0.25, 0.25], [2.15, 0.25], [0.25, 2.05], [2.15, 2.05]]) ball(ctx, x + dx, y + dy, 0.075, '#dfe7f2', { edge: 0.02 }); }
+    for (let x = -9.8; x < 9.8; x += 0.7) { ctx.fillStyle = Math.round(x / 0.7) % 2 ? '#ffc21f' : '#1a1a22'; for (const y of [0.28, 4.72]) ctx.fill(shape((p) => { p.moveTo(x, y); p.lineTo(x + 0.7, y); p.lineTo(x + 0.45, y + 0.42); p.lineTo(x - 0.25, y + 0.42); })); }
     gear(ctx, -1.8, 4.1, 0.62, '#ffb52b'); gear(ctx, 1.85, 4.15, 0.5, '#ff6a3d', 8); gear(ctx, 1.95, 1.5, 0.38, '#7de0ff', 8); gear(ctx, -1.95, 1.5, 0.34, '#ffb52b', 8);
   },
   over(ctx) {
@@ -65,9 +65,9 @@ export const robot = {
 export const hotrod = {
   paint(ctx, dice) {
     fade(ctx, '#111118', '#1c1c2a', '#0b0b12');
-    for (let row = 0; row < 3; row++) for (let i = -9; i < 10; i++) { ctx.fillStyle = (row + i) % 2 ? '#f4f4f8' : '#101018'; ctx.fillRect(i * 0.7, 3.75 + row * 0.55, 0.7, 0.55); }
+    for (let row = 0; row < 3; row++) for (let i = -14; i < 15; i++) { ctx.fillStyle = (row + i) % 2 ? '#f4f4f8' : '#101018'; ctx.fillRect(i * 0.7, 3.75 + row * 0.55, 0.7, 0.55); }
     flames(ctx, dice, { y: 2.4, high: 2.3, colors: ['#d3120f', '#ff6a13', '#ffc52e'], wide: 1.15, deep: 0.5 });
-    ctx.fillStyle = '#d3120f'; ctx.fillRect(-7, 2.3, 14, 1.4); stripes(ctx, ['#ffc52e', '#ffffff'], (p) => { p.moveTo(-7, 3.55); p.lineTo(7, 3.55); }, 0.13);
+    ctx.fillStyle = '#d3120f'; ctx.fillRect(-9.8, 2.3, 19.6, 1.4); stripes(ctx, ['#ffc52e', '#ffffff'], (p) => { p.moveTo(-9.8, 3.55); p.lineTo(9.8, 3.55); }, 0.13);
     bothSides(ctx, () => { ctx.save(); ctx.rotate(-Math.PI / 2); flames(ctx, dice, { y: 5.95, high: 0.95, colors: ['#ff4a12', '#ffb52b'], from: 0, to: 15.5, wide: 1.4 }); ctx.restore(); });
     flames(ctx, dice, { y: -15.75, high: 2, colors: ['#d3120f', '#ff8a1a', '#ffd34a'], wide: 1 });
   },

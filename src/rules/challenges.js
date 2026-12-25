@@ -8,12 +8,13 @@
 import { TANK } from './tuning.js';
 
 const FISH = 7;
+const PARADE = 9;
 
 export const CHALLENGES = {
   golden: {
     seconds: 16, need: 1, reward: 10000,
-    fits: ({ boss }) => !boss,
-    begin(round) { round.addRing({ x: 0, y: TANK.top - 1, kind: 'gold', color: 'gold' }); },
+    fits: ({ boss, pegs }) => !boss && pegs.some((peg) => peg.takes === 'ring' && !peg.isFull),
+    begin(round) { round.addRing({ x: 0, y: TANK.top - 1, kind: 'gold', color: 'gold', toss: 'ring' }); },
     counts: (event, { ring }) => event === 'hook' && ring.kind === 'gold',
   },
   target: {
@@ -59,6 +60,44 @@ export const CHALLENGES = {
     },
     counts: (event) => event === 'hook',
   },
+  /** The water itself jumps up, anywhere, at the worst moment. */
+  hiccup: {
+    seconds: 15, need: 2, reward: 8000,
+    fits: ({ boss, left }) => !boss && left >= 2,
+    begin(round) {
+      let next = 0.6;
+      return round.everyStep((age, seconds) => {
+        if ((next -= seconds) > 0) return;
+        next = round.dice.between(0.9, 1.7);
+        const x = round.dice.between(-4, 4);
+        round.water.addPuff({ x, power: 0.62, width: 1.3 });
+        round.tell('hiccup', { x });
+      });
+    },
+    counts: (event) => event === 'hook',
+  },
+  /** Somebody wired the buttons the wrong way round. */
+  opposite: {
+    seconds: 14, need: 2, reward: 9000,
+    fits: ({ boss, left }) => !boss && left >= 2,
+    begin(round) {
+      round.isSwapped = true;
+      return () => { round.isSwapped = false; };
+    },
+    counts: (event) => event === 'hook',
+  },
+  /** A family of ducks marches through, and every one of them honks when you hit it. */
+  parade: {
+    seconds: 15, need: 5, reward: 7000,
+    fits: () => true,
+    begin(round) {
+      const side = round.dice.chance(0.5) ? 1 : -1;
+      const y = round.dice.between(5, 9.5);
+      for (let i = 0; i < PARADE; i++) round.addThing('parade', { x: side * (TANK.right + 0.8 + i * 1.35), y, vx: -side * 1.45, isMother: i === 0, life: 15 });
+      return () => round.takeThings('parade');
+    },
+    counts: (event) => event === 'honk',
+  },
 };
 
 /** One challenge while it lasts. */
@@ -83,6 +122,10 @@ export class Challenge {
   step(seconds) {
     this.left -= seconds;
     if (this.left > 0 && !this.isWon) return;
+    this.stop();
+  }
+
+  stop() {
     this.isOver = true;
     this.#cleanUp();
   }

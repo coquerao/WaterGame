@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arrange } from '../src/audio/arranger.js';
 import { isDrum } from '../src/audio/drums.js';
-import { ARPS, BASS_LINES, CHORD_RHYTHMS, DRUM_GROOVES } from '../src/audio/grooves.js';
+import { ARPS, BASS_LINES, CHORD_RHYTHMS, DRUM_GROOVES, PERCUSSION, RIFFS } from '../src/audio/grooves.js';
 import { parseChord, parseMelody } from '../src/audio/notes.js';
 import { INSTRUMENT_NAMES } from '../src/audio/synth.js';
 import { SONGS } from '../src/content/songs/index.js';
@@ -11,7 +11,7 @@ import { SONGS } from '../src/content/songs/index.js';
 const IN_TUNE = 0.8; // the rest may pass through
 
 test('every pattern fills exactly one bar', () => {
-  for (const pattern of [...Object.values(BASS_LINES), ...Object.values(CHORD_RHYTHMS), ...Object.values(ARPS), ...Object.values(DRUM_GROOVES).flatMap(Object.values)]) assert.equal(pattern.length, 16, pattern);
+  for (const pattern of [...Object.values(BASS_LINES), ...Object.values(CHORD_RHYTHMS), ...Object.values(ARPS), ...Object.values(DRUM_GROOVES).flatMap(Object.values), ...Object.values(PERCUSSION).flatMap(Object.values), ...Object.values(RIFFS)]) assert.equal(pattern.length, 16, pattern);
 });
 
 for (const [name, song] of Object.entries(SONGS)) test(`${name} is in tune and complete`, () => {

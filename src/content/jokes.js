@@ -1,0 +1,50 @@
+/** Everything funny: what the duck in the corner says, what bosses shout, and the medals nobody asked for. {n} is a number. */
+export const REMARKS = {
+  start: ['Bets are open. I bet on the water.', 'I warmed it up. Do not ask how.', 'No pressure. Well, some water pressure.', 'Everybody look busy!', 'I read the manual. It got wet.', 'Remember: left is left. Usually.'],
+  boss: ['I have to go. I left the bath on.', 'He looks nice. RUN.', 'I will be behind you. Far behind you.', 'My lawyer says I was never here.'],
+  hook: ['I taught them that.', 'Was that on purpose?', 'My mother is crying.', 'Put it on the fridge!', 'Smooth. Like wet soap.', 'I felt that in my feathers.', 'Somebody has eaten breakfast!'],
+  combo: ['STOP. No, do not stop!', 'Who ARE you?!', 'Call the newspaper!', 'I am out of feathers to lose!', 'Is this legal?', 'Marry me. Or lend me money.'],
+  comboLost: ['Aaand it is gone.', 'It was beautiful while it lasted.', 'I blinked. Do it again.', 'The rings would like to speak to a manager.'],
+  miss: ['The peg is the pointy one.', 'So close I could smell it.', 'Even the peg felt bad.', 'Have you tried... in?', 'We will edit that out.', 'Bold. Wrong, but bold.'],
+  dry: ['Rings go ON the pegs. Common mistake.', 'I am aging here.', 'Should I call somebody?', 'My cousin does this. He is a brick.', 'Interesting strategy. What is it?'],
+  idle: ['Hello? Is this thing on?', 'Did you put the phone down? I can wait.', 'The buttons do not bite. I checked.', 'I can hold my breath for eleven years.'],
+  mash: ['Easy! It is a button, not a bug!', 'Your thumbs are on fire!', 'I can hear your phone crying.', 'Is that Morse code?'],
+  pop: ['That was my uncle\'s ring.', 'It had a family!', 'Boom. Paperwork.', 'Spiky one: 1. You: 0.'],
+  power: ['Ooh, the expensive button.', 'I was told not to touch that.', 'SCIENCE!', 'Do it again! Do it again!'],
+  fever: ['EVERYBODY PANIC! IN A GOOD WAY!', 'WHY AM I SHOUTING?!', 'I CAN SEE MUSIC!'],
+  challengeWon: ['I knew it. I bet against you.', 'Frame that!', 'Champion. Of a very small thing.'],
+  challengeLost: ['We do not talk about this.', 'I looked away. What happened? Oh.', 'Participation trophy is in the mail.'],
+  hurry: ['Not to alarm you, but ALARM!', 'Less thinking! More squeaking!', 'Tick tock, soggy sock!'],
+  hiccup: ['Pardon the tank.', 'Quick, somebody scare the water!'],
+  opposite: ['Left is right. Right is wrong.', 'Who wired this thing?!'],
+  parade: ['My family is visiting.', 'Wave at auntie!'],
+  slap: ['Hey! I live here!', 'Easy, I just had lunch!'],
+  bossAngry: ['You made it worse. Nice.', 'New plan: apologise.'],
+  won: ['WE did it! Mostly me.', 'I would like to thank me.', 'Drinks are on the house. It is all water.'],
+  lost: ['That went swimmingly. Down.', 'In my dream, you won.', 'I blame the tide.', 'Good news: the bath is free.'],
+};
+
+/** What bosses shout in their own little cloud. */
+export const TAUNTS = {
+  duck: ['I am the ORIGINAL duck!', 'Stop honking at me!', 'My hat costs more than you!', 'Bill is my nephew. Sadly.'],
+  octopus: ['Eight arms. No refunds.', 'I am in TWO bands!', 'Mind the hair!', 'You dance like a sponge!'],
+  crab: ['Mine! Mine! That too: mine!', 'I walk sideways. Deal with it.', 'Insert more coins!', 'Pinch me? Pinch YOU!'],
+  drain: ['Got snacks?', 'I ate a sock once. Loved it.', 'Glug. Sorry. Glug.', 'Is that ring gluten-free?'],
+  angler: ['Speak up, dear!', 'Where did I put my teeth?', 'You never visit!', 'In my day, we had ONE button!'],
+};
+
+/** Honest medals, see rules/awards.js. */
+export const AWARD_WORDS = {
+  lastSecond: ['Heart Attack Medal', 'Won with {n} s left. The duck fainted.'],
+  pacifist: ['Laziest Champion', 'Only {n} squeaks. Did you even get up?'],
+  oneThumb: ['The Other Button Is Lonely', '{n} squeaks on one side. It has feelings.'],
+  popper: ['Enemy of Rings', '{n} rings popped. Their lawyer will call.'],
+  slapper: ['Violence Against Plastic', '{n} slaps. The tank wants an apology.'],
+  masher: ['Thumbs of Fury', '{n} squeaks. The neighbours know.'],
+  pinball: ['Bonk Collector', '{n} bonks. Everything is a drum to you.'],
+  almost: ['Master of Almost', '{n} near misses. The pegs are blushing.'],
+  fisher: ['Fish Tickler', '{n} fish tickled. They loved it.'],
+  wizard: ['Button Goblin', '{n} powers. You pressed the shiny thing.'],
+  wallflower: ['Interior Decorator', '{n} rings thrown at walls. Bold look.'],
+  squeaker: ['Certified Squeaker', '{n} squeaks. The dog is confused.'],
+};

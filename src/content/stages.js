@@ -1,101 +1,105 @@
 /**
  * Every tank in the game. A stage is only data:
  *   pegs       { x, y, holds, color, path: { dx, dy, period, phase } }   x -5..5, y 0..15, up is up
+ *              with `cup` it is not a peg but a bucket, hoop, washer, gorilla... and other things swim in the tank (rules/pegs.js)
  *   bumpers    { x, y, radius }                 rings   how many swim at once
- *   mines      a sea urchin every so many seconds   assist  how much pegs help (1 = friendly, 0 = as cruel as the real toy)
+ *   mines      a sea urchin every so many seconds   assist  how much targets help (1 = friendly, 0 = as cruel as the real toy)
  *   challenges what may suddenly happen (rules/challenges.js)
  */
-const EASY = ['target', 'fish', 'golden'];
-const ALL = ['target', 'fish', 'golden', 'speed', 'storm'];
+const EASY = ['target', 'fish', 'golden', 'speed', 'parade', 'hiccup'];
+const ALL = [...EASY, 'storm', 'opposite'];
 const WITH_BUMPERS = [...ALL, 'boing'];
+const BOSS = ['fish', 'parade'];
 const FOUR = ['red', 'yellow', 'blue', 'green'];
 
 export const STAGES = [
-  // Bathtub Bay: learn to splash
+  // Bathtub Rumble: rings, ducklings and lost socks
   {
-    id: 'bathtub-1', world: 'bathtub', name: 'First Splash', seconds: 80, rings: 4, assist: 1.25, colors: ['red', 'yellow'], challenges: EASY,
-    pegs: [{ x: -1.7, y: 5, holds: 4, color: 'red' }, { x: 1.7, y: 5, holds: 4, color: 'yellow' }],
+    id: 'bathtub-1', world: 'bathtub', name: 'First Splash', seconds: 50, rings: 5, assist: 1.25, colors: ['red', 'yellow'], challenges: ['target', 'fish', 'golden'],
+    pegs: [{ x: -2, y: 5, holds: 4, color: 'red' }, { x: 2, y: 5, holds: 4, color: 'yellow' }],
+    bumpers: [{ x: 0, y: 9.6, radius: 0.8 }],
   },
   {
-    id: 'bathtub-2', world: 'bathtub', name: 'Double Trouble', seconds: 85, rings: 4, assist: 1.15, colors: ['red', 'yellow', 'blue'], challenges: EASY,
-    pegs: [{ x: -3, y: 4.5, holds: 3, color: 'red' }, { x: 0, y: 7.4, holds: 4, color: 'yellow' }, { x: 3, y: 4.5, holds: 3, color: 'blue' }],
+    id: 'bathtub-2', world: 'bathtub', name: 'Duckling Dive', seconds: 55, rings: 5, assist: 1.15, colors: ['red', 'yellow'], challenges: EASY,
+    pegs: [{ x: -2.5, y: 4.4, holds: 4, cup: 'bucket' }, { x: 2.5, y: 4.4, holds: 4, cup: 'bucket' }, { x: 0, y: 8.6, holds: 3, color: 'red' }],
   },
   {
-    id: 'bathtub-3', world: 'bathtub', name: 'Soap Opera', seconds: 75, rings: 5, assist: 1, colors: ['red', 'yellow', 'blue'], challenges: [...EASY, 'boing'],
-    pegs: [{ x: -2.4, y: 4.6, holds: 4, color: 'blue' }, { x: 2.4, y: 4.6, holds: 4, color: 'red' }, { x: 0, y: 9.6, holds: 3, color: 'yellow', path: { dx: 1.2, period: 8 } }],
-    bumpers: [{ x: -3.4, y: 9.8, radius: 0.7 }, { x: 3.4, y: 9.8, radius: 0.7 }],
+    id: 'bathtub-3', world: 'bathtub', name: 'Laundry Day', seconds: 75, rings: 6, assist: 1.1, colors: ['red', 'yellow', 'blue'], challenges: WITH_BUMPERS, mines: 16,
+    pegs: [{ x: -2.7, y: 4.4, holds: 4, cup: 'washer' }, { x: 2.7, y: 4.4, holds: 4, cup: 'washer' }, { x: 0, y: 8.4, holds: 4, cup: 'bucket', path: { dx: 1.8, period: 6 } }],
+    bumpers: [{ x: -2.4, y: 11.6, radius: 0.7 }, { x: 2.4, y: 11.6, radius: 0.7 }],
   },
-  { id: 'bathtub-boss', world: 'bathtub', name: 'Sir Quackalot', seconds: 100, rings: 4, assist: 1.2, colors: FOUR, challenges: ['fish'], boss: { id: 'duck', health: 115 } },
+  { id: 'bathtub-boss', world: 'bathtub', name: 'Sir Quackalot', seconds: 75, rings: 5, assist: 1.2, colors: FOUR, challenges: BOSS, boss: { id: 'duck', health: 185 } },
 
-  // Disco Reef: pegs that dance, bumpers that boing
+  // Disco Reef: mirror balls through dancing hoops, and very bouncy stars
   {
-    id: 'disco-1', world: 'disco', name: 'Boogie Bubbles', seconds: 70, rings: 5, assist: 0.85, colors: ['pink', 'yellow', 'blue'], challenges: ALL,
-    pegs: [{ x: -2.6, y: 5, holds: 4, color: 'pink', path: { dy: 0.9, period: 5 } }, { x: 0, y: 8.6, holds: 3, color: 'yellow' }, { x: 2.6, y: 5, holds: 4, color: 'blue', path: { dy: 0.9, period: 5, phase: 0.5 } }],
+    id: 'disco-1', world: 'disco', name: 'Slam Dunk Disco', seconds: 48, rings: 5, assist: 1, colors: ['pink', 'yellow', 'blue'], challenges: ALL,
+    pegs: [{ x: -2.5, y: 7.4, holds: 5, cup: 'hoop', path: { dy: 1.1, period: 4 } }, { x: 2.5, y: 7.4, holds: 5, cup: 'hoop', path: { dy: 1.1, period: 4, phase: 0.5 } }],
+    bumpers: [{ x: 0, y: 5.4, radius: 0.85 }],
   },
   {
-    id: 'disco-2', world: 'disco', name: 'Coral Groove', seconds: 75, rings: 5, assist: 0.85, colors: ['pink', 'yellow', 'green'], challenges: WITH_BUMPERS, mines: 13,
-    pegs: [{ x: -3.1, y: 7.6, holds: 3, color: 'green' }, { x: 3.1, y: 7.6, holds: 3, color: 'pink' }, { x: 0, y: 4.4, holds: 5, color: 'yellow', path: { dx: 1.7, period: 7 } }],
-    bumpers: [{ x: 0, y: 10.4, radius: 0.95 }],
+    id: 'disco-2', world: 'disco', name: 'Star Struck', seconds: 55, rings: 6, assist: 0.95, colors: ['pink', 'yellow', 'green'], challenges: WITH_BUMPERS, mines: 13,
+    pegs: [{ x: -2.6, y: 4.6, holds: 4, cup: 'moon' }, { x: 2.6, y: 4.6, holds: 4, cup: 'moon' }, { x: 0, y: 9.2, holds: 4, cup: 'hoop', path: { dx: 2.6, period: 6 } }],
+    bumpers: [{ x: 0, y: 6.4, radius: 0.8 }],
   },
   {
-    id: 'disco-3', world: 'disco', name: 'Mirror Ball', seconds: 75, rings: 5, assist: 0.75, colors: ['pink', 'yellow', 'blue', 'green'], challenges: WITH_BUMPERS, mines: 12,
-    pegs: [{ x: -3.3, y: 4.6, holds: 3, color: 'pink' }, { x: -1.1, y: 8, holds: 3, color: 'yellow' }, { x: 1.1, y: 8, holds: 3, color: 'blue' }, { x: 3.3, y: 4.6, holds: 3, color: 'green' }],
-    bumpers: [{ x: -3.3, y: 11.4, radius: 0.65 }, { x: 0, y: 12.6, radius: 0.8 }, { x: 3.3, y: 11.4, radius: 0.65 }],
+    id: 'disco-3', world: 'disco', name: 'Mirror Ball Mayhem', seconds: 48, rings: 7, assist: 0.8, colors: ['pink', 'yellow', 'blue', 'green'], challenges: WITH_BUMPERS, mines: 9,
+    pegs: [{ x: -3, y: 8.6, holds: 4, cup: 'hoop', path: { dy: 1.2, period: 4 } }, { x: 3, y: 8.6, holds: 4, cup: 'moon', path: { dy: 1.2, period: 4, phase: 0.5 } }, { x: 0, y: 4.6, holds: 5, color: 'yellow', path: { dx: 1.8, period: 6 } }],
+    bumpers: [{ x: -1.2, y: 11.8, radius: 0.65 }, { x: 1.2, y: 11.8, radius: 0.65 }, { x: 0, y: 9.4, radius: 0.65 }],
   },
-  { id: 'disco-boss', world: 'disco', name: 'Madame Octavia', seconds: 90, rings: 5, assist: 0.9, colors: FOUR, challenges: ['fish'], boss: { id: 'octopus', health: 280 } },
+  { id: 'disco-boss', world: 'disco', name: 'Madame Octavia', seconds: 75, rings: 6, assist: 0.95, colors: FOUR, challenges: BOSS, boss: { id: 'octopus', health: 430 } },
 
-  // Sunken Arcade: the pinball world
+  // Sunken Arcade: coins, hungry machines and bowling balls
   {
-    id: 'arcade-1', world: 'arcade', name: 'Insert Coin', seconds: 60, rings: 5, assist: 0.7, colors: ['pink', 'blue', 'yellow'], challenges: WITH_BUMPERS, mines: 14,
-    pegs: [{ x: -2.9, y: 5.4, holds: 4, color: 'blue' }, { x: 2.9, y: 5.4, holds: 4, color: 'pink' }, { x: 0, y: 11, holds: 3, color: 'yellow' }],
-    bumpers: [{ x: -1.5, y: 8.7, radius: 0.6 }, { x: 1.5, y: 8.7, radius: 0.6 }, { x: 0, y: 6.2, radius: 0.6 }],
+    id: 'arcade-1', world: 'arcade', name: 'Insert Coin', seconds: 36, rings: 6, assist: 0.8, colors: ['pink', 'blue', 'yellow'], challenges: WITH_BUMPERS, mines: 10,
+    pegs: [{ x: -2.8, y: 4.4, holds: 5, cup: 'slot' }, { x: 2.8, y: 4.4, holds: 5, cup: 'slot' }],
+    bumpers: [{ x: -1.5, y: 8.7, radius: 0.65 }, { x: 1.5, y: 8.7, radius: 0.65 }, { x: 0, y: 11.2, radius: 0.75 }],
   },
   {
-    id: 'arcade-2', world: 'arcade', name: 'High Score', seconds: 70, rings: 5, assist: 0.7, colors: FOUR, challenges: WITH_BUMPERS, mines: 11,
-    pegs: [{ x: 0, y: 4.3, holds: 4, color: 'green', path: { dx: 2.4, period: 6.5 } }, { x: 0, y: 8.2, holds: 4, color: 'red', path: { dx: 2.6, period: 6.5, phase: 0.5 } }, { x: 0, y: 12, holds: 2, color: 'yellow' }],
-    bumpers: [{ x: -4, y: 10.6, radius: 0.65 }, { x: 4, y: 10.6, radius: 0.65 }],
+    id: 'arcade-2', world: 'arcade', name: 'Strike!', seconds: 38, rings: 6, assist: 0.8, colors: FOUR, challenges: WITH_BUMPERS, mines: 9,
+    pegs: [{ x: -2.7, y: 4.4, holds: 4, cup: 'cannon' }, { x: 2.7, y: 4.4, holds: 4, cup: 'cannon' }, { x: 0, y: 8.6, holds: 4, cup: 'slot', path: { dx: 2.2, period: 6.5 } }],
+    bumpers: [{ x: 0, y: 6, radius: 0.7 }, { x: -3.4, y: 11.6, radius: 0.65 }, { x: 3.4, y: 11.6, radius: 0.65 }],
   },
   {
-    id: 'arcade-3', world: 'arcade', name: 'Tilt!', seconds: 60, rings: 6, assist: 0.65, colors: FOUR, challenges: WITH_BUMPERS, mines: 10,
-    pegs: [{ x: -3.3, y: 8.4, holds: 3, color: 'red', path: { dy: 1.3, period: 5 } }, { x: 0, y: 5, holds: 5, color: 'yellow' }, { x: 3.3, y: 8.4, holds: 3, color: 'blue', path: { dy: 1.3, period: 5, phase: 0.5 } }, { x: 0, y: 11.6, holds: 2, color: 'green' }],
-    bumpers: [{ x: -1.7, y: 9.6, radius: 0.6 }, { x: 1.7, y: 9.6, radius: 0.6 }, { x: -2.4, y: 13, radius: 0.55 }, { x: 2.4, y: 13, radius: 0.55 }],
+    id: 'arcade-3', world: 'arcade', name: 'Tilt!', seconds: 48, rings: 7, assist: 0.7, colors: FOUR, challenges: WITH_BUMPERS, mines: 7,
+    pegs: [{ x: -3.1, y: 7.8, holds: 4, cup: 'slot' }, { x: 0, y: 4.4, holds: 4, cup: 'cannon', path: { dx: 1.4, period: 5 } }, { x: 3.1, y: 7.8, holds: 4, color: 'yellow' }],
+    bumpers: [{ x: -1.5, y: 10.4, radius: 0.65 }, { x: 1.5, y: 10.4, radius: 0.65 }, { x: 0, y: 12.6, radius: 0.75 }, { x: 0, y: 8, radius: 0.6 }],
   },
-  { id: 'arcade-boss', world: 'arcade', name: 'Captain Pinch', seconds: 120, rings: 5, assist: 1, colors: FOUR, challenges: ['fish'], boss: { id: 'crab', health: 74 } },
+  { id: 'arcade-boss', world: 'arcade', name: 'Captain Pinch', seconds: 95, rings: 6, assist: 1, colors: FOUR, challenges: BOSS, boss: { id: 'crab', health: 74 } },
 
-  // The Hungry Drain: crowded and slippery
+  // Slime Factory: frogs that want to go home, and a gorilla that wants lunch
   {
-    id: 'drain-1', world: 'drain', name: 'Pipe Dream', seconds: 75, rings: 5, assist: 0.7, colors: ['green', 'yellow', 'red'], challenges: ALL, mines: 9,
-    pegs: [{ x: -3.2, y: 4.6, holds: 3, color: 'green' }, { x: -1.1, y: 7, holds: 3, color: 'yellow' }, { x: 1.1, y: 9.4, holds: 3, color: 'red' }, { x: 3.2, y: 11.4, holds: 3, color: 'green' }],
+    id: 'drain-1', world: 'drain', name: 'Leap of Faith', seconds: 48, rings: 6, assist: 0.8, colors: ['green', 'yellow', 'red'], challenges: ALL, mines: 9,
+    pegs: [{ x: -3.1, y: 4.4, holds: 4, cup: 'pipe' }, { x: 0, y: 7.4, holds: 4, cup: 'pipe' }, { x: 3.1, y: 10.2, holds: 4, cup: 'pipe' }],
   },
   {
-    id: 'drain-2', world: 'drain', name: 'Down the Plug', seconds: 65, rings: 5, assist: 0.6, colors: FOUR, challenges: WITH_BUMPERS, mines: 9,
-    pegs: [{ x: -2.7, y: 5, holds: 4, color: 'blue', path: { dx: 0.9, dy: 0.6, period: 6 } }, { x: 2.7, y: 5, holds: 4, color: 'red', path: { dx: 0.9, dy: -0.6, period: 6 } }, { x: 0, y: 10.4, holds: 4, color: 'yellow', path: { dx: 2.6, period: 9 } }],
-    bumpers: [{ x: 0, y: 7.6, radius: 0.85 }],
+    id: 'drain-2', world: 'drain', name: 'Going Bananas', seconds: 75, rings: 6, assist: 0.9, colors: FOUR, challenges: WITH_BUMPERS, mines: 10,
+    pegs: [{ x: -2.5, y: 4.6, holds: 4, cup: 'gorilla' }, { x: 2.5, y: 4.6, holds: 4, cup: 'gorilla' }, { x: 0, y: 9.8, holds: 4, cup: 'pipe', path: { dx: 2.4, period: 7 } }],
+    bumpers: [{ x: 0, y: 7.4, radius: 0.85 }],
   },
   {
-    id: 'drain-3', world: 'drain', name: 'Clogged', seconds: 75, rings: 6, assist: 0.6, colors: FOUR, challenges: WITH_BUMPERS, mines: 7,
-    pegs: [{ x: -3.5, y: 6, holds: 3, color: 'red' }, { x: -1.2, y: 4.2, holds: 3, color: 'yellow' }, { x: 1.2, y: 4.2, holds: 3, color: 'green' }, { x: 3.5, y: 6, holds: 3, color: 'blue' }, { x: 0, y: 10.4, holds: 3, color: 'yellow', path: { dx: 1.6, period: 7 } }],
-    bumpers: [{ x: -2.6, y: 10, radius: 0.7 }, { x: 2.6, y: 10, radius: 0.7 }],
+    id: 'drain-3', world: 'drain', name: 'Frog Frenzy', seconds: 90, rings: 7, assist: 0.9, colors: FOUR, challenges: WITH_BUMPERS, mines: 10,
+    pegs: [{ x: 0, y: 4.2, holds: 5, cup: 'pipe', path: { dx: 2.4, period: 5.5 } }, { x: -3.1, y: 8.2, holds: 3, cup: 'washer' }, { x: 3.1, y: 8.2, holds: 3, cup: 'gorilla' }, { x: 0, y: 11.2, holds: 3, color: 'red' }],
+    bumpers: [{ x: 0, y: 8.2, radius: 0.65 }],
   },
-  { id: 'drain-boss', world: 'drain', name: 'Gurgle', seconds: 95, rings: 5, assist: 0.75, colors: FOUR, challenges: ['fish'], boss: { id: 'drain', health: 400 } },
+  { id: 'drain-boss', world: 'drain', name: 'Gurgle', seconds: 75, rings: 6, assist: 0.8, colors: FOUR, challenges: BOSS, boss: { id: 'drain', health: 560 } },
 
-  // The Deep End: everything at once
+  // Volcano Trench: pearls, snapping clams and everything at once
   {
-    id: 'deep-1', world: 'deep', name: 'Night Light', seconds: 65, rings: 5, assist: 0.55, colors: ['blue', 'green', 'pink'], challenges: WITH_BUMPERS, mines: 9,
-    pegs: [{ x: -2.4, y: 5, holds: 4, color: 'green', path: { dx: 1.3, period: 6 } }, { x: 2.4, y: 7.6, holds: 4, color: 'pink', path: { dx: 1.3, period: 6, phase: 0.5 } }, { x: -2.4, y: 10.6, holds: 3, color: 'blue', path: { dx: 1.3, period: 6 } }],
-    bumpers: [{ x: 3.6, y: 11.8, radius: 0.65 }],
+    id: 'deep-1', world: 'deep', name: 'Snap!', seconds: 65, rings: 6, assist: 0.85, colors: ['blue', 'green', 'pink'], challenges: WITH_BUMPERS, mines: 10,
+    pegs: [{ x: -2.7, y: 4.6, holds: 4, cup: 'clam' }, { x: 2.7, y: 6.4, holds: 4, cup: 'clam' }, { x: -1.6, y: 10.2, holds: 3, cup: 'moon' }],
+    bumpers: [{ x: 1.8, y: 10.8, radius: 0.8 }],
   },
   {
-    id: 'deep-2', world: 'deep', name: 'Under Pressure', seconds: 75, rings: 6, assist: 0.55, colors: FOUR, challenges: WITH_BUMPERS, mines: 7,
-    pegs: [{ x: 0, y: 4.2, holds: 4, color: 'red', path: { dx: 3, period: 7 } }, { x: 0, y: 7.6, holds: 4, color: 'blue', path: { dx: 3, period: 7, phase: 0.33 } }, { x: 0, y: 11, holds: 4, color: 'yellow', path: { dx: 3, period: 7, phase: 0.66 } }],
-    bumpers: [{ x: -4.1, y: 6.6, radius: 0.55 }, { x: 4.1, y: 6.6, radius: 0.55 }],
+    id: 'deep-2', world: 'deep', name: 'Under Pressure', seconds: 52, rings: 7, assist: 0.72, colors: FOUR, challenges: WITH_BUMPERS, mines: 7,
+    pegs: [{ x: 0, y: 4.2, holds: 4, cup: 'cannon', path: { dx: 2.6, period: 7 } }, { x: 0, y: 7.8, holds: 3, cup: 'clam', path: { dx: 2.8, period: 6, phase: 0.33 } }, { x: 0, y: 11, holds: 4, cup: 'hoop', path: { dx: 2.8, period: 6, phase: 0.66 } }],
+    bumpers: [{ x: -4.1, y: 6.2, radius: 0.55 }, { x: 4.1, y: 6.2, radius: 0.55 }],
   },
   {
-    id: 'deep-3', world: 'deep', name: 'The Last Bubble', seconds: 100, rings: 6, assist: 0.6, colors: FOUR, challenges: WITH_BUMPERS, mines: 6,
-    pegs: [{ x: -3.2, y: 5, holds: 3, color: 'red', path: { dy: 1, period: 5 } }, { x: 0, y: 6.6, holds: 4, color: 'yellow', path: { dx: 1.2, period: 5 } }, { x: 3.2, y: 5, holds: 3, color: 'blue', path: { dy: 1, period: 5, phase: 0.5 } }, { x: 0, y: 11.6, holds: 4, color: 'green', path: { dx: 2.6, period: 8 } }],
-    bumpers: [{ x: -3.2, y: 9.8, radius: 0.7 }, { x: 3.2, y: 9.8, radius: 0.7 }],
+    id: 'deep-3', world: 'deep', name: 'Eruption', seconds: 70, rings: 8, assist: 0.8, colors: FOUR, challenges: WITH_BUMPERS, mines: 7,
+    pegs: [{ x: -3, y: 4.6, holds: 3, cup: 'gorilla' }, { x: 3, y: 4.6, holds: 3, cup: 'cannon' }, { x: 0, y: 6.8, holds: 4, color: 'yellow', path: { dx: 1, period: 5 } }, { x: 0, y: 11.2, holds: 4, cup: 'moon', path: { dx: 2.6, period: 6 } }],
+    bumpers: [{ x: -3.4, y: 9.4, radius: 0.7 }, { x: 3.4, y: 9.4, radius: 0.7 }],
   },
-  { id: 'deep-boss', world: 'deep', name: 'Grandma Lantern', seconds: 115, rings: 5, assist: 0.85, colors: FOUR, challenges: ['fish'], boss: { id: 'angler', health: 165 } },
+  { id: 'deep-boss', world: 'deep', name: 'Grandma Lantern', seconds: 85, rings: 6, assist: 0.9, colors: FOUR, challenges: BOSS, boss: { id: 'angler', health: 225 } },
 ];
 
 /** The toy as it was: two buttons, two pegs, ten rings and all the time in the world. */

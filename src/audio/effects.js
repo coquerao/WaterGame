@@ -6,6 +6,9 @@ const around = (value, part) => value * (1 + (Math.random() * 2 - 1) * part); //
 
 const run = (kit, name, steps, { gap = 0.06, seconds = 0.18, loudness = 0.8 } = {}) => steps.forEach((step, i) => kit.note(name, { late: i * gap, seconds, midi: step, loudness }));
 
+/** Science calls it "lip vibration". */
+const raspberry = (slide, late, seconds) => { for (let i = 0; i < seconds * 26; i++) slide({ late: late + i / 26, seconds: 0.045, level: 0.26, from: around(118 - i * 2, 0.16), to: 74, type: 'sawtooth' }); };
+
 export const EFFECTS = {
   // the toy
   squeak({ slide, hiss }, { power = 1 }) {
@@ -31,15 +34,16 @@ export const EFFECTS = {
     note('bell', { late: 0.06, seconds: 0.5, midi: tones[step + 1], loudness: 0.7 });
     if (isMatch) note('bell', { late: 0.12, seconds: 0.7, midi: tones[step + 2], loudness: 0.8 });
   },
-  nearMiss({ slide }) { slide({ late: 0.02, seconds: 0.26, level: 0.18, from: 640, to: 340, type: 'triangle' }); },
+  nearMiss({ slide }) { const top = around(1150, 0.15); slide({ late: 0.02, seconds: 0.36, level: 0.2, from: top, to: top * 0.42, type: 'triangle' }); slide({ late: 0.36, seconds: 0.09, level: 0.16, from: top * 0.42, to: top * 0.6, type: 'triangle' }); }, // a slide whistle that gives up
   pegFull(kit) { run(kit, 'super', kit.tones.slice(1, 6), { gap: 0.055, seconds: 0.16, loudness: 0.8 }); kit.hiss({ seconds: 0.9, level: 0.15, type: 'highpass', from: 6000 }); },
-  comboLost({ slide }) { slide({ seconds: 0.3, level: 0.216, from: 420, to: 150, type: 'triangle' }); },
+  comboLost({ note, home }) { note('trumpet', { seconds: 0.16, midi: home[0] - 10, loudness: 0.7 }); note('trumpet', { late: 0.2, seconds: 0.4, midi: home[0] - 11, loudness: 0.7 }); }, // wah, waah
   ringIn({ slide }) { slide({ seconds: 0.12, level: 0.216, from: 900, to: 260 }); },
   bump({ slide, note, tones }) {
     slide({ seconds: 0.18, level: 0.612, from: 130, to: 430, bend: 0.06, type: 'triangle' });
+    for (let i = 0; i < 5; i++) slide({ late: 0.05 + i * 0.045, seconds: 0.05, level: 0.16 - i * 0.025, from: 300 + (i % 2) * 170, to: 470 - (i % 2) * 170, type: 'triangle' }); // boi-oi-oing
     note('marimba', { seconds: 0.12, midi: tones[Math.floor(Math.random() * 4)], loudness: 0.9 });
   },
-  pop({ slide, hiss }) { hiss({ seconds: 0.09, level: 0.672, from: 1900, to: 600 }); slide({ seconds: 0.2, level: 0.512, from: 620, to: 90 }); },
+  pop({ slide, hiss }) { hiss({ seconds: 0.09, level: 0.672, from: 1900, to: 600 }); slide({ seconds: 0.2, level: 0.512, from: 620, to: 90 }); raspberry(slide, 0.12, 0.42); },
 
   // surprises
   powerGot(kit) { run(kit, 'glass', [0, 2, 4, 6].map((i) => kit.tones[i]), { gap: 0.05, seconds: 0.24 }); kit.slide({ seconds: 0.14, level: 0.22, from: 420, to: 1300 }); },
@@ -56,7 +60,7 @@ export const EFFECTS = {
   powerEnd({ slide }) { slide({ seconds: 0.2, level: 0.144, from: 620, to: 310, type: 'triangle' }); },
   challenge(kit) { for (const late of [0, 0.14, 0.28]) kit.note('brass', { late, seconds: 0.1, midi: kit.tones[late ? 2 : 0] - 12, loudness: 1.1 }); kit.note('brass', { late: 0.42, seconds: 0.4, midi: kit.tones[3] - 12, loudness: 1.2 }); },
   challengeWon(kit) { run(kit, 'brass', [0, 1, 2, 3, 4].map((i) => kit.tones[i]), { gap: 0.07, seconds: 0.15, loudness: 1 }); kit.note('super', { late: 0.36, seconds: 0.6, midi: kit.tones[5], loudness: 1 }); },
-  challengeLost({ slide }) { for (const [late, from] of [[0, 392], [0.16, 330], [0.32, 262]]) slide({ late, seconds: 0.2, level: 0.13, from, to: from * 0.94, type: 'triangle' }); },
+  challengeLost({ slide }) { for (const [late, from] of [[0, 392], [0.18, 330], [0.36, 262]]) for (const detune of [1, 1.012]) slide({ late, seconds: 0.24, level: 0.1, from: from * detune, to: from * 0.9 * detune, type: 'square' }); raspberry(slide, 0.6, 0.35); }, // a kazoo that has lost hope
   fever(kit) {
     kit.hiss({ seconds: 0.9, level: 0.32, from: 400, to: 9000, q: 1.2, attack: 0.7 });
     for (let i = 0; i < 12; i++) kit.note('super', { late: i * 0.055, seconds: 0.07, midi: kit.tones[i % 4] + 12 * Math.floor(i / 8), loudness: 0.75 });
@@ -64,6 +68,28 @@ export const EFFECTS = {
     kit.hiss({ late: 0.7, seconds: 1.4, level: 0.35, type: 'highpass', from: 5000 });
   },
   fish({ slide }) { slide({ seconds: 0.09, level: 0.22, from: 760, to: 1500 }); slide({ late: 0.07, seconds: 0.09, level: 0.17, from: 1150, to: 2100 }); },
+
+  // comedy
+  /** The duck speaks fluent nonsense. @param voice 1 = Bill */
+  babble({ slide }, { syllables = 6, voice = 1 }) {
+    for (let i = 0; i < syllables; i++) {
+      const late = i * 0.115;
+      const from = around(330, 0.22) * voice * (i === syllables - 1 ? 1.25 : 1);
+      const to = from * around(1.05, 0.25);
+      slide({ late, seconds: 0.1, level: 0.13, from, to, type: 'sawtooth', attack: 0.012 });
+      slide({ late, seconds: 0.09, level: 0.12, from: from * 2.6, to: to * around(3.3, 0.2), type: 'square', attack: 0.015 }); // the nose
+    }
+  },
+  honk({ slide }) { const from = around(410, 0.25); for (const [ratio, level, type] of [[1, 0.26, 'sawtooth'], [1.51, 0.16, 'square']]) { slide({ seconds: 0.09, level, from: from * ratio, to: from * ratio * 1.12, type }); slide({ late: 0.09, seconds: 0.13, level, from: from * ratio * 1.1, to: from * ratio * 0.7, type }); } },
+  hiccup({ slide }) { slide({ seconds: 0.07, level: 0.36, from: 260, to: 980, type: 'triangle' }); slide({ late: 0.08, seconds: 0.05, level: 0.2, from: 700, to: 300, type: 'triangle' }); },
+  toot({ slide }) { raspberry(slide, 0, 0.55); },
+  rimshot({ hiss, slide }) { for (const late of [0, 0.13]) { hiss({ late, seconds: 0.1, level: 0.3, type: 'highpass', from: 1600 }); slide({ late, seconds: 0.1, level: 0.3, from: 260, to: 170, type: 'triangle' }); } slide({ late: 0.3, seconds: 0.2, level: 0.5, from: 170, to: 48 }); hiss({ late: 0.3, seconds: 0.9, level: 0.24, type: 'highpass', from: 5200 }); },
+
+  // rewards
+  coin({ slide }) { slide({ seconds: 0.06, level: 0.15, from: 988, type: 'square' }); slide({ late: 0.055, seconds: 0.26, level: 0.13, from: 1319, type: 'square' }); },
+  rattle({ hiss, slide }) { for (let i = 0; i < 5; i++) { hiss({ late: i * 0.075, seconds: 0.05, level: 0.3, from: around(2400, 0.3), q: 3 }); slide({ late: i * 0.075, seconds: 0.05, level: 0.2, from: around(300, 0.3), to: 180, type: 'triangle' }); } },
+  crack(kit) { kit.hiss({ seconds: 0.12, level: 0.6, type: 'highpass', from: 2400 }); kit.slide({ seconds: 0.3, level: 0.5, from: 200, to: 60 }); run(kit, 'super', [0, 1, 2, 3].map((i) => kit.home[i]), { gap: 0.07, seconds: 0.2, loudness: 0.9 }); kit.note('trumpet', { late: 0.3, seconds: 0.7, midi: kit.home[3], loudness: 0.8 }); },
+  legendary(kit) { run(kit, 'bell', [0, 2, 4, 5, 4, 5].map((i) => kit.home[i] + 12), { gap: 0.08, seconds: 0.6, loudness: 0.9 }); for (const step of [0, 1, 2]) kit.note('section', { late: 0.45, seconds: 1.3, midi: kit.home[step], loudness: 1 }); },
 
   // bosses
   duckWarn({ slide }) { for (const late of [0, 0.17]) { slide({ late, seconds: 0.14, level: 0.3, from: 560, to: 380, type: 'sawtooth' }); slide({ late, seconds: 0.14, level: 0.2, from: 830, to: 590, type: 'square' }); } },
@@ -99,7 +125,15 @@ export const EFFECTS = {
     for (const step of [0, 1, 2, 3]) kit.note('super', { late: 1, seconds: 1.4, midi: kit.home[step] - 12, loudness: 0.6 });
     kit.hiss({ late: 1, seconds: 1.8, level: 0.3, type: 'highpass', from: 5000 });
   },
-  lost(kit) { [[0, 4], [0.24, 3], [0.48, 1], [0.76, 0]].forEach(([late, step], i) => kit.note('brass', { late, seconds: i === 3 ? 0.9 : 0.2, midi: kit.home[step] - 12 - (i === 3 ? 1 : 0), loudness: 1 })); },
+  lost({ note, slide, home }) { // the saddest trombone in the bath
+    [0, 1, 2].forEach((i) => note('trumpet', { late: i * 0.34, seconds: 0.26, midi: home[0] - 14 - i, loudness: 1 }));
+    for (let i = 0; i < 9; i++) for (const [ratio, level] of [[1, 0.17], [2, 0.07]]) { const from = (i % 2 ? 196 : 185) * (1 - i * 0.012) * ratio; slide({ late: 1.02 + i * 0.12, seconds: 0.15, level, from, to: from * (i % 2 ? 0.95 : 1.05), type: 'sawtooth' }); }
+    raspberry(slide, 2.2, 0.3);
+  },
+
+  // films
+  whoosh({ hiss, slide }) { hiss({ seconds: 0.42, level: 0.42, from: 400, to: 5200, q: 0.9, attack: 0.2 }); slide({ late: 0.24, seconds: 0.4, level: 0.6, from: 150, to: 38 }); },
+  impact(kit) { kit.slide({ seconds: 1, level: 0.85, from: 140, to: 28, bend: 0.6 }); kit.hiss({ seconds: 0.7, level: 0.4, from: 3000, to: 160, q: 0.4 }); for (const step of [0, 1, 2]) kit.note('section', { seconds: 0.5, midi: kit.home[step] - 12, loudness: 1 }); },
 
   // menus
   click({ slide }) { slide({ seconds: 0.05, level: 0.32, from: 640, to: 1050, type: 'triangle' }); },

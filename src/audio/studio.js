@@ -47,20 +47,37 @@ export class Studio {
     this.#pump = gain(1, this.#filter);
   }
 
-  /** Somewhere to play into. @param ducks whether it makes room for the kick drum */
-  channel({ level = 1, room = 0.15, ducks = false } = {}) {
+  /** Somewhere to play into. @param ducks whether it makes room for the kick drum @param drive more than 0: through a guitar amplifier */
+  channel({ level = 1, room = 0.15, ducks = false, drive = 0 } = {}) {
     const context = this.#context;
     const node = context.createGain();
     const send = context.createGain();
     node.gain.value = level;
     send.gain.value = room;
-    node.connect(ducks ? this.#pump : this.#filter);
-    node.connect(send).connect(this.#room);
+    const end = drive ? this.#amplifier(node, drive) : node;
+    end.connect(ducks ? this.#pump : this.#filter);
+    end.connect(send).connect(this.#room);
     return {
       node,
       fadeTo: (value, seconds) => node.gain.setTargetAtTime(value, context.currentTime, seconds / 3),
       close: () => { node.disconnect(); send.disconnect(); },
     };
+  }
+
+  /** A guitar amplifier: squeezes the sound until it growls, then lets a loudspeaker take off the sharp edges. */
+  #amplifier(input, drive) {
+    const context = this.#context;
+    const tube = context.createWaveShaper();
+    tube.curve = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh((i / 511.5 - 1) * drive) * 0.42);
+    tube.oversample = '2x';
+    const speaker = context.createBiquadFilter();
+    speaker.type = 'lowpass';
+    speaker.frequency.value = 4300;
+    const body = context.createBiquadFilter();
+    body.type = 'highpass';
+    body.frequency.value = 95;
+    input.connect(tube).connect(speaker).connect(body);
+    return body;
   }
 
   /** The kick drum pushes the rest of the band away for a moment: that is what makes it pump. */

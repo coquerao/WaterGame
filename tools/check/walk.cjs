@@ -25,16 +25,21 @@ async function visit(browser, { path = '', save = null, viewport = SMALL } = {})
   return page;
 }
 
-const tap = (page, name) => page.getByRole('button', { name }).first().click();
+const tap = (page, name) => page.getByRole('button', { name }).first().click({ force: true }); // some buttons never stand still
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ringtide') ?? '{}'));
 const picture = async (page, name) => { if (OUT) await page.screenshot({ path: join(OUT, `${name}.png`) }); };
 const wonUpTo = (count, ids) => ({ results: Object.fromEntries(ids.slice(0, count).map((id) => [id, { stars: { won: true, combo: true, quick: false }, points: 1000 }])), coached: ['pump', 'power'] });
 
 const STEPS = {
-  async 'a new player is taught, can pause, change settings and leave'(browser) {
+  async 'a new player gets a lesson, is coached, can pause, change settings and leave'(browser) {
     const page = await visit(browser);
     await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
     await tap(page, 'Play');
+    for (const title of ['Squeak!', 'Splash!', 'Kaboom!', 'Your turn!']) {
+      await page.locator('.film-card strong', { hasText: title }).waitFor();
+      if (title === 'Kaboom!') await picture(page, '00-lesson');
+      await page.keyboard.press('ArrowLeft');
+    }
     await page.getByText('Tap a rubber button').waitFor();
     await picture(page, '01-coach');
     const box = SMALL;
@@ -55,24 +60,32 @@ const STEPS = {
     await page.getByRole('heading', { name: 'Paused' }).waitFor({ state: 'detached' });
     await page.keyboard.press('p');
     await tap(page, 'Leave');
-    await page.getByRole('heading', { name: 'Bathtub Bay' }).waitFor();
+    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
     await page.context().close();
   },
 
-  async 'winning gives stars, opens the next tank and survives a reload'(browser) {
+  async 'winning gives stars, coins and a prize, then the next tank with its trailer, and all of it survives a reload'(browser) {
     const page = await visit(browser, { path: '?stage=bathtub-1&watch&seed=3' });
     await page.getByRole('heading', { name: 'Tank clear!' }).waitFor();
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(3500);
     await picture(page, '02-won');
-    const { results } = await saved(page);
+    const { results, coins, streak } = await saved(page);
     assert.equal(results['bathtub-1'].stars.won, true);
-    assert.ok(results['bathtub-1'].points > 1000);
+    assert.ok(results['bathtub-1'].points > 1000 && coins > 0 && streak === 1);
+    await tap(page, 'Get prize!');
+    await tap(page, 'Open it!');
+    await page.waitForTimeout(1500);
+    await picture(page, '02-prize');
+    const after = await saved(page);
+    assert.ok(after.ducks.length === 2 || after.coins > coins, 'a new duck, or coins for a twin');
+    await tap(page, 'Next tank');
+    await page.locator('.film-card strong', { hasText: 'Duckling' }).first().waitFor();
+    await picture(page, '02-trailer');
+    await page.keyboard.press('ArrowRight');
+    await page.locator('.lid').waitFor();
     await page.goto(HOME);
     await page.waitForSelector('body.is-ready');
-    await tap(page, 'Continue');
-    await page.getByRole('button', { name: 'Double Trouble' }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Double Trouble' }).isEnabled(), true);
-    assert.equal(await page.getByRole('button', { name: 'Soap Opera' }).isEnabled(), false);
+    await page.getByRole('button', { name: 'Duckling Dive' }).waitFor();
     await page.context().close();
   },
 
@@ -80,14 +93,15 @@ const STEPS = {
     const page = await visit(browser, { path: '?stage=deep-3' });
     await page.getByRole('heading', { name: 'So close!' }).waitFor();
     await picture(page, '03-lost');
-    await tap(page, 'One more try');
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('ArrowLeft'); // any rubber button tries again
     await page.locator('.lid').waitFor();
     await page.context().close();
   },
 
-  async 'toys can be tried on, taken, and stay'(browser) {
+  async 'cabinets can be tried on, taken, bought, and stay'(browser) {
     const ids = ['bathtub-1', 'bathtub-2', 'bathtub-3', 'bathtub-boss', 'disco-1'];
-    const page = await visit(browser, { save: wonUpTo(5, ids) });
+    const page = await visit(browser, { save: { ...wonUpTo(5, ids), coins: 260 } });
     await tap(page, 'Cabinets');
     await tap(page, 'Next cabinet');
     await page.getByText('Dragon Fury').waitFor();
@@ -97,18 +111,42 @@ const STEPS = {
     await tap(page, 'Cabinets');
     for (let i = 0; i < 7; i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(400); }
     await tap(page, 'Locked');
-    assert.equal((await saved(page)).toy, 'dragon', 'a locked toy stays on the shelf');
+    assert.equal((await saved(page)).toy, 'dragon', 'a locked cabinet stays on the shelf');
+    await page.evaluate(() => { const save = JSON.parse(localStorage.getItem('ringtide')); localStorage.setItem('ringtide', JSON.stringify({ ...save, coins: 400 })); });
+    await page.reload();
+    await page.waitForSelector('body.is-ready');
+    await tap(page, 'Cabinets');
+    for (let i = 0; i < 7; i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(400); }
+    await tap(page, 'Buy it');
+    await tap(page, 'Take it');
+    const { toy, coins } = await saved(page);
+    assert.deepEqual([toy, coins], ['jungle', 25]);
     await page.context().close();
   },
 
-  async 'the rubber buttons turn the pages of the map, and the keyboard works too'(browser) {
+  async 'levels shows all worlds at once, and the rubber buttons only visit what is open'(browser) {
     const page = await visit(browser, { save: wonUpTo(1, ['bathtub-1']) });
-    await tap(page, 'Continue');
-    await page.getByRole('heading', { name: 'Bathtub Bay' }).waitFor();
-    await page.waitForTimeout(600);
-    await page.keyboard.press('ArrowRight');
-    await page.getByRole('heading', { name: 'Disco Reef' }).waitFor();
-    await page.getByText('Beat the last boss').waitFor();
+    await tap(page, 'Levels');
+    for (const name of ['Bathtub Rumble', 'Disco Reef', 'Sunken Arcade', 'Slime Factory', 'Volcano Trench']) await page.getByRole('heading', { name }).waitFor();
+    assert.equal(await page.locator('.tile:enabled').count(), 6, 'one won, one next, and the first of four worlds');
+    await page.waitForTimeout(1200);
+    const picked = [];
+    for (let i = 0; i < 6; i++) { picked.push(await page.locator('.picked').textContent()); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); }
+    assert.deepEqual(picked, ['Duckling Dive', 'Slam Dunk Disco', 'Insert Coin', 'Leap of Faith', 'Snap!', 'First Splash']);
+    await tap(page, 'Back');
+    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
+    await page.context().close();
+  },
+
+  async 'coins buy capsules, and ducks can be hired'(browser) {
+    const page = await visit(browser, { save: { ...wonUpTo(1, ['bathtub-1']), coins: 130, ducks: ['bill', 'chef'] } });
+    await tap(page, 'Ducks');
+    await tap(page, 'Soup Chef');
+    await page.getByRole('button', { name: 'Hire' }).click();
+    assert.equal((await saved(page)).duck, 'chef');
+    await tap(page, 'Capsule');
+    await tap(page, 'Open it!');
+    assert.ok((await saved(page)).coins < 130);
     await page.context().close();
   },
 

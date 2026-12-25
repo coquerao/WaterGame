@@ -9,7 +9,7 @@ const GEYSERS = [-3.6, -1.8, 0, 1.8, 3.6];
 
 function nearestPeg(ring, pegs) {
   const distance = (peg) => Math.hypot(peg.x - ring.x, peg.tip - ring.y);
-  return pegs.filter((peg) => !peg.isFull).sort((a, b) => distance(a) - distance(b))[0];
+  return pegs.filter((peg) => !peg.isFull && peg.takes === ring.toss).sort((a, b) => distance(a) - distance(b))[0];
 }
 
 /** Pulls a ring to a spot just above the peg, then lets it fall. */
@@ -52,8 +52,8 @@ export const POWERS = {
   twins: {
     seconds: 0,
     begin(round) {
-      for (const { x, y, vx, vy, color } of round.freeRings.slice(0, 4)) {
-        const twin = round.addRing({ x: x + (x > 0 ? -1 : 1) * RING.reach, y: Math.min(y + 0.3, TANK.top - 1), color });
+      for (const { x, y, vx, vy, color, toss } of round.freeRings.slice(0, 4)) {
+        const twin = round.addRing({ x: x + (x > 0 ? -1 : 1) * RING.reach, y: Math.min(y + 0.3, TANK.top - 1), color, toss });
         twin.push(-vx, vy + 5);
       }
     },

@@ -18,6 +18,17 @@ const INSTRUMENTS = {
   glass: { waves: [['triangle', -5, 0.6], ['triangle', 5, 0.6], ['sine', 0, 0.4, 1]], fm: { ratio: 2, depth: 0.7, seconds: 0.8 }, amp: [0.05, 0.8, 0.5, 0.5], filter: [3800, 2200, 0.7, 0.5], wobble: 12, pan: 0.5, level: 0.27 },
   scream: { waves: [['sawtooth', -9, 0.55], ['square', 9, 0.45]], amp: [0.004, 0.25, 0.65, 0.09], filter: [7600, 3300, 0.2, 2.4], wobble: 16, pan: 0.3, level: 0.2 },
 
+  // the band: `twang`, `power` and `solo` are meant for a channel with an amplifier (see DRIVE in band.js)
+  twang: { waves: [['sawtooth', -4, 0.6], ['triangle', 4, 0.6]], amp: [0.002, 0.34, 0.12, 0.12], filter: [6500, 2200, 0.16, 1.2], wobble: 14, pan: 0.3, level: 0.26 },
+  power: { waves: [['sawtooth', -7, 0.6], ['sawtooth', 7, 0.6], ['sawtooth', 702, 0.45], ['square', 0, 0.3, -1]], amp: [0.003, 0.4, 0.55, 0.06], filter: [5200, 2600, 0.2, 0.7], level: 0.2 },
+  solo: { waves: [['sawtooth', -5, 0.7], ['square', 5, 0.35]], amp: [0.006, 0.5, 0.75, 0.12], filter: [6200, 4200, 0.3, 1.4], wobble: 26, level: 0.2 },
+  section: { waves: [['sawtooth', -12, 0.45], ['sawtooth', 0, 0.45], ['sawtooth', 12, 0.45]], amp: [0.014, 0.22, 0.6, 0.07], filter: [1100, 5600, 0.05, 1], pan: 0.7, level: 0.14 },
+  strings: { waves: [['sawtooth', -11, 0.4], ['sawtooth', 0, 0.4], ['sawtooth', 11, 0.4]], amp: [0.05, 0.3, 0.8, 0.18], filter: [2600, 4600, 0.2, 0.5], wobble: 13, pan: 0.8, level: 0.13 },
+  clav: { waves: [['square', 0, 0.6], ['sawtooth', 6, 0.35]], amp: [0.001, 0.09, 0.05, 0.03], filter: [5200, 900, 0.09, 5], level: 0.16 },
+  slap: { waves: [['sawtooth', 0, 0.6], ['triangle', 0, 0.8], ['square', 0, 0.12, 1]], amp: [0.001, 0.13, 0.3, 0.04], filter: [5200, 520, 0.08, 3], level: 0.34 },
+  tuba: { waves: [['sawtooth', -4, 0.45], ['triangle', 0, 1]], amp: [0.018, 0.2, 0.7, 0.06], filter: [700, 1500, 0.06, 1], level: 0.36 },
+  trumpet: { waves: [['sawtooth', -4, 0.6], ['sawtooth', 4, 0.6]], amp: [0.016, 0.2, 0.75, 0.07], filter: [1500, 6200, 0.05, 1.2], wobble: 18, level: 0.2 },
+
   pluck: { waves: [['sawtooth', -5, 0.5], ['square', 5, 0.35]], amp: [0.002, 0.15, 0.03, 0.07], filter: [5200, 700, 0.12, 2.2], pan: 0.5, level: 0.2 },
   marimba: { waves: [['sine', 0, 1], ['sine', 0, 0.35, 2]], amp: [0.002, 0.2, 0.01, 0.08], filter: [5000, 1800, 0.15, 0.3], level: 0.3 },
   stab: { waves: [['sawtooth', -9, 0.45], ['sawtooth', 9, 0.45]], amp: [0.004, 0.16, 0.12, 0.08], filter: [4200, 900, 0.14, 1.4], pan: 0.5, level: 0.15 },

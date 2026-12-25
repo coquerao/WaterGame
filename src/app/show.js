@@ -1,9 +1,17 @@
 /** One round on the stage: the rules, who plays (you or the bot), the director and the display. */
 import { Bot } from '../rules/bot.js';
 import { Round } from '../rules/round.js';
+import { TOSSED } from '../content/trailers.js';
 import { BOSS_WORDS, COACH } from '../content/words.js';
 
 const DRAMA_SLOWS = 0.66;      // how much slower time runs when the last ring falls
+
+const goalOf = ({ stage, boss, pegs, goal }) => {
+  if (boss) return BOSS_WORDS[boss.id].hint;
+  if (stage.isZen) return 'Hook all ten rings';
+  const kinds = new Set(pegs.map(({ takes }) => takes));
+  return kinds.size > 1 ? 'Fill every target!' : `Hook ${goal} ${TOSSED[pegs[0].takes]}`;
+};
 
 export class Show {
   round;
@@ -25,7 +33,7 @@ export class Show {
     if (isQuiet) return;
     hud.show(this.round, basePoints);
     const { boss } = this.round;
-    callouts.big(boss ? BOSS_WORDS[boss.id].title : stage.name, { kind: boss ? 'red' : 'gold', seconds: 1.7, line: boss ? BOSS_WORDS[boss.id].hint : stage.isZen ? 'Hook all ten rings' : `Hook ${this.round.goal} rings` });
+    callouts.big(boss ? BOSS_WORDS[boss.id].title : stage.name, { kind: boss ? 'red' : 'gold', seconds: 1.7, line: goalOf(this.round) });
   }
 
   press(name) {

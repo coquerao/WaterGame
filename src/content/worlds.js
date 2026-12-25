@@ -6,7 +6,7 @@
  */
 export const WORLDS = [
   {
-    id: 'bathtub', name: 'Bathtub Bay', line: 'Warm water. Suspicious duck.',
+    id: 'bathtub', name: 'Bathtub Rumble', line: 'Warm water. Suspicious duck.',
     water: ['#8df3f0', '#22b8d6', '#0b5fa8'], light: '#fff6c9', glow: '#fff3a0', room: ['#ffcf6b', '#f2784b'],
     scenery: 'bathtub', song: 'bathtub', bossSong: 'duck',
   },
@@ -21,13 +21,13 @@ export const WORLDS = [
     scenery: 'arcade', song: 'arcade', bossSong: 'crab',
   },
   {
-    id: 'drain', name: 'The Hungry Drain', line: 'Where all the lost rings went.',
+    id: 'drain', name: 'Slime Factory', line: 'Do not lick anything.',
     water: ['#d6f26a', '#2f9e6b', '#083b3f'], light: '#f3ffb0', glow: '#ffc857', room: ['#e39a3b', '#1f5a4c'],
     scenery: 'drain', song: 'drain', bossSong: 'gurgle',
   },
   {
-    id: 'deep', name: 'The Deep End', line: 'Do not follow the light.',
-    water: ['#2c6fd1', '#0c2a6b', '#030818'], light: '#7fc4ff', glow: '#6dffe0', room: ['#123a7a', '#050b20'],
+    id: 'deep', name: 'Volcano Trench', line: 'The floor is lava. The rest is worse.',
+    water: ['#7a2fd0', '#3a1470', '#7a1a12'], light: '#ffc27a', glow: '#ff9a3d', room: ['#5a1a6a', '#2a0812'],
     scenery: 'deep', song: 'deep', bossSong: 'lantern',
   },
 ];
