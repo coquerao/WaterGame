@@ -147,7 +147,7 @@ const EVENTS = {
   },
   extra(d, { peg, points }) { d.sound('coin'); d.note(`Bonus! +${digits(points)}`, peg.x, peg.tip + 0.6, 'blue'); },
   knock(d, { ring, peg }) { d.sound('wall'); d.light(peg, 0.5); if (Math.random() < 0.4) d.note(pick(KNOCKS), peg.x, peg.tip + 0.8, 'soft'); d.sparks.burst({ x: ring.x, y: peg.tip, count: 4, color: WHITE, speed: 3, size: 0.1, life: 0.3 }); },
-  'extra-gone'(d, { ring }) { d.sound('pick'); d.sparks.burst({ x: ring.x, y: ring.y, count: 12, color: [GOLD, WHITE], kind: 'star', speed: 5, size: 0.26, life: 0.6 }); },
+  'extra-gone'(d, { ring }) { d.sound('star'); d.sparks.burst({ x: ring.x, y: ring.y, count: 12, color: [GOLD, WHITE], kind: 'star', speed: 5, size: 0.26, life: 0.6 }); },
   change(d, { ring }) { d.sound('bubble'); d.sparks.burst({ x: ring.x, y: ring.y, count: 8, color: WHITE, kind: 'foam', speed: 4, size: 0.4, life: 0.4 }); },
   'combo-lost': (d) => d.sound('comboLost'),
   hiccup(d, { x }) { d.sound('hiccup'); d.note('hic!', x, 3, 'pink'); d.jolt(0.14); d.sparks.burst({ x, y: 0.7, count: 6, color: WHITE, kind: 'foam', speed: 5, size: 0.4, life: 0.35, spread: 1.6 }); },

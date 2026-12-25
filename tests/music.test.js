@@ -1,6 +1,8 @@
 /** Songs fill their bars, stay in tune with their chords, and only use instruments that exist. */
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { EFFECTS } from '../src/audio/effects.js';
 import { arrange } from '../src/audio/arranger.js';
 import { isDrum } from '../src/audio/drums.js';
 import { ARPS, BASS_LINES, CHORD_RHYTHMS, DRUM_GROOVES, PERCUSSION, RIFFS } from '../src/audio/grooves.js';
@@ -30,4 +32,12 @@ for (const [name, song] of Object.entries(SONGS)) test(`${name} is in tune and c
     assert.ok(drum || (midi >= 28 && midi <= 108), `${instrument} plays ${midi}`);
   }
   assert.ok(chordAt(beats * 3 + 1));
+});
+
+test('every sound the game asks for exists', () => {
+  const files = readdirSync(new URL('../src', import.meta.url), { recursive: true }).filter((file) => file.endsWith('.js'));
+  for (const file of files) {
+    const text = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').replace(/\/\*.*?\*\//gs, ''); // comments may talk about sounds
+    for (const [, name] of text.matchAll(/\.(?:sound|effect)\('(\w+)'/g)) assert.ok(EFFECTS[name], `${file} asks for ${name}`);
+  }
 });

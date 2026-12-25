@@ -2,6 +2,7 @@
  * Plays the real game from the very first visit to the last boss, as fast as the computer can: every button, page, prize, trailer and tank, only without pictures.
  * An ordinary player (players.js) has the thumbs. `walk.cjs` opens it; `window.career(seed)` gives { log, tries, problems }.
  */
+import { EFFECTS } from '../../src/audio/effects.js';
 import { GAME } from '../../src/content/names.js';
 import { STAGES } from '../../src/content/stages.js';
 import { toyOf } from '../../src/content/toys.js';
@@ -13,7 +14,8 @@ const LONGEST = 3 * 3600;      // seconds of play
 const FLOWS = 150;             // no page and no tank may keep you longer than this
 const THUMB = 0.7;             // seconds between two taps on a page
 
-const silent = new Proxy({ volumes: {}, intensity: 0, isWild: false, pulse: 0 }, { get: (band, name) => (name in band ? band[name] : () => {}), set: (band, name, value) => { band[name] = value; return true; } });
+const effect = (name) => { if (!EFFECTS[name]) throw new Error(`no sound called ${name}`); };
+const silent = new Proxy({ effect, volumes: {}, intensity: 0, isWild: false, pulse: 0 }, { get: (band, name) => (name in band ? band[name] : () => {}), set: (band, name, value) => { band[name] = value; return true; } });
 await document.fonts.ready;
 const screen = new Screen(document.querySelector('canvas'), { name: GAME.name, toy: toyOf('classic') });
 screen.resize({ width: innerWidth, height: innerHeight, inset: { top: 0, bottom: 0 } });
