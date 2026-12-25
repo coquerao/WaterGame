@@ -27,6 +27,7 @@ async function visit(browser, { path = '', save = null, viewport = SMALL } = {})
 
 const tap = (page, name) => page.getByRole('button', { name }).first().click({ force: true }); // some buttons never stand still
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ringtide') ?? '{}'));
+const turnTo = async (page, cabinet) => { for (let i = 0; i < 20 && !(await page.locator('.toy-name').last().innerText()).includes(cabinet); i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(700); } };
 const picture = async (page, name) => { if (OUT) await page.screenshot({ path: join(OUT, `${name}.png`) }); };
 const wonUpTo = (count, ids) => ({ results: Object.fromEntries(ids.slice(0, count).map((id) => [id, { stars: { won: true, combo: true, quick: false }, points: 1000 }])), coached: ['pump', 'power'] });
 
@@ -103,22 +104,29 @@ const STEPS = {
     const ids = ['bathtub-1', 'bathtub-2', 'bathtub-3', 'bathtub-boss', 'disco-1'];
     const page = await visit(browser, { save: { ...wonUpTo(5, ids), coins: 260 } });
     await tap(page, 'Cabinets');
-    await tap(page, 'Next cabinet');
-    await page.getByText('Dragon Fury').waitFor();
+    await page.locator('.toy-name').last().waitFor();
+    await page.waitForTimeout(700);
+    await turnTo(page, 'Dragon Fury');
     await tap(page, 'Take it');
     await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
     assert.equal((await saved(page)).toy, 'dragon');
     await tap(page, 'Cabinets');
-    for (let i = 0; i < 7; i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(400); }
+    await page.locator('.toy-name').last().waitFor();
+    await page.waitForTimeout(700);
+    await turnTo(page, 'Jungle Fever');
     await tap(page, 'Locked');
     assert.equal((await saved(page)).toy, 'dragon', 'a locked cabinet stays on the shelf');
     await page.evaluate(() => { const save = JSON.parse(localStorage.getItem('ringtide')); localStorage.setItem('ringtide', JSON.stringify({ ...save, coins: 400 })); });
     await page.reload();
     await page.waitForSelector('body.is-ready');
     await tap(page, 'Cabinets');
-    for (let i = 0; i < 7; i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(400); }
+    await page.locator('.toy-name').last().waitFor();
+    await page.waitForTimeout(700);
+    await turnTo(page, 'Jungle Fever');
     await tap(page, 'Buy it');
+    await page.waitForTimeout(900);
     await tap(page, 'Take it');
+    await page.waitForTimeout(500);
     const { toy, coins } = await saved(page);
     assert.deepEqual([toy, coins], ['jungle', 25]);
     await page.context().close();

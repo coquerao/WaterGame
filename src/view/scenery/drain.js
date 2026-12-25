@@ -1,4 +1,4 @@
-/** The Hungry Drain: pipes, slime and every ring that was ever lost. */
+/** Slime Factory: pipes, slime and every ring that was ever lost. */
 import { ball, blob, glow, oval, shape, tubeLine, vinyl } from '../paint.js';
 import { shade } from '../colors.js';
 import { haze, hills, HIGH, pebbles, rounded, wash, weed } from './kit.js';

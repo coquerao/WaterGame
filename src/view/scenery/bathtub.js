@@ -1,4 +1,4 @@
-/** Bathtub Bay: tiles, a water slide with a loop, a sponge castle and somebody's toes. */
+/** Bathtub Rumble: tiles, a water slide with a loop, a sponge castle and somebody's toes. */
 import { ball, blob, oval, shape, tubeLine, vinyl } from '../paint.js';
 import { shade } from '../colors.js';
 import { haze, hills, HIGH, pebbles, rounded, wash, weed, WIDE } from './kit.js';

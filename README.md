@@ -4,8 +4,6 @@
 
 **Play:** https://coquerao.github.io/WaterGame/ (phone or computer, sound on!)
 
-[![Watch the demo video](assets/demo.jpg)](assets/demo.mp4)
-
 ## How to play
 - **Left and right button:** squirt water. Left pushes the rings to the right, right pushes them to the left. Wait until the button is round again for a full blast.
 - **Middle button:** your special power, when you caught one: magnet, geyser, slow-mo, thunder, twins or rainbow.
@@ -13,9 +11,12 @@
 - On a keyboard: arrows, space, Q and E, P.
 
 ## What is in it
-- 20 tanks in five worlds: Bathtub Bay, Disco Reef, Sunken Arcade, The Hungry Drain and The Deep End
+- 20 tanks in five worlds: Bathtub Rumble, Disco Reef, Sunken Arcade, Slime Factory and Volcano Trench. Each has its own band
+- Ten things to toss, and all of them swim differently: rings, ducklings, socks, mirror balls, stars, coins, bowling balls, frogs, bananas and pearls
 - Five bosses with bad manners: Sir Quackalot, Madame Octavia, Captain Pinch, Gurgle and Grandma Lantern
-- Combos, multi-ring fever, six powers and six challenges that appear when you least expect them
+- Combos, multi-ring fever, six powers and nine challenges that appear when you least expect them
+- Bill, a rubber duck who comments on everything you do, and 23 relatives to find in prize capsules. Every win gives one
+- A short trailer before every new tank
 - 14 pinball-style cabinets with their own art and lights
 - *Arcade run*: all tanks, one clock. *The old toy*: no clock at all
 - 12 original songs that grow with the action. No ads, nothing to buy, no sign-up
@@ -39,7 +40,9 @@ npm test
 | a song or a sound | `src/content/songs/`, `src/audio/effects.js` |
 | a cabinet | `src/content/toys.js`, `src/view/cases/` |
 | a scene | `src/view/scenery/` |
-| the words | `src/content/words.js` |
+| the words and the jokes | `src/content/words.js`, `src/content/jokes.js` |
+| the ducks | `src/content/ducks.js`, `src/view/ducks.js` |
+| how something you toss swims | `SHAPES` in `src/rules/tuning.js` |
 | the name of the game | `src/content/names.js`, `index.html`, `manifest.webmanifest` |
 | the demo video | `tools/film/script.js` |
 
