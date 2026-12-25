@@ -152,7 +152,7 @@ const STEPS = {
     await tap(page, 'Soup Chef');
     await page.getByRole('button', { name: 'Hire' }).click();
     assert.equal((await saved(page)).duck, 'chef');
-    await tap(page, 'Capsule');
+    await tap(page, 'Prize: ');
     await tap(page, 'Open it!');
     assert.ok((await saved(page)).coins < 130);
     await page.context().close();

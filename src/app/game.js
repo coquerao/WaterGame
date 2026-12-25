@@ -190,6 +190,7 @@ export class Game {
   #clear() {
     this.#pages.show(null);
     this.#callouts.clear();
+    this.#callouts.isSilent = false;
     this.#sidekick.hide();
     this.#hud.hide();
     this.#band.submerge(0);
@@ -320,6 +321,7 @@ export class Game {
     this.#band.intensity = 2;
     this.#hud.hide();
     this.#callouts.clear();
+    this.#callouts.isSilent = true;
     const goOn = next ? () => this.#start(next) : () => this.#leave(() => this.#menus.levels());
     const nextLabel = next ? (next.boss ? 'Fight the boss' : 'Next tank') : 'Levels';
     this.#pages.show(resultPage({

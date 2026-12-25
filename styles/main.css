@@ -93,7 +93,7 @@ body > canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-acti
 .film-card .words.low { top: calc(var(--zero) - 5.2 * var(--unit)); }
 .film-card .big { position: static; width: auto; }
 .film-card p { display: inline-block; margin-top: .4em; padding: .3em .9em; border-radius: 99px; background: var(--ink); font: 800 calc(.55 * var(--unit))/1.2 "Baloo 2"; }
-.film-card .foot { position: absolute; z-index: 1; left: calc(var(--middle) - 4.5 * var(--unit)); width: calc(9 * var(--unit)); top: calc(var(--zero) - 1.1 * var(--unit)); display: flex; justify-content: space-between; align-items: center; font-size: calc(.42 * var(--unit)); }
+.film-card .foot { position: absolute; z-index: 1; left: calc(var(--middle) - 4.5 * var(--unit)); width: calc(9 * var(--unit)); top: calc(var(--zero) - 1.1 * var(--unit)); display: flex; justify-content: center; gap: 1.2em; align-items: center; font-size: calc(.42 * var(--unit)); }
 .film-card .foot small { font-size: 1em; opacity: .75; }
 .film-card .dots { display: flex; gap: .4em; }
 .film-card .dots b { width: .6em; height: .6em; border-radius: 50%; background: rgb(255 255 255 / .3); }

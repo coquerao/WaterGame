@@ -56,7 +56,7 @@ export function flockPage({ ducks, hired, coins, price, onHire, onBuy, onBack, o
   const element = h('section', { class: 'page flock-page' },
     h('header', {}, h('button', { type: 'button', class: 'round small', 'aria-label': 'Back', 'data-sound': 'back', onclick: onBack }, '‹'), h('div', {}, h('h2', {}, 'Ducks'), h('p', {}, `${owned} of ${ducks.length} found · ${coins} coins`))),
     h('div', { class: 'flock' }, tiles), detail,
-    h('nav', {}, h('div', { class: 'row' }, hireButton, button(`Capsule: ${price}`, onBuy, { kind: coins >= price ? 'pink' : 'quiet off', picture: 'coin' }))));
+    h('nav', {}, h('div', { class: 'row' }, hireButton, button(`Prize: ${price}`, onBuy, { kind: coins >= price ? 'pink' : 'quiet off', picture: 'coin' }))));
   pick(picked);
   const move = (step) => { onPick(); pick(picked + step); };
   return { element, left: () => move(-1), right: () => move(1), ok: () => ducks[picked].isOwned && hire(), back: onBack };

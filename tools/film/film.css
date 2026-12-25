@@ -1,11 +1,25 @@
-/* Captions of the demo video. */
-.film-caption { left: 0; right: 0; top: 14px; height: 108px; display: grid; place-content: center; justify-items: center; text-align: center; font: 43px/1 "Titan One"; color: white; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; filter: drop-shadow(0 4px 0 var(--ink)); }
-.film-caption small { margin-top: 9px; font-size: 24px; color: var(--gold); -webkit-text-stroke-width: 7px; }
-.film-end { inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; text-align: center; padding-bottom: 210px; }
-.film-end .logo { font-size: 88px; }
-.film-end p { font: 800 29px/1.2 "Baloo 2"; padding: .3em 1em; border-radius: 99px; background: var(--ink); }
-.film-end strong { font: 46px "Titan One"; padding: .42em 1.05em .46em; border-radius: 99px; background: linear-gradient(#ffe36b, #ffae00); box-shadow: 0 8px 0 #b86400, 0 16px 30px rgb(0 0 0 / .4); text-shadow: 0 3px 0 #b86400; }
-.glass-hud .pause { display: none; }
-.has-end .callouts, .is-bare .callouts { display: none; }
-.pages nav { visibility: hidden; }
-.has-end .film-end { padding-bottom: 260px; }
+/* What only exists in the videos: captions, the closing card and the finger that taps. The game below is untouched. */
+.film-take, .film-words, .film-fingers { inset: 0; }
+.film-take > * { position: absolute; }
+.film-words { z-index: 5; }
+.film-fingers { z-index: 6; }
+.film-caption, .film-end { position: absolute; }
+.film-caption { left: calc(var(--middle) - 5.2 * var(--unit)); width: calc(10.4 * var(--unit)); top: calc(var(--zero) - 14.7 * var(--unit)); display: grid; justify-items: center; gap: calc(.2 * var(--unit)); text-align: center; font: calc(1.02 * var(--unit))/1.02 "Titan One"; color: white; -webkit-text-stroke: calc(.24 * var(--unit)) var(--ink); paint-order: stroke fill; filter: drop-shadow(0 calc(.1 * var(--unit)) 0 var(--ink)); }
+.film-caption small { font-size: calc(.56 * var(--unit)); line-height: 1.15; color: var(--gold); -webkit-text-stroke-width: calc(.18 * var(--unit)); }
+.at-low .film-caption { top: calc(var(--zero) - 3.3 * var(--unit)); }
+.at-middle .film-caption { top: calc(var(--zero) - 12.9 * var(--unit)); }
+.film-end { inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(.6 * var(--unit)); text-align: center; padding-bottom: calc(5 * var(--unit)); }
+.film-end .logo { font-size: calc(1.85 * var(--unit)); }
+.film-end p { font: 800 calc(.62 * var(--unit))/1.2 "Baloo 2"; padding: .3em 1em; border-radius: 99px; background: var(--ink); }
+.film-end strong { font: calc(.98 * var(--unit)) "Titan One"; padding: .42em 1.05em .46em; border-radius: 99px; background: linear-gradient(#ffe36b, #ffae00); box-shadow: 0 8px 0 #b86400, 0 16px 30px rgb(0 0 0 / .4); text-shadow: 0 3px 0 #b86400; }
+.film-finger { width: calc(1.5 * var(--unit)); height: calc(1.5 * var(--unit)); border-radius: 50%; background: radial-gradient(rgb(255 255 255 / .95) 0 34%, rgb(255 255 255 / .45) 36% 62%, transparent 64%); box-shadow: 0 0 calc(.6 * var(--unit)) rgb(255 255 255 / .8); }
+.has-end .callouts, .is-bare .callouts, .has-end .lid, .has-end .glass-hud, .is-bare .glass-hud, .is-bare .lid { visibility: hidden; }
+.film-caption span, .film-caption small { white-space: nowrap; }
+.film-caption span.is-long { font-size: .84em; }
+.film-caption span.is-longer { font-size: .7em; }
+.is-talking .combo, .at-lid .lid .row, .is-talking .callouts .big, .is-talking .challenge, .has-end .film-fingers { visibility: hidden; }
+html:has(.is-phone) { background: repeating-conic-gradient(from 0deg at 50% 55%, #ffb21f 0 12deg, #ff9a1f 12deg 24deg); }
+.is-phone { border-radius: 52px; box-shadow: 0 0 0 16px #15131c, 0 0 0 19px #4b4860, 0 40px 60px rgb(80 20 0 / .5); }
+.is-phone > canvas { border-radius: 52px; }
+.glass-hud .pause { visibility: hidden; }
+.film-sign, .at-lid .film-caption { left: calc(var(--middle) - 5.2 * var(--unit)); width: calc(10.4 * var(--unit)); top: calc(var(--zero) - 17 * var(--unit)); height: calc(1.35 * var(--unit)); display: grid; place-items: center; text-align: center; font: calc(.92 * var(--unit))/1 "Titan One"; color: white; -webkit-text-stroke: calc(.22 * var(--unit)) var(--ink); paint-order: stroke fill; }
