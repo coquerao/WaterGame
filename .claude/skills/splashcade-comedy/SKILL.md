@@ -1,6 +1,6 @@
 ---
-name: ringtide-comedy
-description: Write jokes, duck remarks, boss taunts, medals or new ducks in Ringtide, or make something in the game funnier. Use for src/content/jokes.js, src/content/ducks.js, src/view/ducks.js and src/app/commentator.js.
+name: splashcade-comedy
+description: Write jokes, duck remarks, boss taunts, medals or new ducks in Splashcade, or make something in the game funnier. Use for src/content/jokes.js, src/content/ducks.js, src/view/ducks.js and src/app/commentator.js.
 ---
 # Comedy
 

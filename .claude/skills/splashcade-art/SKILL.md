@@ -1,6 +1,6 @@
 ---
-name: ringtide-art
-description: Draw or change scenes, bosses, cabinets, light bulbs, shaders, particles or transitions in Ringtide. Use for anything in src/view or the look of the menus.
+name: splashcade-art
+description: Draw or change scenes, bosses, cabinets, light bulbs, shaders, particles or transitions in Splashcade. Use for anything in src/view or the look of the menus.
 ---
 # The look: a shiny toy from 1986 that came alive
 

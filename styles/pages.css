@@ -29,18 +29,21 @@
 .icon.lit { fill: var(--gold) !important; filter: drop-shadow(0 1px 0 #a85d00); }
 
 .row .button { flex: 1; width: auto; min-width: 0; padding-inline: .4em; font-size: calc(.56 * var(--unit)); }
-.title-page .row .button { font-size: calc(.59 * var(--unit)); }
+.title-page .claim { font-size: calc(.5 * var(--unit)); white-space: nowrap; }
+.title-page .row .button { padding-inline: .3em; font-size: calc(.57 * var(--unit)); }
 
 /* title */
 .title-page { justify-content: space-between; padding-block: calc(1 * var(--unit)) calc(.5 * var(--unit)); }
-.logo { display: flex; justify-content: center; font: calc(2.02 * var(--unit))/1 "Titan One"; margin-top: .22em; }
+.logo { display: grid; justify-items: center; font: calc(1.86 * var(--unit))/1 "Titan One"; margin-top: .1em; }
+.logo div { display: flex; }
+.logo div:nth-child(2) { margin-top: -.12em; font-size: 1.12em; rotate: -2.5deg; }
 .logo span { position: relative; color: var(--ink); -webkit-text-stroke: .2em var(--ink); filter: drop-shadow(0 .09em 0 var(--ink)); animation: float 2.6s calc(var(--i) * -.24s) ease-in-out infinite; }
 .logo span::after { content: attr(data-letter); position: absolute; inset: 0; -webkit-text-stroke: 0; color: transparent; background: linear-gradient(#fff 18%, #7ef0ff 45%, #0f9bf2 52%, #a8f3ff 92%); -webkit-background-clip: text; background-clip: text; }
 .logo span:nth-child(3n+2)::after { background-image: linear-gradient(#fff 18%, #ffe98a 45%, #ff9d0a 52%, #ffe98a 92%); }
 .logo span:nth-child(3n)::after { background-image: linear-gradient(#fff 18%, #ffb0d8 45%, #ff3d94 52%, #ffb0d8 92%); }
 @keyframes float { 0%, 100% { transform: translateY(-7%) rotate(-3deg); } 50% { transform: translateY(8%) rotate(3deg); } }
 .claim { display: inline-block; margin-top: calc(.5 * var(--unit)); padding: .15em .9em; border-radius: 99px; background: var(--ink); font-size: calc(.56 * var(--unit)); text-shadow: none !important; }
-.button.huge { min-height: calc(2.1 * var(--unit)); font-size: calc(1.1 * var(--unit)); display: grid; grid-template-columns: auto auto; justify-content: center; }
+.button.huge { min-height: calc(1.95 * var(--unit)); font-size: calc(1.1 * var(--unit)); display: grid; grid-template-columns: auto auto; justify-content: center; }
 .button.huge small { grid-column: 1 / -1; font: 800 calc(.46 * var(--unit))/1 "Baloo 2"; text-shadow: none; color: #6b3500; }
 .button.green { --face: #2fc65c; --side: #12803a; }
 .small-row { gap: calc(.2 * var(--unit)) !important; }

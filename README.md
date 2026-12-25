@@ -1,4 +1,4 @@
-# Ringtide
+# Splashcade
 
 **The water toy that fights back.** You know it: a plastic tank, two rubber buttons, little rings that never land where you want. We put it back in the water. It remembers you.
 

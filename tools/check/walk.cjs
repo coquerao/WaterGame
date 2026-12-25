@@ -19,14 +19,14 @@ async function visit(browser, { path = '', save = null, viewport = SMALL } = {})
   page.on('pageerror', (error) => errors.push(`${path}: ${error.message}`));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(`${path}: ${message.text()}`); });
   page.on('requestfailed', (request) => errors.push(`${path}: ${request.url()} did not load`));
-  if (save) await context.addInitScript((text) => { if (!localStorage.getItem('ringtide')) localStorage.setItem('ringtide', text); }, JSON.stringify(save));
+  if (save) await context.addInitScript((text) => { if (!localStorage.getItem('splashcade')) localStorage.setItem('splashcade', text); }, JSON.stringify(save));
   await page.goto(HOME + path);
   await page.waitForSelector('body.is-ready');
   return page;
 }
 
 const tap = (page, name) => page.getByRole('button', { name }).first().click({ force: true }); // some buttons never stand still
-const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ringtide') ?? '{}'));
+const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('splashcade') ?? '{}'));
 const turnTo = async (page, cabinet) => { for (let i = 0; i < 20 && !(await page.locator('.toy-name').last().innerText()).includes(cabinet); i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(700); } };
 const picture = async (page, name) => { if (OUT) await page.screenshot({ path: join(OUT, `${name}.png`) }); };
 const wonUpTo = (count, ids) => ({ results: Object.fromEntries(ids.slice(0, count).map((id) => [id, { stars: { won: true, combo: true, quick: false }, points: 1000 }])), coached: ['pump', 'power'] });
@@ -34,7 +34,7 @@ const wonUpTo = (count, ids) => ({ results: Object.fromEntries(ids.slice(0, coun
 const STEPS = {
   async 'a new player gets a lesson, is coached, can pause, change settings and leave'(browser) {
     const page = await visit(browser);
-    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
+    await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
     await tap(page, 'Play');
     for (const title of ['Squeak!', 'Splash!', 'Kaboom!', 'Your turn!']) {
       await page.locator('.film-card strong', { hasText: title }).waitFor();
@@ -61,7 +61,7 @@ const STEPS = {
     await page.getByRole('heading', { name: 'Paused' }).waitFor({ state: 'detached' });
     await page.keyboard.press('p');
     await tap(page, 'Leave');
-    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
+    await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
     await page.context().close();
   },
 
@@ -108,7 +108,7 @@ const STEPS = {
     await page.waitForTimeout(700);
     await turnTo(page, 'Dragon Fury');
     await tap(page, 'Take it');
-    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
+    await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
     assert.equal((await saved(page)).toy, 'dragon');
     await tap(page, 'Cabinets');
     await page.locator('.toy-name').last().waitFor();
@@ -116,7 +116,7 @@ const STEPS = {
     await turnTo(page, 'Jungle Fever');
     await tap(page, 'Locked');
     assert.equal((await saved(page)).toy, 'dragon', 'a locked cabinet stays on the shelf');
-    await page.evaluate(() => { const save = JSON.parse(localStorage.getItem('ringtide')); localStorage.setItem('ringtide', JSON.stringify({ ...save, coins: 400 })); });
+    await page.evaluate(() => { const save = JSON.parse(localStorage.getItem('splashcade')); localStorage.setItem('splashcade', JSON.stringify({ ...save, coins: 400 })); });
     await page.reload();
     await page.waitForSelector('body.is-ready');
     await tap(page, 'Cabinets');
@@ -142,7 +142,7 @@ const STEPS = {
     for (let i = 0; i < 6; i++) { picked.push(await page.locator('.picked').textContent()); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); }
     assert.deepEqual(picked, ['Duckling Dive', 'Slam Dunk Disco', 'Insert Coin', 'Leap of Faith', 'Snap!', 'First Splash']);
     await tap(page, 'Back');
-    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
+    await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
     await page.context().close();
   },
 
@@ -160,7 +160,7 @@ const STEPS = {
 
   async 'DEV mode opens everything, its tools work, and the real progress stays as it was'(browser) {
     const page = await visit(browser, { save: { ...wonUpTo(1, ['bathtub-1']), coins: 7 } });
-    const before = await page.evaluate(() => localStorage.getItem('ringtide'));
+    const before = await page.evaluate(() => localStorage.getItem('splashcade'));
     await tap(page, 'DEV');
     await page.getByRole('heading', { name: 'DEV' }).waitFor();
     await page.waitForTimeout(900);
@@ -182,13 +182,13 @@ const STEPS = {
     await tap(page, 'Levels');
     await page.waitForTimeout(900);
     assert.equal(await page.locator('.levels-page .tile:enabled').count(), 20);
-    assert.equal(await page.evaluate(() => localStorage.getItem('ringtide')), before);
+    assert.equal(await page.evaluate(() => localStorage.getItem('splashcade')), before);
     await tap(page, 'Back');
     await page.waitForTimeout(900);
     await tap(page, 'DEV is on');
     await page.waitForTimeout(900);
     await tap(page, 'Leave DEV');
-    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
+    await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
     await page.waitForTimeout(900);
     assert.match(await page.locator('.purse').last().textContent(), /27/, 'two stars and seven coins, as before');
     await page.context().close();

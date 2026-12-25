@@ -1,6 +1,6 @@
 ---
-name: ringtide-feel
-description: Tune how Ringtide feels - jets, rings, pegs, combos, drama, shaking, buzzing, hints. Use for src/rules/tuning.js, src/app/director.js and src/app/show.js.
+name: splashcade-feel
+description: Tune how Splashcade feels - jets, rings, pegs, combos, drama, shaking, buzzing, hints. Use for src/rules/tuning.js, src/app/director.js and src/app/show.js.
 ---
 # Game feel
 

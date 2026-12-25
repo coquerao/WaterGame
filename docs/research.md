@@ -3,7 +3,7 @@
 From reviews of water-ring apps, forum memories of the real toy, descriptions of newer remakes, and writing about pinball and Peggle (December 2026).
 Public reviews of these small apps are few, so this is a direction, not statistics.
 
-| What people say | Where | What Ringtide does |
+| What people say | Where | What Splashcade does |
 |---|---|---|
 | With squeaky buttons it would be perfect | [App Store review of Water Rings](https://apps.apple.com/us/app/water-rings-toss-it/id1523682659) | Rubber buttons that squeak, dent and refill |
 | More colourful; it gets "blah" after a while | [Google Play reviews of Water Ring Toss 3D](https://play.google.com/store/apps/details?id=com.Anoa.WRT3D&hl=en_US) | Five worlds, 14 cabinets, fever that repaints the water |

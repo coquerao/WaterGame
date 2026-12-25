@@ -4,7 +4,11 @@ import { button, h, roundButton } from './dom.js';
 import { icon } from './icons.js';
 
 /** The name in bouncing letters. */
-export const logo = () => h('h1', { class: 'logo', 'aria-label': GAME.name }, [...GAME.name.toUpperCase()].map((letter, i) => h('span', { 'aria-hidden': 'true', style: `--i:${i}`, 'data-letter': letter }, letter)));
+export function logo() {
+  let i = 0;
+  const letters = (line) => [...line.toUpperCase()].map((letter) => h('span', { style: `--i:${i++}`, 'data-letter': letter }, letter));
+  return h('h1', { class: 'logo', 'aria-label': GAME.name }, GAME.logo.map((line) => h('div', { 'aria-hidden': 'true' }, letters(line))));
+}
 
 /** @param next the tank that waits for you: Play goes straight there @param onDev opens DEV mode; null = no button */
 export function titlePage({ next, onPlay, onLevels, onArcade, onClassic, onDucks, onToys, onSettings, onLesson, onDev, isDev, best, starCount, coins, isNew }) {

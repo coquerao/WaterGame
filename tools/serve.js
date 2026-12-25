@@ -25,4 +25,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end('Not found');
   }
-}).listen(PORT, '127.0.0.1', () => console.log(`Ringtide is filled up at http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Splashcade is filled up at http://localhost:${PORT}`));

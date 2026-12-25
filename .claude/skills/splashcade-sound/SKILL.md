@@ -1,6 +1,6 @@
 ---
-name: ringtide-sound
-description: Write or change songs, instruments, drum patterns or sound effects in Ringtide. Use for src/audio and src/content/songs.
+name: splashcade-sound
+description: Write or change songs, instruments, drum patterns or sound effects in Splashcade. Use for src/audio and src/content/songs.
 ---
 # Music and sound
 

@@ -33,7 +33,7 @@ export class Save {
   constructor(storage) {
     this.#storage = storage;
     let text = null;
-    try { text = storage.getItem(GAME.saveKey); } catch { /* private browsing: play on without saving */ }
+    try { text = storage.getItem(GAME.saveKey) ?? storage.getItem(GAME.oldSaveKey); } catch { /* private browsing: play on without saving */ }
     this.#data = understand(text);
   }
 

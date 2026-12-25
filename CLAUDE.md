@@ -1,7 +1,8 @@
-# Ringtide
+# Splashcade
 
 The water toy from everybody's childhood, as an arcade game: two rubber buttons squirt water, rings land on pegs, bosses fight back.
-The name is a working title and **must change before a launch**: an iPhone game called Ringtide exists already. It lives in `src/content/names.js` (and in `index.html` and `manifest.webmanifest`).
+The name was chosen by the owner on 25 December 2026 (it was called Ringtide before; `Save` still finds progress stored under that name). It lives in `src/content/names.js`
+(and in `index.html`, `videos/index.html` and `manifest.webmanifest`). Before a launch: check trademark registers, app stores and the web address.
 
 ## What the owner wants (always keep these true)
 - **Bring back the childhood toy**, and make it as exciting as a pinball machine: action, combos, multi-ring, bosses, sudden challenges, great music and sounds.
@@ -29,7 +30,7 @@ The name is a working title and **must change before a launch**: an iPhone game 
 - App icons: `NODE_PATH=$(npm root -g) node tools/icons/make.cjs` paints all ideas into `assets/icons/ideas`, with a name behind it that one becomes the icon
 - A push to `main` and to `gh-pages` updates https://coquerao.github.io/WaterGame/
 - Nine videos in `videos/` are filmed from the real game: `tools/film/README.md`. When the look or the rules change, film them again
-- Balance, walkthrough and videos: skill `ringtide-check`
+- Balance, walkthrough and videos: skill `splashcade-check`
 
 ## Architecture
 Dependencies only point down this list. `tests/architecture.test.js` enforces it.
@@ -67,6 +68,6 @@ Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENG
 - The repository is public: no personal addresses, no keys, nothing we do not own. Everything is original or openly licensed; keep `CREDITS.md` true.
 
 ## Skills
-Ours: `ringtide-comedy`, `ringtide-tanks`, `ringtide-art`, `ringtide-sound`, `ringtide-feel`, `ringtide-check`. Read the matching one before working on that part.
+Ours: `splashcade-comedy`, `splashcade-tanks`, `splashcade-art`, `splashcade-sound`, `splashcade-feel`, `splashcade-check`. Read the matching one before working on that part.
 General, from the open gamedev-skills collection (Apache-2.0, see `.claude/skills/_licenses`): `game-feel`, `game-visuals`, `shader-programming`, `physics-tuning`,
 `camera-systems`, `audio-design`, `level-design`, `game-ui-ux`, `input-systems`, `performance-optimization`. Their code samples are for other engines; use the ideas.

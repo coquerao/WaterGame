@@ -76,3 +76,13 @@ test('DEV mode never touches the real progress', () => {
   save.set('coins', 13);
   assert.equal(new Save(storage).get('coins'), 13);
 });
+
+test('progress from before the game was renamed is still there', () => {
+  const shelf = new Map([[GAME.oldSaveKey, JSON.stringify({ coins: 385, ducks: ['bill', 'chef'] })]]);
+  const storage = { getItem: (key) => shelf.get(key) ?? null, setItem: (key, value) => shelf.set(key, value) };
+  const save = new Save(storage);
+  assert.equal(save.get('coins'), 385);
+  save.set('coins', 400);
+  assert.equal(new Save(storage).get('coins'), 400);
+  assert.equal(GAME.logo.join('').toLowerCase(), GAME.name.toLowerCase());
+});

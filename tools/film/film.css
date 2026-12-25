@@ -11,7 +11,7 @@
 .film-end { inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(.6 * var(--unit)); text-align: center; padding-bottom: calc(5 * var(--unit)); }
 .film-end .logo { font-size: calc(1.85 * var(--unit)); }
 .film-end p { font: 800 calc(.62 * var(--unit))/1.2 "Baloo 2"; padding: .3em 1em; border-radius: 99px; background: var(--ink); }
-.film-end strong { font: calc(.98 * var(--unit)) "Titan One"; padding: .42em 1.05em .46em; border-radius: 99px; background: linear-gradient(#ffe36b, #ffae00); box-shadow: 0 8px 0 #b86400, 0 16px 30px rgb(0 0 0 / .4); text-shadow: 0 3px 0 #b86400; }
+.film-end strong { font: calc(.86 * var(--unit)) "Titan One"; padding: .42em 1.05em .46em; border-radius: 99px; background: linear-gradient(#ffe36b, #ffae00); box-shadow: 0 8px 0 #b86400, 0 16px 30px rgb(0 0 0 / .4); text-shadow: 0 3px 0 #b86400; }
 .film-finger { width: calc(1.5 * var(--unit)); height: calc(1.5 * var(--unit)); border-radius: 50%; background: radial-gradient(rgb(255 255 255 / .95) 0 34%, rgb(255 255 255 / .45) 36% 62%, transparent 64%); box-shadow: 0 0 calc(.6 * var(--unit)) rgb(255 255 255 / .8); }
 .has-end .callouts, .is-bare .callouts, .has-end .lid, .has-end .glass-hud, .is-bare .glass-hud, .is-bare .lid { visibility: hidden; }
 .film-caption span, .film-caption small { white-space: nowrap; }

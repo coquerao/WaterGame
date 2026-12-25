@@ -8,7 +8,7 @@ const { join } = require('node:path');
 const { chromium } = require('playwright');
 
 const OUT = join(__dirname, '../../videos');
-const TAKES = process.env.TAKES ?? join(tmpdir(), 'ringtide-takes');
+const TAKES = process.env.TAKES ?? join(tmpdir(), 'splashcade-takes');
 const PAGE = `http://localhost:${process.env.PORT ?? 8140}/tools/film/index.html`;
 const SIZE = { width: 540, height: 960 };
 const PIECES = 2;              // filmed side by side

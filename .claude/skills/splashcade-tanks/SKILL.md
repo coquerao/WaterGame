@@ -1,6 +1,6 @@
 ---
-name: ringtide-tanks
-description: Add or change a tank (stage), boss, challenge, power or drifting creature in Ringtide. Use for src/content/stages.js and src/rules.
+name: splashcade-tanks
+description: Add or change a tank (stage), boss, challenge, power or drifting creature in Splashcade. Use for src/content/stages.js and src/rules.
 ---
 # Tanks, bosses and surprises
 

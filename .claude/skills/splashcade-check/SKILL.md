@@ -1,6 +1,6 @@
 ---
-name: ringtide-check
-description: Test Ringtide from beginning to end, take pictures of it, check the balance or make the videos. Use before every push.
+name: splashcade-check
+description: Test Splashcade from beginning to end, take pictures of it, check the balance or make the videos. Use before every push.
 ---
 # Checking the game
 
