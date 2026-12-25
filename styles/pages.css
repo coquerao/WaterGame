@@ -170,4 +170,4 @@
 .chip::first-letter { text-transform: uppercase; }
 .chip:active { transform: translateY(2px); box-shadow: none; }
 .glass-hud .dev-button { top: calc(1.35 * var(--unit)); }
-.flock-page nav .button { font-size: calc(.56 * var(--unit)); }
+.flock-page nav .button { font-size: calc(.54 * var(--unit)); padding-inline: calc(.2 * var(--unit)); white-space: nowrap; }

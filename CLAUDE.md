@@ -28,7 +28,8 @@ The name is a working title and **must change before a launch**: an iPhone game 
   It works on a pretended save (`Save.pretend`), so real progress is safe. New features deserve a chip there. **Before a launch set `hasDev: false` in `content/names.js`.**
 - App icons: `NODE_PATH=$(npm root -g) node tools/icons/make.cjs` paints all ideas into `assets/icons/ideas`, with a name behind it that one becomes the icon
 - A push to `main` and to `gh-pages` updates https://coquerao.github.io/WaterGame/
-- Balance, walkthrough and demo video: skill `ringtide-check`
+- Nine videos in `videos/` are filmed from the real game: `tools/film/README.md`. When the look or the rules change, film them again
+- Balance, walkthrough and videos: skill `ringtide-check`
 
 ## Architecture
 Dependencies only point down this list. `tests/architecture.test.js` enforces it.

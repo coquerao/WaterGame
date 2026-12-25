@@ -4,7 +4,15 @@
 
 **Play:** https://coquerao.github.io/WaterGame/ (phone or computer, sound on!)
 
-[<img src="assets/demo.jpg" width="270" alt="Watch the demo video">](assets/demo.mp4)
+**[Watch the videos](https://coquerao.github.io/WaterGame/videos/)**
+
+| [<img src="videos/trailer.jpg" width="200" alt="The trailer">](videos/trailer.mp4) | [<img src="videos/how-to-play.jpg" width="200" alt="How to play">](videos/how-to-play.mp4) | [<img src="videos/ten-shapes.jpg" width="200" alt="Ten things to toss">](videos/ten-shapes.mp4) |
+|---|---|---|
+| The trailer | How to play | Ten things to toss |
+| [<img src="videos/five-worlds.jpg" width="200" alt="Five worlds, five bands">](videos/five-worlds.mp4) | [<img src="videos/bosses.jpg" width="200" alt="Five bosses">](videos/bosses.mp4) | [<img src="videos/powers-and-surprises.jpg" width="200" alt="Powers and surprises">](videos/powers-and-surprises.mp4) |
+| Five worlds, five bands | Five bosses | Powers and surprises |
+| [<img src="videos/prizes-and-ducks.jpg" width="200" alt="Prizes and ducks">](videos/prizes-and-ducks.mp4) | [<img src="videos/cabinets.jpg" width="200" alt="Fourteen cabinets">](videos/cabinets.mp4) | [<img src="videos/meet-bill.jpg" width="200" alt="Meet Bill">](videos/meet-bill.mp4) |
+| Prizes and ducks | Fourteen cabinets | Meet Bill |
 
 ## How to play
 - **Left and right button:** squirt water. Left pushes the rings to the right, right pushes them to the left. Wait until the button is round again for a full blast.
@@ -46,6 +54,6 @@ npm test
 | the ducks | `src/content/ducks.js`, `src/view/ducks.js` |
 | how something you toss swims | `SHAPES` in `src/rules/tuning.js` |
 | the name of the game | `src/content/names.js`, `index.html`, `manifest.webmanifest` |
-| the demo video | `tools/film/script.js` |
+| the videos | `tools/film/videos.js` |
 
 The requirements and the architecture are in [CLAUDE.md](CLAUDE.md), the research in [docs/research.md](docs/research.md), licences in [CREDITS.md](CREDITS.md).

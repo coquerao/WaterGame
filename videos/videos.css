@@ -1,0 +1,17 @@
+/* The page with all videos. */
+@font-face { font-family: "Titan One"; src: url("../assets/fonts/TitanOne-latin.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-weight: 600; src: url("../assets/fonts/Baloo2-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-weight: 800; src: url("../assets/fonts/Baloo2-latin-800.woff2") format("woff2"); }
+
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; padding: 28px 16px calc(40px + env(safe-area-inset-bottom)); font: 600 18px/1.35 "Baloo 2", system-ui, sans-serif; color: #fff; background: #0b5fa8 linear-gradient(#17a3dc, #0b5fa8 40vh, #0a2f6b); }
+header { display: grid; justify-items: center; gap: 8px; text-align: center; margin-bottom: 28px; }
+h1, h2, .play { font-family: "Titan One", sans-serif; font-weight: normal; }
+h1 { font-size: clamp(34px, 9vw, 60px); line-height: 1.05; -webkit-text-stroke: .16em #1b0f3a; paint-order: stroke fill; }
+.play { margin-top: 8px; padding: 12px 28px 13px; border-radius: 99px; font-size: 22px; color: #3d1d00; text-decoration: none; background: linear-gradient(#ffe36b, #ffae00); box-shadow: 0 5px 0 #b86400; }
+.play:active { transform: translateY(4px); box-shadow: 0 1px 0 #b86400; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 30px 22px; max-width: 1240px; margin: auto; }
+article { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; }
+video { width: 100%; max-width: 380px; aspect-ratio: 9 / 16; margin-bottom: 8px; border-radius: 26px; background: #07121f; box-shadow: 0 0 0 7px #15131c, 0 16px 34px rgb(0 0 0 / .4); }
+h2 { font-size: 26px; line-height: 1.1; }
+:focus-visible { outline: 4px solid #ffd21f; outline-offset: 4px; }

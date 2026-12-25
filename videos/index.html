@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ringtide videos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Short videos of every part of the game: the shapes, the worlds, the bosses, the ducks.">
+  <meta name="theme-color" content="#0b5fa8">
+  <link rel="icon" href="../assets/icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="videos.css">
+</head>
+<body>
+  <header>
+    <h1>See it in action</h1>
+    <p>All of it is the real game. Sound on!</p>
+    <a class="play" href="../">Play the game</a>
+  </header>
+  <main></main>
+  <noscript>This page needs JavaScript to list the videos.</noscript>
+  <script type="module">
+    /** One card for every video in tools/film/videos.js. Starting one stops the others. */
+    import { VIDEOS } from '../tools/film/videos.js';
+    const cards = Object.entries(VIDEOS).map(([id, { title, about }]) => {
+      const video = Object.assign(document.createElement('video'), { src: `${id}.mp4`, poster: `${id}.jpg`, controls: true, preload: 'none', playsInline: true });
+      video.setAttribute('aria-label', title);
+      const card = document.createElement('article');
+      const [name, words] = [document.createElement('h2'), document.createElement('p')];
+      name.textContent = title;
+      words.textContent = about;
+      card.append(video, name, words);
+      return card;
+    });
+    document.querySelector('main').append(...cards);
+    document.addEventListener('play', ({ target }) => { for (const video of document.querySelectorAll('video')) if (video !== target) video.pause(); }, true);
+  </script>
+</body>
+</html>

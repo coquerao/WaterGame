@@ -1,6 +1,6 @@
 ---
 name: ringtide-check
-description: Test Ringtide from beginning to end, take pictures of it, check the balance or make the demo video. Use before every push.
+description: Test Ringtide from beginning to end, take pictures of it, check the balance or make the videos. Use before every push.
 ---
 # Checking the game
 
@@ -11,4 +11,5 @@ description: Test Ringtide from beginning to end, take pictures of it, check the
 4. Look at the pictures. Tests cannot see ugly.
 5. A real phone: sound after the first tap, tilt, notch, both thumbs at once, coming back from another app. No tool here can replace this.
 
-The demo video is the real game filmed picture by picture: `tools/film/README.md`. A new feature deserves a scene in `tools/film/script.js`.
+The videos are the real game filmed picture by picture: `tools/film/README.md`. A new feature deserves a scene in `tools/film/videos.js`.
+Before filming, look at one picture of every scene. The owner compares them with the game: never film an old version, and never squeeze the game to make room for words.

@@ -90,7 +90,7 @@ body > canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-acti
 .film-card::after { top: calc(var(--zero) - 1.35 * var(--unit)); height: calc(1.25 * var(--unit)); border-radius: 0 0 calc(.6 * var(--unit)) calc(.6 * var(--unit)); transform-origin: bottom; }
 @keyframes bar { from { transform: scaleY(0); } }
 .film-card .words { position: absolute; left: calc(var(--middle) - 5 * var(--unit)); width: calc(10 * var(--unit)); top: calc(var(--zero) - 13.4 * var(--unit)); text-align: center; }
-.film-card .words.low { top: calc(var(--zero) - 5.2 * var(--unit)); }
+.film-card .words.low { top: auto; bottom: calc(100% - var(--zero) + 1.65 * var(--unit)); } /* grows upwards, never under the bar */
 .film-card .big { position: static; width: auto; }
 .film-card p { display: inline-block; margin-top: .4em; padding: .3em .9em; border-radius: 99px; background: var(--ink); font: 800 calc(.55 * var(--unit))/1.2 "Baloo 2"; }
 .film-card .foot { position: absolute; z-index: 1; left: calc(var(--middle) - 4.5 * var(--unit)); width: calc(9 * var(--unit)); top: calc(var(--zero) - 1.1 * var(--unit)); display: flex; justify-content: center; gap: 1.2em; align-items: center; font-size: calc(.42 * var(--unit)); }
