@@ -5,6 +5,7 @@
 import { shade } from './colors.js';
 
 const TURN = Math.PI * 2;
+const VEILS = 9;
 
 /** Builds a shape: `shape((p) => p.ellipse(...))` */
 export function shape(draw) {
@@ -47,12 +48,12 @@ export function vinyl(ctx, path, color, { x, y, w, h, gloss = 1, edge = 0.05 }) 
   ctx.fillStyle = back;
   ctx.fillRect(x, y, w, h * 1.1);
 
-  ctx.globalAlpha = 0.5;
-  ctx.strokeStyle = shade(color, -0.72);
-  ctx.lineWidth = Math.min(w, h) * 0.2;
-  ctx.filter = `blur(${(Math.min(w, h) * 0.075 * ctx.getTransform().a).toFixed(1)}px)`;
-  ctx.stroke(path);
-  ctx.filter = 'none';
+  ctx.strokeStyle = shade(color, -0.72); // a soft shadow along the edge: many thin veils, because Safari cannot blur a canvas
+  ctx.globalAlpha = 0.52 / VEILS;
+  for (let i = 1; i <= VEILS; i++) {
+    ctx.lineWidth = Math.min(w, h) * 0.36 * (i / VEILS);
+    ctx.stroke(path);
+  }
 
   if (gloss) {
     const shine = ctx.createLinearGradient(0, y, 0, y + h * 0.42);
