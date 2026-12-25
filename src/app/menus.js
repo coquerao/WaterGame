@@ -1,5 +1,6 @@
 /** Everything outside a round: title, levels, cabinets, ducks and settings. Moving between them never makes a wave; pages simply float in. */
 import { DUCKS } from '../content/ducks.js';
+import { GAME } from '../content/names.js';
 import { STAGES, stagesIn } from '../content/stages.js';
 import { TOYS, toyOf } from '../content/toys.js';
 import { WORLDS } from '../content/worlds.js';
@@ -18,7 +19,7 @@ const TILE_PIXELS = 34;
 export class Menus {
   #save; #purse; #pages; #band; #screen; #play; #shelf = 0; #say;
 
-  /** @param parts { save, purse, pages, band, screen, say } @param play { stage(stage), arcade(), classic(), lesson(), set(name, value), advice() } */
+  /** @param parts { save, purse, pages, band, screen, say } @param play { stage(stage), arcade(), classic(), lesson(), set(name, value), advice(), dev() } */
   constructor({ save, purse, pages, band, screen, say }, play) {
     this.#save = save;
     this.#purse = purse;
@@ -40,7 +41,7 @@ export class Menus {
     this.#pages.show(titlePage({
       isNew: !this.#save.starCount, next: this.next, best: best ? digits(best) : '', starCount: this.#save.starCount, coins: digits(this.#purse.coins),
       onPlay: () => this.#play.stage(this.next), onLevels: () => this.levels(), onArcade: () => this.#play.arcade(), onClassic: () => this.#play.classic(),
-      onDucks: () => this.ducks(), onToys: () => this.#openShelf(), onSettings: () => this.#settings(), onLesson: () => this.#play.lesson(),
+      onDucks: () => this.ducks(), onToys: () => this.#openShelf(), onSettings: () => this.#settings(), onLesson: () => this.#play.lesson(), onDev: GAME.hasDev ? () => this.#play.dev() : null, isDev: this.#save.isPretending,
     }));
   }
 
@@ -69,11 +70,11 @@ export class Menus {
     this.#say('I accept. Where is my desk?');
   }
 
-  /** Opens a capsule on the screen. */
-  prize({ nextLabel, onNext }) {
+  /** Opens a capsule on the screen. @param prize only to show a certain one */
+  prize({ nextLabel, onNext, prize = this.#purse.open() }) {
     this.#band.effect('rattle');
     this.#pages.show(prizePage({
-      prize: this.#purse.open(), nextLabel, onNext, onHire: (duck) => this.hire(duck),
+      prize, nextLabel, onNext, onHire: (duck) => this.hire(duck),
       onCrack: (rarity) => { this.#band.effect('crack'); this.#band.effect(rarity === 'legendary' ? 'legendary' : 'honk'); for (const x of [-2.5, 0, 2.5]) this.#screen.tank.party(x, 7); },
     }));
   }

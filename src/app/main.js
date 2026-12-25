@@ -36,7 +36,7 @@ const screen = new Screen(canvas, { name: GAME.name, toy: toyOf(save.get('toy'))
 const camera = new Camera();
 const pages = new Pages();
 const callouts = new Callouts(() => screen.layout);
-const hud = new Hud({ onPause: () => game.pause() });
+const hud = new Hud({ onPause: () => game.pause(), onDev: () => game.openTools() });
 const buzz = (pattern) => { if (save.get('settings').buzz) navigator.vibrate?.(pattern); };
 const sidekick = new Sidekick();
 const say = (text) => {

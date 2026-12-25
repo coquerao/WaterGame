@@ -59,3 +59,20 @@ test('the whole toy fits on every screen, and touches land where they look', () 
     assert.ok(Math.abs(spot.x - TOY.right) < 1e-6 && Math.abs(spot.y - TOY.bottom) < 1e-6);
   }
 });
+
+test('DEV mode never touches the real progress', () => {
+  const storage = memory();
+  const save = new Save(storage);
+  save.set('coins', 12);
+  const written = storage.text;
+  save.pretend({ coins: 9999 });
+  save.pretend({});
+  save.set('coins', 5);
+  save.addResult('a', { stars: { won: true }, points: 500 });
+  assert.equal(storage.text, written);
+  save.stopPretending();
+  assert.equal(save.get('coins'), 12);
+  assert.equal(save.starCount, 0);
+  save.set('coins', 13);
+  assert.equal(new Save(storage).get('coins'), 13);
+});

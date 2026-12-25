@@ -158,6 +158,42 @@ const STEPS = {
     await page.context().close();
   },
 
+  async 'DEV mode opens everything, its tools work, and the real progress stays as it was'(browser) {
+    const page = await visit(browser, { save: { ...wonUpTo(1, ['bathtub-1']), coins: 7 } });
+    const before = await page.evaluate(() => localStorage.getItem('ringtide'));
+    await tap(page, 'DEV');
+    await page.getByRole('heading', { name: 'DEV' }).waitFor();
+    await page.waitForTimeout(900);
+    assert.equal(await page.locator('.dev-list .tile:enabled').count(), 20);
+    await picture(page, '05-dev');
+    for (const name of await page.locator('.dev-list .chips').nth(2).locator('.chip').allTextContents()) await page.locator('.dev-list .chips').nth(2).getByText(name, { exact: true }).click(); // every sound
+    await page.getByText('Endless time').click();
+    await page.getByRole('button', { name: 'Eruption' }).click();
+    await page.locator('.glass-hud .dev-button').waitFor();
+    await page.waitForTimeout(4000);
+    const tool = async (name) => { await page.locator('.glass-hud .dev-button').click(); await page.locator('.chip', { hasText: name }).first().click(); };
+    const names = await (async () => { await page.locator('.glass-hud .dev-button').click(); const all = await page.locator('.dev-list section:nth-of-type(n+2) .chip').allTextContents(); await picture(page, '05-tools'); await tap(page, 'Keep going'); return all; })();
+    const clock = await page.locator('.time').textContent();
+    for (const name of names) { await page.waitForTimeout(400); await tool(name); }
+    assert.equal(await page.locator('.time').textContent(), clock, 'time is endless');
+    await page.waitForTimeout(500);
+    await tool('Win');
+    await page.getByRole('heading', { name: 'Tank clear!' }).waitFor();
+    await tap(page, 'Levels');
+    await page.waitForTimeout(900);
+    assert.equal(await page.locator('.levels-page .tile:enabled').count(), 20);
+    assert.equal(await page.evaluate(() => localStorage.getItem('ringtide')), before);
+    await tap(page, 'Back');
+    await page.waitForTimeout(900);
+    await tap(page, 'DEV is on');
+    await page.waitForTimeout(900);
+    await tap(page, 'Leave DEV');
+    await page.getByRole('heading', { name: 'Ringtide' }).waitFor();
+    await page.waitForTimeout(900);
+    assert.match(await page.locator('.purse').last().textContent(), /27/, 'two stars and seven coins, as before');
+    await page.context().close();
+  },
+
   async 'the old toy has no clock'(browser) {
     const page = await visit(browser, { path: '?stage=classic&watch&seed=4' });
     await page.getByRole('heading', { name: 'All ten!' }).waitFor();

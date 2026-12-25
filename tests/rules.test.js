@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { STAGES } from '../src/content/stages.js';
 import { Ball } from '../src/rules/balls.js';
+import { CHALLENGES } from '../src/rules/challenges.js';
 import { Cup, CUPS, Peg } from '../src/rules/pegs.js';
 import { POWERS } from '../src/rules/powers.js';
 import { Ring } from '../src/rules/rings.js';
@@ -162,4 +163,20 @@ test('stars are kept, and tanks open one after the other', () => {
   assert.equal(isOpen(STAGES, {}, 0), true);
   assert.equal(isOpen(STAGES, {}, 1), false);
   assert.equal(isOpen(STAGES, { [STAGES[0].id]: { stars } }, 1), true);
+});
+
+test('the DEV tools can end a round, stop its clock, and start any challenge and fever', () => {
+  for (const id of Object.keys(CHALLENGES)) {
+    const round = new Round(STAGES[2], { seed: 5 });
+    round.isEndless = true;
+    round.advance(3);
+    round.startChallenge(id);
+    assert.equal(round.challenge.id, id);
+    round.score.wantFever();
+    round.advance(1);
+    assert.equal(round.score.inFever, true);
+    assert.equal(round.clock, round.fullClock);
+    round.end('lost');
+    assert.equal(round.phase, 'lost');
+  }
 });

@@ -1,7 +1,7 @@
 /** Which round, which film before it, what comes after it, and the wave that carries you from one tank to the next. */
 import { AWARD_WORDS } from '../content/jokes.js';
 import { CLASSIC, nextStage, STAGES, stagesIn } from '../content/stages.js';
-import { TOYS } from '../content/toys.js';
+import { TOYS, toyOf } from '../content/toys.js';
 import { WORLDS, worldOf } from '../content/worlds.js';
 import { BOSS_WORDS, CLASSIC_LINES, LOSE_LINES, WIN_LINES } from '../content/words.js';
 import { awardFor, Tally } from '../rules/awards.js';
@@ -13,6 +13,7 @@ import { Lesson } from './lesson.js';
 import { Menus } from './menus.js';
 import { Show } from './show.js';
 import { Trailer } from './trailer.js';
+import { Workshop } from './workshop.js';
 
 const WASH_SECONDS = { next: 1.35, again: 0.8 };
 const AFTER_SECONDS = { won: 2, lost: 1.6 };
@@ -21,7 +22,7 @@ const ARCADE = { seconds: 80, most: 150, bonus: 25, bossBonus: 45, prizeAfter: 3
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class Game {
-  #parts; #save; #band; #screen; #pages; #hud; #callouts; #camera; #motion; #sidekick; #purse; #menus; #input;
+  #parts; #save; #band; #screen; #pages; #hud; #callouts; #camera; #motion; #sidekick; #purse; #menus; #dev; #input;
   #mode = 'menu';              // menu, lesson, trailer, play, pause, after
   #show = null; #film = null; #stage = null; #options = {}; #arcade = null; #wash = null; #after = null; #tally = new Tally(); #seconds = 0; #pageAge = 0;
 
@@ -31,7 +32,11 @@ export class Game {
     ({ save: this.#save, band: this.#band, screen: this.#screen, pages: this.#pages, hud: this.#hud, callouts: this.#callouts, camera: this.#camera, motion: this.#motion, sidekick: this.#sidekick, purse: this.#purse } = parts);
     this.#menus = new Menus(parts, {
       stage: (stage) => this.#start(stage), arcade: () => this.#startArcade(), classic: () => this.#play(CLASSIC), lesson: () => this.#teach(STAGES[0]),
-      set: (name, value) => this.#set(name, value), advice: screenAdvice,
+      set: (name, value) => this.#set(name, value), advice: screenAdvice, dev: () => this.#dev.open(),
+    });
+    this.#dev = new Workshop(parts, this.#menus, {
+      play: (stage, options, film) => this.#play(stage, options, film), arcade: () => this.#startArcade(), lesson: () => this.#teach(STAGES[0]),
+      resume: () => this.#resume(), wear: () => this.#screen.toy.wear(toyOf(this.#save.get('toy')), this.#screen.layout),
     });
     parts.director.listener = (event) => this.#tally.hear(event);
     this.#applySettings();
@@ -72,14 +77,26 @@ export class Game {
     if (this.#mode === 'pause') return this.#resume();
     if (this.#film) return this.#endFilm();
     if (this.#mode !== 'play') return this.#pages.current?.back?.();
-    this.#mode = 'pause';
-    document.body.classList.add('is-paused');
-    this.#sidekick.hide();
-    this.#band.submerge(1);
+    this.#hold();
     this.#pages.show(pausePage({
       settings: this.#save.get('settings'), advice: screenAdvice(), onChange: (name, value) => this.#set(name, value),
       onResume: () => this.#resume(), onAgain: () => this.#again(), onLevels: () => this.#leave(() => this.#menus.levels()), onLeave: () => this.#leave(() => this.#menus.title()),
     }));
+  }
+
+  /** The DEV button on the glass. */
+  openTools() {
+    if (this.#mode !== 'play' || this.#wash?.act) return;
+    this.#hold();
+    this.#dev.tools(this.#show.round);
+  }
+
+  /** The round holds its breath while a page is open. */
+  #hold() {
+    this.#mode = 'pause';
+    document.body.classList.add('is-paused');
+    this.#sidekick.hide();
+    this.#band.submerge(1);
   }
 
   /** The page is hidden: stop, but only if there is something to stop. */
@@ -218,7 +235,7 @@ export class Game {
   /** From a menu or after a win: with everything a new tank deserves. */
   #start(stage) {
     if (!this.#save.wasCoached('lesson') && !this.#save.starCount) this.#teach(STAGES[0]);
-    else this.#play(stage, {}, { hasTrailer: !this.#save.get('results')[stage.id]?.stars.won });
+    else this.#play(stage, { isBot: this.#dev.options.isBot }, { hasTrailer: this.#dev.options.hasTrailer || !this.#save.get('results')[stage.id]?.stars.won });
   }
 
   #play(stage, options = {}, { hasTrailer = false, seconds } = {}) {
@@ -237,6 +254,8 @@ export class Game {
     this.#mode = 'play';
     this.#tally = new Tally();
     this.#show = new Show(this.#stage, { ...this.#parts, coach: this.#save }, this.#options);
+    this.#show.round.isEndless = Boolean(this.#dev.options.isEndless);
+    this.#hud.hasDev = this.#dev.isOpen;
   }
 
   #startArcade() {
@@ -249,7 +268,7 @@ export class Game {
     this.#play(STAGES[index % STAGES.length], { basePoints: points, seconds, most: ARCADE.most });
   }
 
-  #again() { if (this.#arcade) this.#startArcade(); else this.#play(this.#stage, {}, { seconds: WASH_SECONDS.again }); }
+  #again() { if (this.#arcade) this.#startArcade(); else this.#play(this.#stage, { isBot: this.#dev.options.isBot }, { seconds: WASH_SECONDS.again }); }
 
   // --- after a round
 

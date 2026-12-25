@@ -148,3 +148,24 @@
 @media (prefers-reduced-motion: reduce) { .capsule, .rays, .prize-stage .duck, .tile.is-picked, .wiggle { animation: none; } }
 .levels-page { padding-block: calc(.3 * var(--unit)); }
 .levels-page .worlds { gap: calc(.18 * var(--unit)); }
+
+/* DEV mode */
+.dev-button { position: absolute; z-index: 1; left: 0; top: 0; padding: .3em .75em; border: 2px dashed #ffd21f; border-radius: .6em; background: rgb(12 6 36 / .75); color: #ffd21f; font: calc(.48 * var(--unit))/1.2 "Titan One"; cursor: pointer; min-height: calc(1.1 * var(--unit)); min-width: calc(1.6 * var(--unit)); }
+.title-page .dev-button { left: calc(.2 * var(--unit)); top: calc(.2 * var(--unit)); }
+.dev-button.on { background: #ffd21f; color: var(--ink); border-style: solid; }
+.dev-page { justify-content: flex-start; gap: calc(.25 * var(--unit)); padding: calc(.3 * var(--unit)); }
+.dev-page header { width: 100%; display: grid; grid-template-columns: calc(1.25 * var(--unit)) 1fr calc(1.25 * var(--unit)); align-items: center; }
+.dev-page > header h2 { font-size: calc(.95 * var(--unit)); }
+.dev-list { flex: 1; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; display: grid; align-content: start; gap: calc(.4 * var(--unit)); padding: calc(.35 * var(--unit)); border-radius: calc(.6 * var(--unit)); background: rgb(18 8 52 / .82); text-align: left; -webkit-overflow-scrolling: touch; }
+#ui .dev-list button, #ui .dev-list label, #ui .dev-list input { touch-action: pan-y; }
+.dev-list > p { font: 600 calc(.46 * var(--unit))/1.25 "Baloo 2"; }
+.dev-list h3 { font: calc(.56 * var(--unit))/1.4 "Titan One"; color: var(--gold); }
+.dev-list .worlds h3 { color: white; }
+.dev-list .controls { width: 100%; padding: 0; background: none; }
+.dev-list .tile { overflow: hidden; }
+.dev-list .tile small { font: 800 calc(.29 * var(--unit))/1 "Baloo 2"; text-align: center; }
+.chips { display: flex; flex-wrap: wrap; gap: calc(.2 * var(--unit)); }
+.chip { min-height: calc(1.05 * var(--unit)); padding: .25em .8em; border: 0; border-radius: 99px; background: linear-gradient(#a98bff, #6b41e0); color: white; font: calc(.46 * var(--unit))/1.2 "Titan One"; cursor: pointer; box-shadow: 0 2px 0 #35177f; }
+.chip::first-letter { text-transform: uppercase; }
+.chip:active { transform: translateY(2px); box-shadow: none; }
+.glass-hud .dev-button { top: calc(1.35 * var(--unit)); }

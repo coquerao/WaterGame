@@ -11,10 +11,13 @@ export class Hud {
   #fever = h('i'); #combo = h('span', { class: 'combo' }); #bossBar = h('i'); #bossName = h('span'); #boss = h('div', { class: 'boss-bar', hidden: true }, this.#bossName, h('div', {}, this.#bossBar));
   #challenge = h('div', { class: 'challenge', hidden: true }); #challengeParts = null; #shown = 0; #written = {};
 
-  /** @param onPause called by the pause button */
-  constructor({ onPause }) {
+  #dev;
+
+  /** @param onPause called by the pause button @param onDev called by the button that only shows in DEV mode */
+  constructor({ onPause, onDev = () => {} }) {
+    this.#dev = h('button', { type: 'button', class: 'dev-button', hidden: true, onclick: onDev, 'data-sound': 'click' }, 'DEV');
     this.element = h('div', { class: 'lid', hidden: true }, h('div', { class: 'row' }, h('span', { class: 'clock' }, this.#time), this.#points, this.#goal), h('div', { class: 'fever', title: 'Fever' }, this.#fever), this.#combo);
-    this.glass = h('div', { class: 'glass-hud', hidden: true }, this.#boss, this.#challenge, roundButton('Pause', onPause, 'pause', { kind: 'pause small' }));
+    this.glass = h('div', { class: 'glass-hud', hidden: true }, this.#boss, this.#challenge, this.#dev, roundButton('Pause', onPause, 'pause', { kind: 'pause small' }));
   }
 
   show(round, basePoints = 0) {
@@ -26,6 +29,8 @@ export class Hud {
     this.#goal.hidden = Boolean(round.boss);
     if (round.boss) this.#bossName.textContent = BOSS_WORDS[round.boss.id].title;
   }
+
+  set hasDev(hasDev) { this.#dev.hidden = !hasDev; }
 
   hide() { this.element.hidden = this.glass.hidden = true; }
 

@@ -31,6 +31,7 @@ export class Round {
   phase = 'ready';             // ready, play, buzzer, won, lost
   seconds = 0;
   pace = 1; isRainbow = false; // changed by powers
+  isEndless = false;           // the clock stands still; only for testing
   isSwapped = false;           // changed by a challenge: left is right
   power = null; active = null; // the power in the middle button, and the one at work { id, left, seconds }
   challenge = null;
@@ -137,7 +138,7 @@ export class Round {
     if (this.phase === 'ready' && this.#phaseLeft <= 0) {
       this.phase = 'play';
       this.tell('go');
-    } else if (this.phase === 'play' && !this.isZen && !this.score.inFever) {
+    } else if (this.phase === 'play' && !this.isZen && !this.isEndless && !this.score.inFever) {
       const before = this.clock;
       this.clock = Math.max(0, this.clock - seconds);
       if (this.clock < 10 && Math.ceil(before) !== Math.ceil(this.clock)) this.tell('tick', { left: Math.ceil(this.clock) });
@@ -165,6 +166,9 @@ export class Round {
     if (phase === 'won' && !this.isZen) this.tell('time-bonus', { points: this.score.add((Math.floor(this.clock) * 200) / this.score.multiplier) });
     this.tell(phase);
   }
+
+  /** Ends the round at once: 'won' or 'lost'. */
+  end(phase) { if (!this.isOver) this.#finish(phase); }
 
   // --- rings
 
@@ -364,7 +368,11 @@ export class Round {
     this.#nextChallenge = CHALLENGE_REST;
     const fitting = fittingChallenges(this.stage.challenges ?? [], this).filter((id) => id !== this.#lastChallenge);
     if (!fitting.length) return;
-    const id = this.dice.pick(fitting);
+    this.startChallenge(this.dice.pick(fitting));
+  }
+
+  startChallenge(id) {
+    this.challenge?.stop();
     this.#lastChallenge = id;
     this.tell('challenge', { id });
     this.challenge = new Challenge(id, this);

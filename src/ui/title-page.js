@@ -6,12 +6,13 @@ import { icon } from './icons.js';
 /** The name in bouncing letters. */
 export const logo = () => h('h1', { class: 'logo', 'aria-label': GAME.name }, [...GAME.name.toUpperCase()].map((letter, i) => h('span', { 'aria-hidden': 'true', style: `--i:${i}`, 'data-letter': letter }, letter)));
 
-/** @param next the tank that waits for you: Play goes straight there */
-export function titlePage({ next, onPlay, onLevels, onArcade, onClassic, onDucks, onToys, onSettings, onLesson, best, starCount, coins, isNew }) {
+/** @param next the tank that waits for you: Play goes straight there @param onDev opens DEV mode; null = no button */
+export function titlePage({ next, onPlay, onLevels, onArcade, onClassic, onDucks, onToys, onSettings, onLesson, onDev, isDev, best, starCount, coins, isNew }) {
   const play = button('Play', onPlay, { kind: 'main huge', picture: 'play', sound: 'click' });
   if (!isNew) play.append(h('small', {}, next.name));
   return {
     element: h('section', { class: 'page title-page' },
+      onDev && h('button', { type: 'button', class: `dev-button ${isDev ? 'on' : ''}`, onclick: onDev, 'data-sound': 'click' }, isDev ? 'DEV is on' : 'DEV'),
       h('header', {}, logo(), h('p', { class: 'claim' }, GAME.claim)),
       h('nav', {}, play,
         h('div', { class: 'row' }, button('Levels', onLevels, { kind: 'blue', picture: 'map' }), button(best ? best : 'Arcade', onArcade, { kind: 'pink', picture: 'trophy' })),

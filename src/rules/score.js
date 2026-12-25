@@ -37,6 +37,9 @@ export class Score {
 
   breakCombo() { this.combo = this.comboLeft = 0; }
 
+  /** Fever, now. */
+  wantFever() { this.#feverWanted = true; }
+
   /** @returns true once, when the meter is full */
   takeFever() {
     if (!this.#feverWanted) return false;

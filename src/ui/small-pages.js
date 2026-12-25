@@ -9,7 +9,7 @@ const slider = (label, value, onInput) => {
   return h('label', { class: 'slider' }, h('span', {}, label), input);
 };
 
-const toggle = (label, isOn, onChange, note = '') => {
+export const toggle = (label, isOn, onChange, note = '') => {
   const input = h('input', { type: 'checkbox', role: 'switch' });
   input.checked = isOn;
   const text = h('small', {}, note);

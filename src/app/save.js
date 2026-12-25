@@ -28,7 +28,7 @@ function understand(text) {
 }
 
 export class Save {
-  #data; #storage;
+  #data; #storage; #real = null;
 
   constructor(storage) {
     this.#storage = storage;
@@ -41,7 +41,21 @@ export class Save {
 
   set(name, value) {
     this.#data = { ...this.#data, [name]: value };
+    if (this.isPretending) return;
     try { this.#storage.setItem(GAME.saveKey, JSON.stringify(this.#data)); } catch { /* the same */ }
+  }
+
+  get isPretending() { return this.#real !== null; }
+
+  /** From now on this is what we remember, and nothing is written, until `stopPretending`. The settings stay. */
+  pretend(data) {
+    this.#real ??= this.#data;
+    this.#data = { ...EMPTY, ...data, settings: this.#data.settings };
+  }
+
+  stopPretending() {
+    if (this.#real) this.#data = this.#real;
+    this.#real = null;
   }
 
   setting(name, value) { this.set('settings', { ...this.#data.settings, [name]: value }); }

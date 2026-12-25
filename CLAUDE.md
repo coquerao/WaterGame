@@ -24,6 +24,8 @@ The name is a working title and **must change before a launch**: an iPhone game 
 - `npm start` serves the game at http://localhost:8140 (`PORT` changes it); `npm test` runs all tests
 - `?stage=disco-boss` opens a tank at once, `&watch` lets the bot play, `&seed=3` repeats the same round
 - `?stage=disco-1&film` shows a trailer first
+- *DEV* on the title page (`app/workshop.js`, `ui/dev-page.js`): every tank, feature, song and sound; on the glass a *DEV* button with powers, challenges, win, lose...
+  It works on a pretended save (`Save.pretend`), so real progress is safe. New features deserve a chip there. **Before a launch set `hasDev: false` in `content/names.js`.**
 - App icons: `NODE_PATH=$(npm root -g) node tools/icons/make.cjs` paints all ideas into `assets/icons/ideas`, with a name behind it that one becomes the icon
 - A push to `main` and to `gh-pages` updates https://coquerao.github.io/WaterGame/
 - Balance, walkthrough and demo video: skill `ringtide-check`

@@ -3,4 +3,5 @@ export const GAME = {
   name: 'Ringtide',
   claim: 'The water toy that fights back',
   saveKey: 'ringtide',
+  hasDev: true, // the DEV button on the title page; false before a launch
 };
