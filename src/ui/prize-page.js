@@ -27,7 +27,7 @@ export function prizePage({ prize: { duck, isNew, coins }, nextLabel, onCrack, o
     title.textContent = isNew ? 'New duck!' : 'Oh. Him again.';
     words.replaceChildren(h('b', { class: `badge ${duck.rarity}` }, RARITY[duck.rarity]), h('strong', {}, duck.name), h('p', {}, isNew ? duck.line : `A twin! Here are ${coins} coins instead.`));
     words.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 180, easing: 'cubic-bezier(.2, 1.7, .4, 1)', fill: 'backwards' });
-    nav.replaceChildren(button(nextLabel, onNext, { kind: 'main', picture: 'play' }), isNew && hire);
+    nav.replaceChildren(button(nextLabel, onNext, { kind: 'main', picture: 'play' }), ...(isNew ? [hire] : []));
   }
   const press = () => (isOpen ? onNext() : crack());
   return { element, ok: press, left: press, right: press, back: onNext };

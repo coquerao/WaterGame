@@ -55,6 +55,8 @@ window.career = (seed = 1) => {
     if (since > FLOWS) { problems.push(`stuck for ${FLOWS} s at ${round?.stage.id}: ${open?.textContent.slice(0, 80) ?? round?.phase}`); break; }
     if (take.round !== round) { round = take.round; player = human(seed * 100 + log.length); }
     if (open) {
+      const slip = /\b(false|undefined|null|NaN|\[object)\b/.exec(open.textContent)?.[0];
+      if (slip) { problems.push(`a page says "${slip}": ${open.textContent.slice(0, 120)}`); break; }
       if (calm > 0 || since < THUMB) continue;
       calm = THUMB;
       const all = words(open);
