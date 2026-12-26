@@ -12,7 +12,9 @@ The name was chosen by the owner on 25 December 2026 (it was called Ringtide bef
 - **Every win rewards the player** (coins, a medal, a prize capsule).
 - Amazing graphics and physics. **Every change of scene is a smooth, beautiful transition**. The big water wave is only for starting a tank or going to the next one, never for menus.
 - A first lesson for new players, and a quick, exciting trailer before every new tank.
-- Music with action and many instruments; **every world has its own band**.
+- **Exciting from the first second** (children and adults who tried it on 25 December 2026 were not impressed: dull buttons, slow water, simple music): there is always something to shoot at,
+  every press is a shot with a kick, and `tests/action.test.js` fails when a tank gets boring. Demo videos are only filmed again when the owner asks.
+- **Action music** that builds up and drops, many instruments; **every world has its own band**.
 - Simple navigation: Play goes straight on, *Levels* shows every world at once.
 - **Use the whole screen** on phones.
 - Many cabinets to choose from, with art like pinball machines.
@@ -31,7 +33,8 @@ The name was chosen by the owner on 25 December 2026 (it was called Ringtide bef
 - A push to `main` and to `gh-pages` updates https://coquerao.github.io/WaterGame/
 - Nine videos in `videos/` are filmed from the real game: `tools/film/README.md`. When the look or the rules change, film them again
 - After changing rules or tanks: `node tools/check/fuzz.mjs 100` (nothing may break), `node tools/check/balance.mjs 20` (a human should win 14 to 20 of 20, and all after three losses),
-  and `ONLY=career` of the walkthrough (the real game from the first visit to the last boss, in seconds)
+  `tests/action.test.js` (never more than 15% of the time without a hit) and `ONLY=career` of the walkthrough (the real game from the first visit to the last boss, in seconds)
+- After changing music: `python3 tools/check/listen.py` measures loudness, colour and load of every song
 - Balance, walkthrough and videos: skill `splashcade-check`
 
 ## Architecture
@@ -48,11 +51,13 @@ Dependencies only point down this list. `tests/architecture.test.js` enforces it
 
 How a moment travels: `Input` -> `Game` -> `Show` -> `Round` (rules) tells events -> `Director` turns each into sound, light and words.
 `Game` runs rounds, films and the wave; `Menus` has every page outside a round; `Purse` has coins and prizes; `Commentator` decides when the duck speaks.
-Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `SHAPES`, `CUPS`, `AWARDS`, `DUCKS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
+Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `SHAPES`, `CUPS`, `SWARMS`, `AWARDS`, `DUCKS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
 
 ## Ideas everything depends on
 - **Real physics, 120 steps a second** (`rules/tuning.js` has every number). A ring is two circles on a stick, so it really falls over a peg or bounces off its tip.
   Rising rings pass in front of the pegs; falling ones go behind the glass. Everything floats in `Water.flowAt`, bubbles too.
+- **The buttons are triggers of a water cannon** (`rules/triggers.js`): a press fires at once, hammering is rapid fire, holding builds up pressure and letting go is a MEGA BLAST.
+- **The shooting gallery** (`rules/gallery.js`, `rules/swarms.js`): jellies, pufferfish and flying chests swim through the jets all the time. Whatever has a `shot` in `KINDS` (things.js) feels the water: powers, urchins, fish and bosses too.
 - **Never say no where there is room to see** (the owner lost rounds to this): a full target takes one more for a bonus (`Round.#hookExtra`) and shows a green check; dots count the rest;
   a shut lid knocks you back up instead of ignoring you. `isDone` = nothing missing, `isShut` = nothing gets in now, `isOpen` = worth aiming at.
 - **Whatever swims is of use:** when a kind is no longer needed, the leftovers turn into what is (`#changeUseless`). Without this a tank could never end.
@@ -64,7 +69,8 @@ Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENG
 - **One picture:** the tank is drawn on its own layer with smooth edges, then glow, then glass, case, lamps and buttons, then the wave (`view/screen.js`).
 - **The case is drawn once** into a layer (`ToyView`), so a cabinet costs nothing while playing.
 - **UI is measured in tank units** (`--unit`), so menus sit inside the glass on every screen. The three buttons of the toy work in every menu.
-- **Music grows in layers** and never restarts. Fever makes it faster and higher.
+- **The beat drops on "GO!"**: a song waits in its `BUILD` section (drum roll, sweep, silence) until `band.drop()`. A combo of 3 brings in the whole band, the last ten seconds and fever make it faster and higher.
+- **Instruments are recorded once** (`audio/sampler.js`) and then only played back, so they can be seven saws wide. `band.prepare(song)` records before anybody waits.
 - **No sound and no motion sensor before a tap:** browsers forbid it.
 - **Saves are repaired, never trusted** (`app/save.js`). Ids of stages and toys are in saves: do not rename them.
 

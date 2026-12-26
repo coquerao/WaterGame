@@ -29,6 +29,13 @@ export class Score {
     return this.add(points);
   }
 
+  /** The water hit something. @param chain how many in a row */
+  shoot(points, chain) {
+    this.#warm(SCORE.feverShot);
+    if (this.combo) this.comboLeft = SCORE.comboSeconds; // shooting keeps the combo alive
+    return this.add(points * chain);
+  }
+
   add(points) {
     const worth = Math.round(points * this.multiplier);
     this.points += worth;

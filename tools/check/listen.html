@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Splashcade: listening room</title>
+<script type="module">
+/** Plays a song without a loudspeaker, as fast as it can, so its loudness and colours can be measured: tools/check/listen.py */
+import { Band } from '../../src/audio/band.js';
+import { SONGS } from '../../src/content/songs/index.js';
+
+const RATE = 44100;
+const FRAME = 1 / 20;
+const toText = (buffer) => {
+  const [left, right] = [buffer.getChannelData(0), buffer.getChannelData(1)];
+  const samples = new Int16Array(left.length * 2);
+  for (let i = 0; i < left.length; i++) { samples[i * 2] = Math.max(-1, Math.min(1, left[i])) * 32767; samples[i * 2 + 1] = Math.max(-1, Math.min(1, right[i])) * 32767; }
+  const bytes = new Uint8Array(samples.buffer);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+};
+const render = async (seconds, act) => {
+  const context = new OfflineAudioContext(2, seconds * RATE, RATE);
+  const band = new Band(SONGS, context);
+  band.volumes = { music: 1, effects: 1 };
+  let peak = 0;
+  const steps = await act(band);
+  for (let i = 1; i < seconds / FRAME; i++) context.suspend(i * FRAME).then(() => { steps?.(band, i * FRAME); band.tick(); context.resume(); });
+  const began = performance.now();
+  const sound = await context.startRendering();
+  const took = (performance.now() - began) / 1000;
+  for (const side of [0, 1]) for (const value of sound.getChannelData(side)) peak = Math.max(peak, Math.abs(value));
+  return { data: toText(sound), peak, load: took / seconds };
+};
+window.listen = async (name, { seconds = 60, intensity = 2, isWaiting = false } = {}) => {
+  let prepared = 0;
+  const result = await render(seconds, async (band) => {
+    const began = performance.now();
+    await band.prepare(name);
+    prepared = performance.now() - began;
+    band.play(name, { isWaiting });
+    band.intensity = intensity;
+    band.tick();
+  });
+  return { ...result, prepared, tape: 0 };
+};
+/** One effect after the other, a second apart. */
+window.effects = (list) => render(list.length, async () => (band, time) => { if (Math.abs(time % 1 - FRAME) < 0.01) { const [name, options] = list[Math.floor(time)] ?? []; if (name) band.effect(name, options); } });
+window.songs = Object.keys(SONGS);
+document.title = 'ready';
+</script>

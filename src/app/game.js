@@ -21,6 +21,8 @@ const AFTER_SECONDS = { won: 2, lost: 1.6 };
 const DEAF_SECONDS = 0.7;      // a new page does not hear the buttons at once: thumbs are still squeaking
 const ARCADE = { seconds: 80, most: 150, bonus: 25, bossBonus: 45, prizeAfter: 3 };
 
+const songOf = (stage) => { const { song, bossSong } = worldOf(stage.world); return stage.isZen ? 'classic' : stage.boss ? bossSong : song; };
+
 export class Game {
   #parts; #save; #band; #screen; #pages; #hud; #callouts; #camera; #motion; #sidekick; #purse; #menus; #dev; #input;
   #mode = 'menu';              // menu, lesson, trailer, play, pause, after
@@ -45,6 +47,8 @@ export class Game {
   set input(input) { this.#input = input; }
 
   open() {
+    this.#band.prepare('title');
+    this.#band.prepare(songOf(this.#menus.next));
     this.#dream(worldOf(this.#menus.next.world));
     this.#menus.title();
   }
@@ -69,7 +73,10 @@ export class Game {
     }
   }
 
-  release(name) { if (name !== 'power') this.#band.effect('release'); }
+  release(name) {
+    if (this.#mode === 'play' || this.#mode === 'pause') this.#show.release(name);
+    if (name !== 'power') this.#band.effect('release');
+  }
   slap(side) { if (this.#mode === 'play') this.#show.slap(side); }
 
   pause() {
@@ -116,7 +123,7 @@ export class Game {
     this.#pageAge = this.#pages.current ? this.#pageAge + seconds : 0;
     this.#motion.frame(seconds);
     this.#band.tick();
-    this.#screen.toy.step(seconds, this.#input.down, this.#show.round.water.bellows);
+    this.#screen.toy.step(seconds, this.#input.down, this.#show.round);
     if (this.#mode !== 'pause') {
       this.#screen.tank.step(seconds, this.#show.round);
       if (this.#film) this.#playFilm(seconds); else this.#playOn(seconds);
@@ -244,8 +251,9 @@ export class Game {
     const isNewWorld = STAGES.findIndex(({ world: id }) => id === stage.world) === STAGES.indexOf(stage);
     this.#stage = stage;
     this.#options = options;
+    this.#band.prepare(songOf(stage));
     this.#washTo(world, () => {
-      this.#band.play(stage.isZen ? 'classic' : stage.boss ? world.bossSong : world.song);
+      this.#band.play(songOf(stage), { isWaiting: !stage.isZen }); // the beat drops on "Go!"
       if (hasTrailer) this.#roll('trailer', new Trailer({ stage, world, isNewWorld }, { ...this.#parts, coach: this.#save }));
       else this.#begin();
     }, seconds);
@@ -323,6 +331,7 @@ export class Game {
     this.#hud.hide();
     this.#callouts.clear();
     this.#callouts.isSilent = true;
+    if (next) this.#band.prepare(songOf(next)); // while nobody waits for it
     const goOn = next ? () => this.#start(next) : () => this.#leave(() => this.#menus.levels());
     const nextLabel = next ? (next.boss ? 'Fight the boss' : 'Next tank') : 'Levels';
     this.#pages.show(resultPage({

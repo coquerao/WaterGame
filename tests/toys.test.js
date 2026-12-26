@@ -18,7 +18,7 @@ test('there is plenty to choose from the start, and always something to play for
 
 test('colours are colours', () => {
   for (const { id, case: plastic, dark, trim, buttons, letters, lamps, corners } of TOYS) {
-    for (const color of [plastic, dark, trim, buttons, letters, ...lamps]) assert.match(color, /^#[0-9a-f]{6}$/, id);
+    for (const color of [plastic, dark, trim, ...buttons, letters, ...lamps]) assert.match(color, /^#[0-9a-f]{6}$/, id);
     assert.equal(corners.length, 2);
   }
 });

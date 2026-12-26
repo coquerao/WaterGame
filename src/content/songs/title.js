@@ -1,19 +1,20 @@
-/** The theme: pinball rock with horns. */
+/** The theme: stadium rock for one thumb and another thumb. */
 export const title = {
-  bpm: 136,
+  bpm: 144,
   sections: {
     A: {
-      chords: 'D A Bm G D A G A', bass: 'rave', bassVoice: 'bass', power: 'chug', hits: 'brass', arp: 'up', arpLayer: 1, drums: 'bang', perc: 'soul', voice: 'super',
-      lead: `F#5/1 A5/1 D6/1.5 C#6/.5  A5/2 E5/1 F#5/.5 G5/.5  F#5/1 D5/1 B4/1 D5/1  B4/3 -/1
-             F#5/1 A5/1 D6/1.5 E6/.5  C#6/2 A5/1 B5/.5 C#6/.5  D6/1 B5/1 G5/1 A5/.5 B5/.5  A5/3 -/1`,
+      chords: 'Bm G D A Bm G D A', bass: 'galaxy', bassVoice: 'bass', power: 'chug', comp: 'french', compVoice: 'stab', drums: 'euro', perc: 'soul', voice: 'super', second: 'brass', arp: 'roll', arpLayer: 1,
+      lead: `F#5/1 B5/1 D6/1.5 C#6/.5  B5/1.5 A5/.5 G5/1 D5/1  F#5/1 A5/1 D6/1.5 E6/.5  C#6/2 A5/1 -/1
+             F#6/1 D6/1 B5/1.5 C#6/.5  D6/1.5 B5/.5 G5/2  A5/1 D6/1 F#6/1.5 E6/.5  E6/3 -/1`,
     },
     B: {
-      chords: 'Bm G D A Em G A A', bass: 'octaves', bassVoice: 'bass', power: 'ring', pad: 'strings', hits: 'shout', arp: 'jump', arpLayer: 1, drums: 'rave', perc: 'soul', voice: 'solo', second: 'strings',
+      chords: 'Bm G D A Em G A A', bass: 'drive', bassVoice: 'bass', power: 'gallop', pad: 'strings', hits: 'punch', drums: 'dbeat', perc: 'soul', voice: 'solo', second: 'strings', arp: 'siren', arpLayer: 1,
       lead: `B5/1.5 A5/.5 F#5/1 D5/1  G5/1.5 A5/.5 B5/2  A5/1.5 F#5/.5 D5/1 F#5/1  E5/3 -/1
              G5/1.5 F#5/.5 E5/1 G5/1  B5/1.5 A5/.5 G5/1 B5/1  C#6/2 E6/1 D6/.5 C#6/.5  A5/3 -/1`,
     },
+    BUILD: { chords: 'G A A A', build: true, bass: 'climb', power: 'sixteen', comp: 'sixteen', compVoice: 'stab' },
   },
-  form: [{ use: 'A', lead: null }, { use: 'A' }, { use: 'B' }, { use: 'A', voice: 'trumpet', second: 'super' }],
+  form: [{ use: 'BUILD' }, { use: 'A' }, { use: 'B' }, { use: 'A', lead: null, riff: 'racer', drums: 'house' }, { use: 'BUILD' }, { use: 'B', voice: 'trumpet' }],
 };
 
 /** The old toy: a music box and lots of time. */

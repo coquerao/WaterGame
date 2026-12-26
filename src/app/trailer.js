@@ -5,11 +5,11 @@ import { Show } from './show.js';
 
 const WARM_UP = 5.5;           // seconds the good player has played already when the film begins
 const FRAME = 1 / 60;
-const OPENING = 1.35;
-const CARD = 1.45;
-const FINALE = 0.5;
+const OPENING = 0.95;         // short: people want to shoot, not to watch
+const CARD = 1;
+const FINALE = 0.3;
 const CLOSE = 0.42;            // 0 = the whole tank, 1 = infinitely close
-const MOST_CARDS = 3;
+const MOST_CARDS = 2;
 
 /** @returns shots: { seconds, zoom, look() -> { x, y }, title, line, kind, sound } */
 function shotsFor({ stage, world, round, isNewWorld }) {

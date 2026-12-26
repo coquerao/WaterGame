@@ -23,6 +23,13 @@ export class Conductor {
     return Math.max(0, this.#anchor.beat + (this.#context.currentTime - latency - this.#anchor.time) / this.#secondsPerBeat);
   }
 
+  /** Goes to another place in the song, at once. @param wait seconds until it sounds */
+  jumpTo(beat, wait = 0.03) {
+    this.#anchor = { beat, time: this.#context.currentTime + wait };
+    this.#rounds = 0;
+    this.#next = Math.max(0, this.#song.notes.findIndex((note) => note.beat >= beat));
+  }
+
   get chord() { return this.#song.chordAt(this.beat); }
 
   /** @param hurry 1 = as written, 1.1 = a little faster */

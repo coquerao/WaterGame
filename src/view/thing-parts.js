@@ -62,7 +62,75 @@ const cross = (ctx) => {
   ctx.stroke(shape((p) => { p.moveTo(-0.26, -0.26); p.lineTo(0.26, 0.26); p.moveTo(0.26, -0.26); p.lineTo(-0.26, 0.26); }));
 };
 
+/** A jelly with a face, white, to be tinted. */
+function jelly(ctx) {
+  ctx.lineCap = 'round';
+  for (const [x, long] of [[-0.36, 0.34], [-0.12, 0.5], [0.13, 0.42], [0.37, 0.32]]) {
+    for (const [width, color] of [[0.2, 'rgb(20 10 50 / .75)'], [0.12, '#ffffff']]) {
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      ctx.stroke(shape((p) => { p.moveTo(x, 0.12); p.quadraticCurveTo(x + 0.12, 0.12 + long * 0.5, x - 0.03, 0.14 + long); }));
+    }
+  }
+  vinyl(ctx, blob([[-0.6, 0.16], [-0.56, -0.26], [0, -0.62], [0.56, -0.26], [0.6, 0.16], [0.3, 0.1], [0, 0.22], [-0.3, 0.1]]), '#f4f4f4', { x: -0.6, y: -0.62, w: 1.2, h: 0.85 });
+  for (const x of [-0.21, 0.21]) {
+    ctx.fillStyle = 'white'; ctx.fill(oval(x, -0.13, 0.15, 0.17));
+    ctx.fillStyle = '#1b1030'; ctx.fill(oval(x * 0.9, -0.1, 0.08, 0.1));
+    ctx.fillStyle = 'white'; ctx.fill(oval(x * 0.9 - 0.03, -0.14, 0.03));
+  }
+  ctx.fillStyle = '#1b1030'; ctx.fill(oval(0, 0.06, 0.06, 0.045));
+}
+
+function puffer(ctx) {
+  for (let i = 0; i < 16; i++) {
+    const at = (i / 16) * Math.PI * 2;
+    vinyl(ctx, shape((p) => { p.moveTo(Math.cos(at - 0.13) * 0.56, Math.sin(at - 0.13) * 0.56); p.lineTo(Math.cos(at) * 0.84, Math.sin(at) * 0.84); p.lineTo(Math.cos(at + 0.13) * 0.56, Math.sin(at + 0.13) * 0.56); p.closePath(); }), '#ffe08a', { x: -0.8, y: -0.8, w: 1.6, h: 1.6, gloss: 0, edge: 0.03 });
+  }
+  ball(ctx, 0, 0, 0.62, '#ff8a1f');
+  ctx.fillStyle = '#fff3c9'; ctx.fill(shape((p) => { p.ellipse(0, 0.2, 0.46, 0.34, 0, 0, Math.PI); p.closePath(); }));
+  for (const x of [-0.25, 0.25]) {
+    ctx.fillStyle = 'white'; ctx.fill(oval(x, -0.13, 0.2));
+    ctx.strokeStyle = '#4a1d00'; ctx.lineWidth = 0.035; ctx.stroke(oval(x, -0.13, 0.2));
+    ctx.fillStyle = '#1b1030'; ctx.fill(oval(x * 0.86, -0.11, 0.085));
+    ctx.lineWidth = 0.07; ctx.lineCap = 'round'; ctx.stroke(shape((p) => { p.moveTo(x * 1.75, -0.33); p.lineTo(x * 0.5, -0.4 + 0.1); }));
+  }
+  ctx.fillStyle = '#7a1420'; ctx.fill(oval(0, 0.2, 0.12, 0.09));
+}
+
+function chest(ctx) {
+  for (const [x, color] of [[-0.42, '#ff4d6d'], [0.42, '#38c7ff']]) {
+    ctx.strokeStyle = 'rgb(255 255 255 / .8)'; ctx.lineWidth = 0.035;
+    ctx.stroke(shape((p) => { p.moveTo(x * 0.9, 0); p.lineTo(x, -0.62); }));
+    ball(ctx, x, -0.95, 0.38, color);
+  }
+  const box = { x: -0.75, y: -0.1, w: 1.5, h: 0.85 };
+  vinyl(ctx, shape((p) => p.roundRect(-0.72, 0.18, 1.44, 0.62, 0.1)), '#a4541c', { ...box, gloss: 0 });
+  vinyl(ctx, shape((p) => p.roundRect(-0.76, -0.2, 1.52, 0.46, [0.3, 0.3, 0.06, 0.06])), '#c76b24', { ...box, y: -0.2, h: 0.5, gloss: 0.5 });
+  ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#6b4300'; ctx.lineWidth = 0.03;
+  for (const x of [-0.56, 0.42]) { ctx.fillRect(x, -0.19, 0.14, 0.98); ctx.strokeRect(x, -0.19, 0.14, 0.98); }
+  vinyl(ctx, shape((p) => p.roundRect(-0.16, 0.08, 0.32, 0.36, 0.07)), '#ffd23a', { x: -0.16, y: 0.08, w: 0.32, h: 0.36, gloss: 0.6, edge: 0.035 });
+  ctx.fillStyle = '#5a3500'; ctx.fill(oval(0, 0.23, 0.055)); ctx.fillRect(-0.025, 0.24, 0.05, 0.12);
+}
+
+/** The muzzle of a water cannon, chrome and brass. */
+function barrel(ctx) {
+  vinyl(ctx, shape((p) => { p.moveTo(-0.46, 0.7); p.lineTo(-0.52, -0.2); p.lineTo(0.52, -0.2); p.lineTo(0.46, 0.7); p.closePath(); }), '#8fa3c7', { x: -0.52, y: -0.2, w: 1.04, h: 0.9, gloss: 0 });
+  for (const [x, a] of [[-0.3, 0.75], [-0.14, 0.25], [0.34, 0.3]]) { ctx.fillStyle = `rgb(255 255 255 / ${a})`; ctx.fillRect(x, -0.18, 0.09, 0.86); }
+}
+
+/** Its rim, white, to be tinted like the button that fires it. */
+function barrelRim(ctx) {
+  vinyl(ctx, shape((p) => p.roundRect(-0.7, -0.48, 1.4, 0.38, 0.17)), '#f2f2f2', { x: -0.7, y: -0.48, w: 1.4, h: 0.38, gloss: 0.8 });
+  vinyl(ctx, shape((p) => p.roundRect(-0.6, 0.28, 1.2, 0.2, 0.09)), '#e6e6e6', { x: -0.6, y: 0.28, w: 1.2, h: 0.2, gloss: 0.5 });
+  ctx.fillStyle = '#0d2036'; ctx.fill(oval(0, -0.4, 0.5, 0.09));
+  ctx.fillStyle = 'rgb(120 230 255 / .75)'; ctx.fill(oval(0, -0.38, 0.36, 0.05));
+}
+
 export const THING_PARTS = {
+  jelly: [[-0.75, -0.75, 1.5, 1.5], jelly],
+  puffer: [[-0.95, -0.95, 1.9, 1.9], puffer],
+  chest: [[-0.9, -1.45, 1.8, 2.35], chest],
+  'cannon-barrel': [[-0.8, -0.6, 1.6, 1.4], barrel],
+  'cannon-rim': [[-0.8, -0.6, 1.6, 1.4], barrelRim],
   mine: [[-0.85, -0.85, 1.7, 1.7], urchin],
   fish: [[-1, -0.75, 1.9, 1.5], fish],
   bubble: [[-1.05, -1.05, 2.1, 2.1], bubble],

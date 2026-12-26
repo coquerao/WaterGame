@@ -8,12 +8,13 @@ import { TOSSED } from '../content/trailers.js';
 import { CHALLENGE_WORDS, POWER_WORDS } from '../content/words.js';
 import { WORLDS } from '../content/worlds.js';
 import { SONGS } from '../content/songs/index.js';
+import { SWARM_IDS } from '../rules/swarms.js';
 import { EFFECT_NAMES } from '../audio/band.js';
 import { devPage, toolsPage } from '../ui/dev-page.js';
 
 const EVERYTHING = {
   results: Object.fromEntries(STAGES.map(({ id }) => [id, { stars: { won: true, combo: true, quick: true }, points: 1 }])),
-  ducks: DUCKS.map(({ id }) => id), coins: 9999, coached: ['lesson', 'pump', 'power'],
+  ducks: DUCKS.map(({ id }) => id), coins: 9999, coached: ['lesson', 'pump', 'power', 'hold'],
 };
 /** Songs under the name of their world or boss: { title: 'Title', disco: 'Disco Reef', octopus: 'Madame Octavia'... } */
 const SONG_NAMES = { title: 'Title', classic: 'The old toy', ...Object.fromEntries(WORLDS.flatMap(({ id, name, song, bossSong }) => [[song, name], [bossSong, stagesIn(id).find(({ boss }) => boss).name]])) };
@@ -67,7 +68,7 @@ export class Workshop {
         { name: 'Be a new player', act: () => { this.#parts.save.pretend({}); this.#act.wear(); this.#back(); } },
         { name: 'Unlock all again', act: () => { this.#parts.save.pretend(EVERYTHING); band.effect('unlock'); } },
       ],
-      songs: Object.keys(SONGS).map((id) => ({ id, name: SONG_NAMES[id] ?? id })), onSong: (name) => { band.play(name); band.intensity = 3; },
+      songs: Object.keys(SONGS).map((id) => ({ id, name: SONG_NAMES[id] ?? id })), onSong: (name) => { band.play(name, { isWaiting: name !== 'classic' && name !== 'title' }); band.intensity = 2; setTimeout(() => band.drop(), 3000); }, // with a taste of the build-up
       sounds: EFFECT_NAMES, onSound: (name) => band.effect(name),
       onBack: () => this.#back(), onLeave: () => this.#leave(),
     }));
@@ -94,6 +95,7 @@ export class Workshop {
         ]],
         ['Powers', named(POWER_WORDS).map(({ id, name }) => ({ name, act: later(() => { round.givePower(id); round.usePower(); }) }))],
         ['Challenges', named(CHALLENGE_WORDS).map(({ id, name }) => ({ name, act: later(() => round.startChallenge(id)) }))],
+        ['Send in', SWARM_IDS.map((id) => ({ name: `swarm: ${id}`, act: later(() => round.gallery.send(id)) }))],
         ['Toss one', Object.keys(TOSSED).map((toss) => ({ name: toss, act: later(() => round.addRing({ x: 0, y: 13, toss })) }))],
         ['More', [
           { name: 'Fever', act: later(() => round.score.wantFever()) },

@@ -19,6 +19,14 @@ export const DRUM_GROOVES = {
   rave: { kick: 'x...x...x...x...', clap: '....x.......x..o', open: '..x...x...x...x.', hat: 'xoxoxoxoxoxoxoxo', shaker: 'oxoxoxoxoxoxoxox', tom: '..............oo' },
   breaks: { kick: 'x..x......x.x...', snare: '....x..o.o..x..x', hat: 'x.xox.xox.xox.xo', open: '......x.......x.', rim: '..o......o......' },
   bang: { kick: 'x...x...x...x.x.', snare: '....x..o....x.oo', clap: '....x.......x...', hat: 'xxoxxxoxxxoxxxox', cowbell: '..x..x....x..x..' },
+  // made for action
+  surfer: { kick: 'x..x..x.x..x..x.', snare: '....x..o....x..x', hat: 'xoxoxoxoxoxoxoxo', open: '..............x.', ride: 'x...x...x...x...', tamb: '..x...x...x...x.' },
+  dbeat: { kick: 'x..x..x.x..x..xo', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', ride: 'x...x...x...x...', tom: '.............oox' },
+  house: { kick: 'x...x...x...x...', clap: '....x.......x...', snare: '....o..o....o.oo', open: '..x...x...x...x.', hat: 'xooxxooxxooxxoox', shaker: 'oxoxoxoxoxoxoxox' },
+  euro: { kick: 'x...x...x...x...', clap: '....x.......x...', snare: '....x..o.o..x.xx', open: '..x...x...x...x.', hat: 'x.xxx.xxx.xxx.xx', ride: '..o...o...o...o.' },
+  dhol: { kick: 'x..x..x...x.x...', snare: '....x..o....x..x', tom: 'x..o..x..o..x.oo', tamb: 'x.xxx.xxx.xxx.xx', hat: 'x.x.x.x.x.x.x.x.' },
+  dnb: { kick: 'x.........x.....', snare: '....x..o.o..x..o', hat: 'x.xox.xox.xox.xo', ride: 'x...x...x...x...', shaker: 'oxoxoxoxoxoxoxox' },
+  double: { kick: 'x.xxx.xxx.xxx.xx', snare: '....x.......x...', hat: 'x...x...x...x...', ride: 'x.x.x.x.x.x.x.x.' },
   none: {},
 };
 
@@ -30,7 +38,7 @@ export const PERCUSSION = {
   tribe: { tom: 'x.oxo.x.x.oxo.xx', bongo: '..o...oo..o...oo' },
 };
 
-/** Lines for guitars and horns between the melody. Same letters as the bass, two octaves higher. */
+/** Lines for guitars and horns between the melody. Same letters as the bass, two octaves higher; also b, 2, 4, 6 and t (a tenth: ten semitones up). */
 export const RIFFS = {
   surf: 'r.r.5.R.5.r.5.7.',
   picking: 'rR5RrR5RrR3RrR5R',
@@ -38,6 +46,11 @@ export const RIFFS = {
   engine: 'rrr5rrrRrrr5rr73',
   polka: '..R...5...R.5.3.',
   metal: 'r.rr7.rrr.rrR.5.',
+  wipeout: 'r.r3r.4.r.r54.3.',
+  strut: 'r..Rr..tr.5.t.R.',
+  racer: 'r.5R.r5.Rt5.r.5R',
+  goblin: 'r.b.r.3.r.b3.br.',
+  evil: 'r.rrb.rr3.rrb.7.',
 };
 
 export const BASS_LINES = {
@@ -55,6 +68,12 @@ export const BASS_LINES = {
   rave: '..rr..rr..rr..rR',
   bounceback: 'r.RrR.r.r.RrR.5.',
   slow: 'r---------------',
+  drive: 'rrRrrrRrrrRrrrRR',
+  pump: '..r-..r-..r-..rR',
+  galaxy: 'r.rRr.rRr.rRr.R5',
+  wub: 'r---r-r-r---5-7-',
+  roller: 'r--r--r-r--r--R-',
+  climb: 'r-r-r-r-r-r-R-R-',
 };
 
 export const CHORD_RHYTHMS = {
@@ -71,6 +90,10 @@ export const CHORD_RHYTHMS = {
   brass: '......x..x......',
   shout: 'x..x............',
   oompah: '..x...x...x...x.',
+  french: 'x..x..x...x.x...',
+  sixteen: 'xxxxxxxxxxxxxxxx',
+  punch: 'x.....x.....x...',
+  answer: '........x.xx.x..',
 };
 
 export const ARPS = {

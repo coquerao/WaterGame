@@ -24,7 +24,9 @@ class SilentBand {
   intensity = 0; isWild = false; volumes = {}; #song = null; #start = 0;
   constructor(clock) { this.clock = clock; }
   play(name) { if (SONGS[name] === this.#song) return; this.#song = SONGS[name]; this.#start = this.clock(); }
-  effect() {} submerge() {} tick() {}
+  isLate = false;
+  effect() {} submerge() {} tick() {} prepare() {}
+  drop() { this.#start = this.clock(); }
   stop() { this.#song = null; }
   get pulse() { return this.#song ? (1 - (((this.clock() - this.#start) * this.#song.bpm) / 60) % 1) ** 2 : 0; }
 }
@@ -187,6 +189,7 @@ window.record = async () => {
   const context = new OfflineAudioContext(2, Math.ceil((window.frames * FRAME + 0.6) * 48000), 48000);
   const band = new Band(SONGS, context);
   band.volumes = { music: 1, effects: 0.95 };
+  await Promise.all(Object.keys(SONGS).map((name) => band.prepare(name))); // in a film nobody can wait for the instruments
   const sound = new Film(scenes, band);
   let trouble = null;
   for (let i = 1; i <= window.frames; i++) context.suspend(i * FRAME).then(() => { try { sound.step(); } catch (error) { trouble ??= error; } context.resume(); });

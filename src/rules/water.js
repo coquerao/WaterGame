@@ -1,9 +1,10 @@
 /** The water: puffs from the two bellows, the sway they leave behind, and whatever bosses do to it. */
 import { clamp } from './maths.js';
-import { JET, TANK } from './tuning.js';
+import { BLAST, JET, TANK } from './tuning.js';
 
 export const SIDES = { left: -1, right: 1 };
 const FAINT = 0.02;
+let nextPuff = 1;
 
 export class Water {
   /** 0..1: how round each rubber button is. */
@@ -26,6 +27,15 @@ export class Water {
     return power;
   }
 
+  /** Everything that was held back, at once. @param charge 0..1 */
+  blast(side, charge) {
+    const power = 1 + (BLAST.power - 1) * charge;
+    this.bellows[side] = 0;
+    this.addPuff({ x: SIDES[side] * TANK.nozzleX, lean: -SIDES[side] * JET.lean, power, width: 1 + (BLAST.width - 1) * charge, isBlast: true });
+    this.sway = clamp(this.sway - SIDES[side] * power * JET.sway, -JET.mostSway, JET.mostSway);
+    return power;
+  }
+
   /** The same water, to try something out without touching the real one. */
   copy() {
     const copy = new Water();
@@ -36,7 +46,17 @@ export class Water {
     return copy;
   }
 
-  addPuff({ x, lean = 0, power, width = 1 }) { this.#puffs.push({ x, lean, power, width, age: 0 }); }
+  addPuff({ x, lean = 0, power, width = 1, isBlast = false }) { this.#puffs.push({ id: nextPuff++, x, lean, power, width, isBlast, age: 0 }); }
+
+  /** The puff that pushes hardest at one place. @returns { puff, speed } */
+  hitAt(x, y) {
+    let best = { puff: null, speed: 0 };
+    for (const puff of this.#puffs) {
+      const speed = puffSpeed(puff, x, y);
+      if (speed > best.speed) best = { puff, speed };
+    }
+    return best;
+  }
 
   /** @param vortex { x, y, pull, turn, radius } which its owner may change while it lasts @returns a function that ends it */
   addVortex(vortex) {
@@ -73,14 +93,18 @@ export class Water {
 
 const strengthOf = ({ power, age }) => power * Math.exp(-age / JET.seconds);
 
-function addPuffFlow(flow, puff, x, y) {
+function puffSpeed(puff, x, y) {
   const height = y - TANK.floor;
-  if (height > puff.age * JET.front + 1.2) return; // not there yet
+  if (height > puff.age * JET.front + 1.2) return 0; // not there yet
   const middle = puff.x + puff.lean * height;
   const width = (JET.width + JET.widening * height) * puff.width;
   const across = (x - middle) / width;
   const reach = JET.reach * Math.sqrt(puff.power);
-  const speed = JET.speed * strengthOf(puff) * Math.exp(-across * across) * clamp(1 - height / reach);
+  return JET.speed * strengthOf(puff) * Math.exp(-across * across) * clamp(1 - height / reach);
+}
+
+function addPuffFlow(flow, puff, x, y) {
+  const speed = puffSpeed(puff, x, y);
   flow.y += speed;
   flow.x += speed * puff.lean;
 }

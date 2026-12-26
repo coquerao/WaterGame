@@ -27,7 +27,7 @@ export const FINISH = `
   uniform vec3 uRoomTop, uRoomBottom, uLight, uTop;
   uniform vec4 uShocks[${SHOCKS}];        // x, y, age, strength
   uniform vec4 uJets[${JETS}];            // x, lean, height, strength
-  uniform float uTime, uBeat, uHit, uFlash, uZoom, uWild;
+  uniform float uTime, uBeat, uHit, uFlash, uZoom, uWild, uHeat;
   uniform vec2 uZoomAt, uShake, uTilt, uSize;
   ${NOISE}
   vec3 room(vec2 at) {
@@ -76,6 +76,14 @@ export const FINISH = `
       float shine = smoothstep(0.0, 0.05, fract((p.x + p.y * 0.42) * 0.1 + 0.52 + uTilt.x * 0.25) - 0.62) * smoothstep(0.93, 0.88, fract((p.x + p.y * 0.42) * 0.1 + 0.52 + uTilt.x * 0.25));
       c += vec3(0.9, 0.97, 1.0) * shine * 0.05 * smoothstep(1.0, 14.0, p.y);
       c += vec3(1.0) * 0.16 * smoothstep(0.16, 0.02, abs(p.x + 4.55)) * smoothstep(1.0, 3.0, p.y) * smoothstep(14.8, 12.0, p.y);
+      float side = 5.0 - abs(p.x);                                            // the hotter the combo, the higher the flames along the glass
+      if (uHeat > 0.05 && side < 2.6) {
+      float flame = noise(vec2(p.x * 1.6 + sign(p.x) * 7.0, p.y * 0.55 - uTime * 7.5)) * 0.65 + noise(vec2(p.x * 4.0, p.y * 1.3 - uTime * 12.0)) * 0.35;
+      float tall = smoothstep(uHeat * 17.0, uHeat * 6.0, p.y);
+      float burn = smoothstep(0.0, 0.35, flame * (0.5 + 0.9 * uHeat) * tall - side * 0.42 + 0.02) * smoothstep(0.05, 0.3, uHeat);
+      vec3 fire = mix(vec3(1.0, 0.15, 0.55), vec3(1.0, 0.85, 0.2), clamp(burn * 1.2 - side * 0.25, 0.0, 1.0));
+      c = c * (1.0 - burn * 0.55) + fire * burn * (0.85 + 0.3 * uBeat);
+      }
       c += uFlash;
     }
     vec2 spot = (shaken - uCaseSpot.xy) / uCaseSpot.zw;

@@ -6,9 +6,9 @@ import { TANK } from '../rules/tuning.js';
 
 export const TOY = { left: -5.36, right: 5.36, bottom: -3.75, top: 17.05 }; // what must always be visible
 export const BUTTONS = {
-  left: { x: -3.55, y: -1.92, radius: 1.3 },
+  left: { x: -3.5, y: -1.9, radius: 1.42 },
   power: { x: 0, y: -1.78, radius: 1.02 },
-  right: { x: 3.55, y: -1.92, radius: 1.3 },
+  right: { x: 3.5, y: -1.9, radius: 1.42 },
 };
 
 const SHARPEST = 2;

@@ -17,7 +17,8 @@ test('every pattern fills exactly one bar', () => {
 });
 
 for (const [name, song] of Object.entries(SONGS)) test(`${name} is in tune and complete`, () => {
-  for (const [part, { chords, lead }] of Object.entries(song.sections)) {
+  for (const [part, { chords, lead, build }] of Object.entries(song.sections)) {
+    if (build) continue; // a drum roll needs no melody
     const bars = chords.trim().split(/\s+/).map(parseChord);
     const notes = parseMelody(lead);
     assert.equal(notes.reduce((sum, { beats }) => sum + beats, 0), bars.length * 4, `part ${part}`);
@@ -26,12 +27,23 @@ for (const [name, song] of Object.entries(SONGS)) test(`${name} is in tune and c
     assert.ok(fits.length / onBeat.length >= IN_TUNE, `part ${part}: ${fits.length} of ${onBeat.length}`);
   }
   const { notes, beats, chordAt } = arrange(song);
-  for (const { beat, drum, instrument, midi } of notes) {
+  for (const { beat, drum, instrument, midi, sweep } of notes) {
+    if (sweep) continue;
     assert.ok(beat >= 0 && beat < beats);
     assert.ok(drum ? isDrum(drum) : INSTRUMENT_NAMES.includes(instrument), drum ?? instrument);
     assert.ok(drum || (midi >= 28 && midi <= 108), `${instrument} plays ${midi}`);
   }
   assert.ok(chordAt(beats * 3 + 1));
+});
+
+for (const [name, song] of Object.entries(SONGS)) if (name !== 'classic') test(`${name} builds up to a drop, with a moment of silence before it`, () => {
+  const { notes, beats, build } = arrange(song);
+  assert.ok(Object.values(song.sections).some((section) => section.build));
+  const inBuild = notes.filter(({ beat }) => beat >= build && beat < build + 16);
+  assert.ok(inBuild.some(({ sweep }) => sweep) && inBuild.filter(({ drum }) => drum === 'snare').length > 30, 'a roll');
+  assert.ok(!inBuild.some(({ beat }) => beat >= build + 15.5), 'silence');
+  assert.ok(notes.filter(({ beat }) => beat < 4).length > 40 || build === 0, 'a drop is loud');
+  assert.ok(beats / song.bpm < 2, 'and nobody waits long for the next one');
 });
 
 test('every sound the game asks for exists', () => {

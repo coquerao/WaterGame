@@ -23,8 +23,8 @@ export const CASE = `
     h -= 0.42 * (1.0 - smoothstep(0.0, 0.34, window(p)));                 // the frame falls towards the glass
     h -= 0.13 * (1.0 - smoothstep(-0.02, 0.12, display(p)));
     for (int i = -1; i <= 1; i++) {
-      float seat = i == 0 ? 1.2 : 1.5;
-      vec2 middle = vec2(float(i) * 3.55, i == 0 ? -1.78 : -1.92);
+      float seat = i == 0 ? 1.2 : 1.66;
+      vec2 middle = vec2(float(i) * 3.5, i == 0 ? -1.78 : -1.9);
       h -= 0.2 * smoothstep(seat + 0.12, seat - 0.06, length(p - middle));
     }
     return h;
@@ -78,7 +78,7 @@ export const CASE = `
     color = color * (1.0 - over) + vec4(art.rgb * (0.92 + 0.1 * high), art.a) * step(0.001, over);
   }`;
 
-/** One row per copy: place (x, y, radius, press 0..1), color (r, g, b, charge 0..1), look (kind, glow, spin, -) */
+/** One row per copy: place (x, y, radius, press 0..1), color (r, g, b, charge 0..1), look (kind, glow, shock 0..1, flash 0..1) */
 export const BUTTON_VERTEX = `
   layout(location = 0) in vec4 aPlace;
   layout(location = 1) in vec4 aColor;
@@ -86,7 +86,7 @@ export const BUTTON_VERTEX = `
   uniform vec4 uView;
   out vec2 at; flat out vec4 place; flat out vec4 tint; flat out vec4 look;
   void main() {
-    at = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0) * 1.35;
+    at = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0) * 2.1;
     place = aPlace; tint = aColor; look = aLook;
     gl_Position = vec4((aPlace.xy + at * aPlace.z) * uView.xy + uView.zw, 0.0, 1.0);
   }`;
@@ -94,13 +94,22 @@ export const BUTTON_VERTEX = `
 export const BUTTON = `
   in vec2 at; flat in vec4 place; flat in vec4 tint; flat in vec4 look;
   out vec4 color;
-  uniform float uTime; uniform sampler2D uIcon;
+  uniform float uTime, uBeat; uniform sampler2D uIcon;
   ${STUDIO}
   void main() {
     float press = place.w, d = length(at);
     float px = fwidth(d);
     vec4 result = vec4(0.0, 0.0, 0.0, 0.55 * smoothstep(1.24, 0.98, length(at - vec2(0.0, -0.1 * (1.0 - press)))));
-    float ring = smoothstep(px, -px, abs(d - 1.1) - 0.05);
+    float ring = smoothstep(px, -px, abs(d - 1.1) - (look.x > 0.5 ? 0.05 : 0.075));
+    float held = look.x < 0.5 ? tint.a : 0.0, full = step(0.995, held);
+    vec3 hot = mix(tint.rgb * 1.2 + 0.15, mix(vec3(1.0, 0.85, 0.25), vec3(1.0), 0.5 + 0.5 * sin(uTime * 38.0)), smoothstep(0.2, 1.0, held));
+    if (look.x < 0.5) {                                                     // the big ones: a ring of little lights that fills up while you hold
+      float around = fract(atan(at.x, at.y) / 6.2832 + 1.0);
+      float bead = smoothstep(0.5, 0.3, abs(fract(around * 28.0) - 0.5));
+      float run = smoothstep(0.75, 1.0, 1.0 - fract(around * 2.0 - uTime * 0.9));
+      float lit = max(max(step(around, held), run * 0.75), max(look.w, uBeat * 0.55));
+      result = mix(result, vec4(mix(vec3(0.07, 0.07, 0.1), hot, max(0.12, lit) * bead), 1.0), ring);
+    }
     if (look.x > 0.5) {                                                     // the power button wears a ring of light: how much is left
       float around = fract(atan(at.x, at.y) / 6.2832 + 1.0);
       vec3 lamp = mix(vec3(0.12, 0.13, 0.18), tint.rgb * 1.25, step(around, tint.a) * max(look.y, 0.35));
@@ -118,6 +127,11 @@ export const BUTTON = `
     float sun = clamp(dot(n, normalize(vec3(-0.4, 0.8, 0.55))), 0.0, 1.0);
     vec3 rubber = tint.rgb * (look.x > 0.5 ? mix(0.4, 1.0, look.y) : 1.0);
     vec3 c = rubber * (0.36 + 0.78 * sun) + rubber * rubber * 0.22;
+    if (look.x < 0.5) {                                                     // light from inside, as in an arcade
+      float inside = smoothstep(1.0, 0.0, dome);
+      c += rubber * inside * (0.28 + 0.2 * uBeat + 0.5 * held) + mix(rubber, vec3(1.0), 0.6) * inside * (look.w * 0.95 + held * held * 0.6);
+      c = mix(c, hot * (0.7 + 0.5 * inside), held * 0.5);
+    }
     vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
     c += studio(r, vec3(0.5, 0.55, 0.65), rubber * 0.2) * (0.13 + 0.4 * pow(1.0 - n.z, 2.0));
     c += rubber * look.y * (0.16 + 0.12 * sin(uTime * 7.0)) * step(0.5, look.x);
@@ -125,8 +139,13 @@ export const BUTTON = `
       vec4 icon = texture(uIcon, q * 0.72 + 0.5);
       c = mix(c, icon.rgb / max(icon.a, 0.01), icon.a);
     }
-    c *= 1.0 - 0.2 * press;
+    c *= 1.0 - (look.x > 0.5 ? 0.2 : 0.06) * press;
     result = mix(result, vec4(c, 1.0), cover);
     color = vec4(result.rgb * result.a, result.a);
+    if (look.x < 0.5) {
+      float far = 1.0 + (1.0 - look.z) * 1.0, wave = exp(-pow((d - far) * 9.0, 2.0)) * look.z;                 // a ring of light flies out of the button
+      float halo = smoothstep(1.75, 1.0, d) * (1.0 - cover) * (0.16 + 0.22 * uBeat + 0.9 * look.w + 0.9 * held);
+      color.rgb += (mix(tint.rgb, vec3(1.0), 0.35) * wave * 1.1 + hot * halo * 0.55) * smoothstep(2.1, 1.7, d);
+    }
     if (look.x > 0.5) color.rgb += tint.rgb * look.y * 0.35 * smoothstep(1.35, 1.0, d) * (1.0 - cover) * (0.7 + 0.3 * sin(uTime * 7.0));
   }`;

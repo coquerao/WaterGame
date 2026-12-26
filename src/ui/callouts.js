@@ -45,7 +45,7 @@ export class Callouts {
     if (this.#small.length >= MOST_SMALL) this.#small.shift().remove();
     const word = h('div', { class: `small-word ${kind}` }, text);
     const aside = ((this.#count++ % 3) - 1) * 0.7; // words that come together do not cover each other
-    const side = Math.max(1.6, Math.min(3.8, 5 - text.length * 0.19)); // long words stay inside the glass
+    const side = Math.max(0.6, Math.min(3.8, 4.9 - text.length * 0.235)); // long words stay inside the glass
     const spot = this.#layout().toScreen(Math.max(-side, Math.min(side, x + aside)), Math.min(13.4, y + Math.abs(aside) * 0.6));
     Object.assign(word.style, { left: `${spot.x}px`, top: `${spot.y}px` });
     this.element.append(word);
@@ -64,6 +64,8 @@ export class Callouts {
     this.#coach.className = `coach ${at ? `at-${at}` : ''}`;
     this.#coach.replaceChildren(h('span', {}, text ?? ''), ...(at === 'both' ? ['left', 'right'] : [at]).filter(Boolean).map((side) => h('i', { class: `finger ${side}` })));
   }
+
+  get isCoaching() { return !this.#coach.hidden; }
 
   clear() {
     for (const word of this.element.querySelectorAll('.big, .small-word')) word.remove();

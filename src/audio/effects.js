@@ -11,12 +11,41 @@ const raspberry = (slide, late, seconds) => { for (let i = 0; i < seconds * 26; 
 
 export const EFFECTS = {
   // the toy
+  /** A press is a shot: a thump you feel, a rush of water, and still a little squeak of rubber. */
   squeak({ slide, hiss }, { power = 1 }) {
-    const pitch = around(720, 0.12);
-    slide({ seconds: 0.055, level: 0.24, from: pitch, to: pitch * 1.75, type: 'triangle' });
-    slide({ late: 0.05, seconds: 0.07, level: 0.168, from: pitch * 1.6, to: pitch * 1.15, type: 'triangle' });
-    hiss({ seconds: 0.12 + 0.22 * power, level: 0.42 + 0.34 * power, from: 500, to: 2300, q: 0.7, attack: 0.02 });
-    slide({ seconds: 0.11, level: 0.5 * power, from: 170, to: 80 });
+    const pitch = around(880, 0.08);
+    slide({ seconds: 0.16, level: 0.8 * power, from: 240, to: 52, bend: 0.09, attack: 0.001 });
+    slide({ seconds: 0.09, level: 0.34 * power, from: pitch, to: pitch * 0.24, type: 'square', attack: 0.001 }); // pew
+    hiss({ seconds: 0.05, level: 0.5 * power, type: 'highpass', from: 2600 });
+    hiss({ seconds: 0.26, level: 0.75 * power, from: 700, to: 4200, q: 0.6, attack: 0.012 });
+    slide({ late: 0.02, seconds: 0.05, level: 0.09, from: pitch * 1.2, to: pitch * 1.9, type: 'triangle' });
+  },
+  charge({ slide, hiss }) {
+    for (const [ratio, level] of [[1, 0.13], [1.505, 0.09], [2.01, 0.06]]) slide({ seconds: 0.62, level, from: 110 * ratio, to: 520 * ratio, bend: 0.5, type: 'sawtooth', attack: 0.4 });
+    hiss({ seconds: 0.6, level: 0.24, from: 500, to: 6500, q: 2.2, attack: 0.5 });
+  },
+  charged(kit) { for (const late of [0, 0.07]) kit.note('chip', { late, seconds: 0.06, midi: kit.tones[late ? 6 : 4], loudness: 1.2 }); },
+  blast({ slide, hiss, note, tones }, { charge = 1 }) {
+    slide({ seconds: 0.75, level: 0.75 + 0.25 * charge, from: 190, to: 30, bend: 0.4, attack: 0.001 });
+    slide({ seconds: 0.3, level: 0.4, from: 700, to: 60, type: 'sawtooth', attack: 0.001 });
+    hiss({ seconds: 0.07, level: 0.9, type: 'highpass', from: 3000 });
+    hiss({ seconds: 0.95, level: 0.95, from: 420, to: 5200, q: 0.4, attack: 0.02 });
+    hiss({ late: 0.22, seconds: 0.8, level: 0.4, type: 'highpass', from: 4500, attack: 0.05 }); // it hits the ceiling
+    for (const step of [0, 1, 2]) note('super', { seconds: 0.22, midi: tones[step] - 12, loudness: 0.9 * charge });
+  },
+  /** Pop! Every hit in a row is one note higher. */
+  shot({ note, slide, hiss, tones }, { chain = 1 }) {
+    const step = Math.min(tones.length - 1, chain - 1);
+    slide({ seconds: 0.08, level: 0.5, from: 380 + chain * 45, to: 1500 + chain * 110, bend: 0.05, attack: 0.001 });
+    hiss({ seconds: 0.045, level: 0.4, type: 'highpass', from: 3200 });
+    note('chip', { seconds: 0.09, midi: tones[step], loudness: 1.1 });
+    note('bell', { late: 0.01, seconds: 0.3, midi: tones[step], loudness: 0.7 });
+  },
+  crackle({ slide, hiss }) { hiss({ seconds: 0.08, level: 0.55, from: 1500, to: 500, q: 1.2 }); slide({ seconds: 0.12, level: 0.5, from: around(300, 0.1), to: 130, type: 'square', attack: 0.001 }); },
+  treasure(kit) {
+    kit.hiss({ seconds: 0.1, level: 0.6, from: 2400, to: 700 });
+    for (let i = 0; i < 9; i++) kit.slide({ late: 0.04 + i * 0.05, seconds: 0.13, level: 0.12, from: i % 2 ? 1319 : 1760, type: 'square' });
+    run(kit, 'bell', [0, 2, 4, 6, 8].map((i) => kit.tones[i]), { gap: 0.06, seconds: 0.5, loudness: 1 });
   },
   release({ slide }) { slide({ seconds: 0.07, level: 0.143, from: around(1250, 0.1), to: 760, type: 'triangle' }); },
   bubble({ slide }) { const pitch = around(620, 0.4); slide({ seconds: 0.07, level: 0.09, from: pitch, to: pitch * 2.1 }); },

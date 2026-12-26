@@ -20,10 +20,9 @@ export const DANGER_CARDS = {
 /** What you toss into what, for "Hook 8 ducklings". */
 export const TOSSED = { ring: 'rings', duckling: 'ducklings', mirrorball: 'mirror balls', coin: 'coins', frog: 'frogs', pearl: 'pearls', sock: 'socks', bowling: 'bowling balls', banana: 'bananas', star: 'stars' };
 
-/** The first lesson. `finger` points at a button; `wait` is an event that ends the scene early. */
+/** The first lesson: a few seconds, because the best teacher is the button. `finger` points at a button; `hold` shows a blast; `power` lies ready. */
 export const LESSON = [
-  { seconds: 4.2, title: 'Squeak!', line: 'Tap a button and the water jumps', finger: 'both', says: 'Left button, left jet. Even I got that.' },
-  { seconds: 5.4, title: 'Splash!', line: 'Rings that fall on a peg are yours', finger: null, says: 'Same colour as the peg? Double points!' },
-  { seconds: 5.2, title: 'Kaboom!', line: 'Catch a bubble, then hit the middle button', finger: 'power', says: 'The shiny one. Press it. PRESS IT!', power: 'magnet' },
-  { seconds: 4.4, title: 'Your turn!', line: 'Fill every target before the time runs out', finger: null, says: 'Win a tank, win a prize. Usually a duck.' },
+  { seconds: 2.6, title: 'TAP!', line: 'Fire! Fast taps, fast fire', finger: 'both', says: 'Left button, left cannon. Even I got that.' },
+  { seconds: 3, title: 'HOLD...', line: '...and let go for a MEGA BLAST', finger: 'both', hold: true, says: 'Wait for it... wait for it...' },
+  { seconds: 2.8, title: 'GO!', line: 'Shoot everything. Fill every target', finger: 'power', says: 'Middle button: magic. Press it!', power: 'thunder' },
 ];

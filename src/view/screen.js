@@ -38,11 +38,11 @@ export class Screen {
 
   /** @param camera see camera.js @param clock { seconds, beat } */
   draw(round, { camera, clock, tilt }) {
-    this.tank.draw(this.#layers.tank, round, { ...clock, tilt });
+    this.tank.draw(this.#layers.tank, round, { ...clock, tilt, buttons: this.toy.colors.map(rgb) });
     this.#drawGlow();
     this.#drawFinish(round, { camera, clock, tilt });
     this.toy.drawLights({ uView: this.layout.canvasView }, round, { ...clock, hit: camera.hit });
-    this.toy.drawButtons({ uView: this.layout.canvasView, uTilt: tilt }, { power: round.power, active: round.active, seconds: clock.seconds });
+    this.toy.drawButtons({ uView: this.layout.canvasView, uTilt: tilt }, { power: round.power, active: round.active, ...clock });
     if (this.#wash) this.#drawWash(clock);
   }
 
@@ -69,7 +69,7 @@ export class Screen {
     this.#programs.finish.use({
       uTank: this.#layers.tank, uGlow: this.#layers.glowA, ...this.toy.uniforms, uBody: this.#body, uView: this.layout.canvasView,
       uRoomTop: rgb(room[0]), uRoomBottom: rgb(room[1]), uLight: rgb(light), uTop: rgb(water[0]), uSize: [width, height], uTime: clock.seconds % 600, uBeat: clock.beat,
-      uShocks: camera.shocks(SHOCKS), uJets: jetsOf(round.water), uHit: camera.hit, uWild: camera.isCalm ? 0 : 0.006 + this.tank.wild * 0.014, uFlash: camera.flash, uZoom: camera.zoom, uZoomAt: camera.zoomAt, uShake: camera.shake, uTilt: tilt,
+      uShocks: camera.shocks(SHOCKS), uJets: jetsOf(round.water), uHit: camera.hit, uHeat: this.tank.wild, uWild: camera.isCalm ? 0 : 0.006 + this.tank.wild * 0.014, uFlash: camera.flash, uZoom: camera.zoom, uZoomAt: camera.zoomAt, uShake: camera.shake, uTilt: tilt,
     });
     drawCover(gl);
     gl.enable(gl.BLEND);

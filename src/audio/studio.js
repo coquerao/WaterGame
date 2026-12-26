@@ -2,6 +2,7 @@
 const ROOM_SECONDS = 1.9;
 const OPEN = 19000;
 const MUFFLED = 420;
+const MUSIC = 0.47;
 
 function roomSound(context) {
   const length = Math.round(context.sampleRate * ROOM_SECONDS);
@@ -14,7 +15,7 @@ function roomSound(context) {
 }
 
 export class Studio {
-  #context; #volume; #room; #filter; #pump;
+  #context; #volume; #room; #filter; #pump; #dip;
   music; effects;
 
   constructor(context) {
@@ -26,24 +27,29 @@ export class Studio {
       return node;
     };
     const limiter = context.createDynamicsCompressor();
-    limiter.threshold.value = -13;
+    limiter.threshold.value = -9;
     limiter.knee.value = 8;
-    limiter.ratio.value = 9;
+    limiter.ratio.value = 7;
     limiter.attack.value = 0.003;
     limiter.release.value = 0.17;
-    limiter.connect(gain(0.84, context.destination));
+    limiter.connect(gain(0.92, context.destination));
     this.#volume = gain(1, limiter);
     this.#room = context.createConvolver();
     this.#room.buffer = roomSound(context);
     this.#room.connect(gain(0.9, this.#volume));
 
-    this.music = gain(0.52, this.#volume);
+    this.music = gain(MUSIC, this.#volume);
     this.effects = gain(0.95, this.#volume);
     this.effects.connect(gain(0.17, this.#room));
     this.#filter = context.createBiquadFilter();
     this.#filter.type = 'lowpass';
     this.#filter.frequency.value = OPEN;
-    this.#filter.connect(this.music);
+    const light = context.createBiquadFilter(); // small loudspeakers live from what is above 2 kHz
+    light.type = 'highshelf';
+    light.frequency.value = 2200;
+    light.gain.value = 3.5;
+    this.#dip = gain(1, this.music);
+    this.#filter.connect(light).connect(this.#dip);
     this.#pump = gain(1, this.#filter);
   }
 
@@ -86,13 +92,19 @@ export class Studio {
     this.#pump.gain.setTargetAtTime(1, time + 0.05, seconds / 3);
   }
 
+  /** Something enormous happens: the whole band makes room for it. */
+  bow(time, seconds) {
+    this.#dip.gain.setTargetAtTime(0.3, time, 0.008);
+    this.#dip.gain.setTargetAtTime(1, time + seconds * 0.5, seconds / 3);
+  }
+
   /** @param depth 0 = in the open air, 1 = deep under water */
   submerge(depth, seconds = 0.35) {
     this.#filter.frequency.setTargetAtTime(OPEN * (MUFFLED / OPEN) ** depth, this.#context.currentTime, seconds / 3);
   }
 
   set volumes({ music, effects }) {
-    this.music.gain.setTargetAtTime(0.52 * music ** 2, this.#context.currentTime, 0.04);
+    this.music.gain.setTargetAtTime(MUSIC * music ** 2, this.#context.currentTime, 0.04);
     this.effects.gain.setTargetAtTime(0.95 * effects ** 2, this.#context.currentTime, 0.04);
   }
 }

@@ -26,7 +26,7 @@ export class Ball extends Swimmer {
   /** A lid that is shut for a moment is a lid: you bounce off it and may try again. (One that closes over your head waits for you.) */
   #knock(targets, { tell }) {
     if (this.vy > -0.5) return;
-    const cup = targets.find(({ takes, isShut, isDone, x, tip, width }) => takes === this.toss && isShut && !isDone && Math.abs(this.x - x) < width && this.y < tip + BALL.radius && this.y > tip - 0.2);
+    const cup = targets.find(({ takes, isShut, isDone, x, tip, width }) => takes === this.toss && isShut && !isDone && Math.abs(this.x - x) < width + 0.3 && this.y < tip + BALL.radius && this.y > tip - 0.2);
     if (!cup) return;
     this.vy = 0;
     this.push(this.twist * 0.6, 4.6 + this.shape.bounce * 2);
