@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CLUBS, FRIENDS, friendOf, RANKS, SPECIES_WORDS } from '../src/content/friends.js';
-import { AWARD_WORDS, CAPSULE_WORDS, INSIDE, POKED, REMARKS, TAUNTS } from '../src/content/jokes.js';
+import { AWARD_WORDS, CAPSULE_WORDS, HIRED, INSIDE, POKED, REMARKS, SKETCH_LINES, TAUNTS } from '../src/content/jokes.js';
 import { BOSS_WORDS, CHALLENGE_WORDS } from '../src/content/words.js';
 import { CLASSIC, STAGES } from '../src/content/stages.js';
 import { AWARDS, awardFor, Tally } from '../src/rules/awards.js';
@@ -127,7 +127,7 @@ test('every friend helps, more with every heart, and nobody makes it trivial', (
 
 test('nobody is speechless, and everything fits in a small bubble', () => {
   const longest = (line) => Math.max(...Object.values(SPECIES_WORDS).map(({ fluff, nose }) => line.replaceAll('{fluff}', fluff).replaceAll('{nose}', nose).length));
-  for (const [name, lines] of Object.entries({ ...REMARKS, ...TAUNTS, ...INSIDE, ...POKED })) for (const line of lines) assert.ok(longest(line) <= 48, `${name}: ${line}`);
+  for (const [name, lines] of Object.entries({ ...REMARKS, ...TAUNTS, ...INSIDE, ...POKED, ...HIRED, ...SKETCH_LINES })) for (const line of lines) assert.ok(longest(line) <= 48, `${name}: ${line}`);
   for (const { line } of Object.values(CAPSULE_WORDS)) assert.ok(line.length <= 48, line);
   assert.deepEqual(Object.keys(TAUNTS).toSorted(), Object.keys(BOSS_WORDS).toSorted());
   assert.deepEqual(Object.keys(CHALLENGE_WORDS).toSorted(), Object.keys(CHALLENGES).toSorted());

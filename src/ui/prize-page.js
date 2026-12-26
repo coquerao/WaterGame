@@ -1,5 +1,5 @@
 /** The prize show: a capsule that talks back, cracks when you hit it, and lets somebody ridiculous out. The show itself is hatchery.js. */
-import { CAPSULE_WORDS, HIRED, INSIDE, POKED } from '../content/jokes.js';
+import { CAPSULE_WORDS, HIRED, INSIDE, POKED, SKETCH_LINES } from '../content/jokes.js';
 import { SPECIES_WORDS } from '../content/friends.js';
 import { perkOf, MOST_HEARTS } from '../rules/perks.js';
 import { drawCritter, drawMystery } from '../view/critters.js';
@@ -20,7 +20,19 @@ export const helpOf = (friend, level) => SPECIES_WORDS[friend.species].help.repl
 /** A little cloud that says something and goes away. */
 export function speech() {
   const element = h('p', { class: 'says', hidden: true });
-  return { element, say(text) { element.textContent = text; element.hidden = false; element.animate(POP, { duration: 240, easing: 'cubic-bezier(.2, 1.7, .4, 1)' }); }, hide() { element.hidden = true; } };
+  let words = 0;
+  const hide = () => { element.hidden = true; };
+  return {
+    element, hide,
+    /** @param seconds until it goes away again; without them it stays */
+    say(text, seconds = 0) {
+      const mine = ++words;
+      element.textContent = text;
+      element.hidden = false;
+      element.animate(POP, { duration: 240, easing: 'cubic-bezier(.2, 1.7, .4, 1)' });
+      if (seconds) setTimeout(() => { if (mine === words) hide(); }, seconds * 1000);
+    },
+  };
 }
 
 /**
@@ -33,7 +45,13 @@ export function prizePage({ prize, isHired, members, found, nextLabel, on }) {
   const bubble = speech();
   const title = h('h2', {}, CAPSULE_WORDS[quality].title);
   const words = h('div', { class: 'prize-words' }, h('p', {}, CAPSULE_WORDS[quality].line));
-  const speak = (text, voice = friend) => { bubble.say(text); on.voice(text, voice); };
+  const { fluff, nose } = SPECIES_WORDS[friend.species];
+  const speak = (text, seconds) => {
+    const own = text.replaceAll('{fluff}', fluff).replaceAll('{nose}', nose);
+    bubble.say(own, seconds);
+    on.voice(own, friend);
+    hatchery.talk(own.length * 0.05);
+  };
   const hatchery = new Hatchery(prize, {
     land() { on.sound('capsuleLand'); },
     hit(count, needed) {
@@ -45,6 +63,8 @@ export function prizePage({ prize, isHired, members, found, nextLabel, on }) {
     bored() { on.sound('rattle'); speak(pick(INSIDE.bored)); },
     open: () => reveal(),
     cue: (sound) => on.sound(sound),
+    line: (name) => speak(pick(SKETCH_LINES[name]), 1.7),
+    done: () => { if (element.isConnected && !element.inert) finale(); },
   });
   const rays = h('span', { class: `rays ${friend.rarity}`, hidden: true });
   const stage = h('div', { class: 'prize-stage' }, rays, hatchery.element, bubble.element);
@@ -54,7 +74,7 @@ export function prizePage({ prize, isHired, members, found, nextLabel, on }) {
   stage.addEventListener('pointermove', ({ clientX, clientY }) => { hatchery.poke(clientX, clientY); });
 
   function poke(puppet) {
-    if (!puppet) return;
+    if (!puppet || hatchery.isPlaying) return; // the show must go on
     const mood = puppet.poke();
     on.sound(mood === 'enough' ? 'comboLost' : 'poke');
     speak(pick(POKED[mood]));
@@ -85,8 +105,16 @@ export function prizePage({ prize, isHired, members, found, nextLabel, on }) {
     }, { kind: isHired ? 'green' : 'blue', picture: isHired ? 'check' : 'duck' });
     showJob();
     nav.replaceChildren(h('div', { class: 'row' }, button(nextLabel, on.next, { kind: 'main', picture: 'play' }), hire));
-    setTimeout(() => { if (element.isConnected && !element.inert && bubble.element.hidden) speak(isNew ? friend.says : pick(INSIDE.twin)); }, 1500);
-    if (isClubFull) setTimeout(() => { if (element.isConnected && !element.inert) { title.textContent = 'Club complete!'; title.animate(SLAM, { duration: 380 }); on.sound('legendary'); on.open('legendary'); } }, 2300);
+  }
+
+  /** The comedy is over: its own first words, and a full club gets its party. */
+  function finale() {
+    if (!isClubFull) return speak(isNew ? friend.says : pick(INSIDE.twin));
+    title.textContent = 'Club complete!';
+    title.animate(SLAM, { duration: 380 });
+    on.sound('legendary');
+    on.open('legendary');
+    return speak(friend.says);
   }
 
   function clubStrip() {

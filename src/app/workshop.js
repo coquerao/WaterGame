@@ -10,6 +10,7 @@ import { WORLDS } from '../content/worlds.js';
 import { SONGS } from '../content/songs/index.js';
 import { EFFECT_NAMES } from '../audio/band.js';
 import { devPage, toolsPage } from '../ui/dev-page.js';
+import { SKETCHES } from '../ui/sketches.js';
 
 const EVERYTHING = {
   results: Object.fromEntries(STAGES.map(({ id }) => [id, { stars: { won: true, combo: true, quick: true }, points: 1 }])),
@@ -68,6 +69,7 @@ export class Workshop {
         { name: 'Boss capsule', act: () => this.#prize('legendary', { quality: 'boss' }) },
         { name: 'Twins', act: () => this.#prize('common', { isNew: false, isLevelUp: true, level: 2 }) },
         { name: 'Full club', act: () => this.#prize('rare', { isClubFull: true, coins: 400 }) },
+        ...Object.keys(SKETCHES).map((name) => ({ name: `Comedy: ${name}`, act: () => this.#prize(null, {}, ({ enters }) => enters === name) })),
         { name: 'Be a new player', act: () => { this.#parts.save.pretend({}); this.#act.wear(); this.#back(); } },
         { name: 'Unlock all again', act: () => { this.#parts.save.pretend(EVERYTHING); band.effect('unlock'); } },
       ],
@@ -77,8 +79,8 @@ export class Workshop {
     }));
   }
 
-  #prize(rarity, more = {}) {
-    const all = FRIENDS.filter((friend) => friend.rarity === rarity);
+  #prize(rarity, more = {}, fits = (friend) => friend.rarity === rarity) {
+    const all = FRIENDS.filter(fits);
     const friend = all[Math.floor(Math.random() * all.length)];
     this.#menus.prize({ prize: { friend, club: clubOf(friend.id), quality: 'plain', isNew: true, level: 1, isLevelUp: false, isClubFull: false, coins: 0, ...more }, nextLabel: 'DEV', onNext: () => this.#show() });
   }

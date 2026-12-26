@@ -4,9 +4,12 @@
  */
 import { drawCapsule, drawHalf, RARITY_LIGHT } from '../view/capsule.js';
 import { glow, star } from '../view/paint.js';
+import { drawProp } from '../view/props.js';
 import { h } from './dom.js';
 import { Puppet } from './puppet.js';
+import { mirror, SKETCHES } from './sketches.js';
 
+const NAMES = Object.keys(SKETCHES);
 const VIEW = { left: -3.4, top: -4.1, width: 6.8, height: 5.45 };           // in heads
 const PIXELS = 62;
 const HITS = { common: 3, rare: 4, legendary: 5 };
@@ -19,16 +22,21 @@ const between = (low, high) => low + Math.random() * (high - low);
 export class Hatchery {
   element = h('canvas', { class: 'hatchery', width: VIEW.width * PIXELS, height: VIEW.height * PIXELS, 'aria-hidden': 'true' });
   puppets = [];
-  #ctx = this.element.getContext('2d'); #prize; #tell; #age = 0; #hits = 0; #isOpen = false; #x = 0; #y = -6; #speed = 0; #angle = 0; #spin = 0; #squash = 0; #bits = []; #flash = 0; #quiet = 0; #gap = 0; #blink = 1; #hasLanded = false;
+  #ctx = this.element.getContext('2d'); #prize; #tell; #age = 0; #hits = 0; #isOpen = false; #isPlaying = false; #x = 0; #y = -6; #speed = 0; #angle = 0; #spin = 0; #squash = 0; #bits = []; #flash = 0; #quiet = 0; #gap = 0; #blink = 1; #hasLanded = false;
 
-  /** @param prize { friend, level, isLevelUp } and `quality` of the capsule @param tell { land(), hit(count, needed), bored(), open(), cue(sound) } */
+  /** @param prize { friend, level, isLevelUp } `isNew`, and `quality` of the capsule @param tell { land(), hit(count, needed), bored(), open(), cue(sound), line(name), done() }: `done` when the comedy is over */
   constructor(prize, tell) {
     this.#prize = prize;
     this.#tell = tell;
   }
 
   get isOpen() { return this.#isOpen; }
+  /** Its comedy is still going on: do not disturb. */
+  get isPlaying() { return this.#isPlaying; }
   get needed() { return HITS[this.#prize.friend.rarity]; }
+
+  /** Whoever is out already moves its mouth. */
+  talk(seconds) { this.puppets[0]?.talk(seconds); }
 
   hit() {
     if (this.#isOpen || !this.#hasLanded) return;
@@ -52,23 +60,26 @@ export class Hatchery {
   }
 
   #open() {
-    const { friend, isLevelUp } = this.#prize;
+    const { friend, isLevelUp, isNew, quality } = this.#prize;
     this.#isOpen = true;
     this.#flash = 1;
     for (const [side, vx] of [['top', -3.4], ['bottom', 3.2]]) this.#bits.push({ half: side, x: this.#x, y: this.#y, vx, vy: side === 'top' ? -10 : -5, angle: 0, spin: vx * 1.6, life: 1.6, age: 0 });
     this.#burst(friend.rarity === 'common' ? 46 : 84, 13, 0.13);
-    const first = new Puppet(friend);
+    const first = new Puppet(friend, { quality });
     first.dances = true;
     first.onCue = (sound) => this.#tell.cue(sound);
+    first.onLine = (name) => this.#tell.line(name);
+    this.#isPlaying = true;
+    const done = () => { this.#isPlaying = false; for (const puppet of this.puppets) puppet.play('cheer'); this.#tell.done(); };
     this.puppets = [first];
     if (isLevelUp) {
-      const twin = new Puppet(friend);
+      const twin = new Puppet(friend, { quality });
       Object.assign(first, { x: -1.15, size: 0.86 });
       Object.assign(twin, { x: 1.15, size: 0.86, dances: true });
       this.puppets.push(twin);
-      twin.play('jump', 'love');
-      first.play('shock', 'love');
-    } else first.play('jump', 'trick', 'cheer');
+      twin.perform(mirror(true));
+      first.perform(mirror(false), done);
+    } else first.perform(SKETCHES[isNew ? friend.enters : NAMES[Math.floor(Math.random() * NAMES.length)]], done);
     this.#tell.open();
   }
 
@@ -130,7 +141,7 @@ export class Hatchery {
       ctx.restore();
     }
     for (const bit of this.#bits) this.#drawBit(ctx, bit);
-    if (this.#flash) for (const strength of [1, 0.7]) glow(ctx, 0, -1.05, 2.4, '#ffffff', this.#flash * strength);
+    if (this.#flash) drawProp(ctx, { kind: 'flash', y: -1.05, size: 0.85, alpha: this.#flash });
   }
 
   #drawBit(ctx, { half, x, y, angle, size, color, isStar, age, life }) {

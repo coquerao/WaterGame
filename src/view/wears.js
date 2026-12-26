@@ -66,3 +66,7 @@ export const WEARS = {
 };
 /** These lie behind the head. */
 export const BEHIND = new Set(['afro', 'cape', 'mane']);
+/** What hangs on the body and not on the head. */
+export const NECK = new Set(['bowTie', 'necktie', 'cape', 'pearls', 'shine']);
+/** What only sits on the head, and flies up when somebody jumps. */
+export const HATS = new Set(['chefHat', 'cowboyHat', 'sailorHat', 'partyHat', 'hardHat', 'nightCap', 'icePack', 'pirateHat', 'wizardHat', 'deerstalker', 'vikingHelmet', 'crown', 'plunger', 'flowerHat', 'bucketHat', 'safariHat', 'showerCap']);

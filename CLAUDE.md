@@ -53,7 +53,7 @@ Dependencies only point down this list. `tests/architecture.test.js` enforces it
 
 How a moment travels: `Input` -> `Game` -> `Show` -> `Round` (rules) tells events -> `Director` turns each into sound, light and words.
 `Game` runs rounds, films and the wave; `Menus` has every page outside a round; `Purse` has coins and prizes; `Commentator` decides when your friend in the corner speaks.
-Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `SHAPES`, `CUPS`, `AWARDS`, `CLUBS`, `SPECIES`, `WEARS`, `ACTS`, `PERKS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
+Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `SHAPES`, `CUPS`, `AWARDS`, `CLUBS`, `SPECIES`, `WEARS`, `ACTS`, `DANCES`, `SKETCHES`, `PROPS`, `PERKS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
 
 ## Ideas everything depends on
 - **Real physics, 120 steps a second** (`rules/tuning.js` has every number). A ring is two circles on a stick, so it really falls over a peg or bounces off its tip.
@@ -62,9 +62,12 @@ Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENG
   a shut lid knocks you back up instead of ignoring you. `isDone` = nothing missing, `isShut` = nothing gets in now, `isOpen` = worth aiming at.
 - **Whatever swims is of use:** when a kind is no longer needed, the leftovers turn into what is (`#changeUseless`). Without this a tank could never end.
 - **Everybody can win:** each loss of the same tank gives more time, kinder targets and a weaker boss (`MERCY`), and somebody jokes about it.
-- **The Bath Gang is the reason to come back:** 48 friends of nine species in eight clubs (`content/friends.js`). They are alive: `view/critters.js` draws a friend in any pose, `ui/puppet.js` acts
-  (one trick per species, moods, poking), `ui/hatchery.js` is the capsule that talks back and cracks when you hit it. Twins become hearts, hearts make its help stronger (`rules/perks.js`), a full club pays.
+- **The Bath Gang is the reason to come back:** 48 friends of nine species in eight clubs (`content/friends.js`). They are alive: `view/critters.js` draws a friend in any pose, `ui/puppet.js` moves it
+  (a dance in `ui/dances.js` and a trick in `ui/acts.js` per species, moods, poking), `ui/hatchery.js` is the capsule that talks back and cracks when you hit it. Twins become hearts, hearts make its help stronger (`rules/perks.js`), a full club pays.
   In saves they are still called `ducks` and `duck`.
+- **Nobody snaps** (`ui/moves.js`, `tests/motion.test.js`): a pose is numbers, every wish melts into the next, dances are waves that count beats (never the raw `pulse`, that is a jolt), arms and heads
+  hang on springs, hats fly. Eyes change only behind a blink. The test plays everything at 60 pictures a second and measures the jumps.
+- **Out of a capsule comes a comedy** (`ui/sketches.js`, 5 to 6 seconds, words in `SKETCH_LINES`, things in `view/props.js`): people must laugh when they open a prize. `enters` in `content/friends.js` casts it.
 - **The pinball never touches the water** (`rules/table.js`, `view/table-view.js`): slingshots, spinners, and letters that spell a word. The whole word lights the jackpot for eleven seconds, the next thing
   in the flashing target wins it, and it pays coins too. Everything that rattles makes it bigger. Every tank without a boss has a `table`, except the very first; measure the balance after moving one.
 - **Waves** (`rules/waves.js`): a tank is two or three waves of at most two targets and two kinds of things. A full wave sinks into the sand, the next one rises, leftovers change into what it needs.

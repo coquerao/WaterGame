@@ -68,16 +68,33 @@ export const INSIDE = {
   bored: ['Hello? It is dark in here.', 'I can hear you breathing.', 'Did you leave? Rude.', 'Knock knock. Your turn.', 'I spy something... dark.'],
   rare: ['Oh no. Now I am special.', 'Careful! I am expensive!', 'You are not ready for this.'],
   legendary: ['PUT ON SUNGLASSES!', 'Cue the music. MY music.', 'Drum roll, please. LOUDER.'],
-  twin: ['He was cheaper by the dozen.', 'Which one is me?', 'We share one towel.', 'Now with stereo sound!'],
+  twin: ['Cheaper by the dozen.', 'Which one is me?', 'We share one towel.', 'Now with stereo sound!'],
 };
 
-/** Poke somebody and find out. */
 /** What a friend says when you hire it, and when you press the button again. */
 export const HIRED = {
   now: ['Mum! I got a job!', 'You will not regret this. Much.', 'I start in the next tank!', 'Do I get a tiny desk?', 'Paid in bubbles? Deal!'],
   already: ['Already working. Look at me work!', 'Can I have a raise?', 'Is it lunch yet?', 'I polished a bubble, boss!', 'Employee of the month: me.', 'You hired me. No refunds.'],
   unknown: ['Open prizes to find me!', 'Guess who! No, colder.', 'You cannot hire a shadow.'],
 };
+/** What friends say in the comedies they play when they come out (ui/sketches.js). One is picked for every moment. */
+export const SKETCH_LINES = {
+  pants: ['Why is there a draught?', 'These are not my trousers.', 'Is this what you people wear?'], pantsOff: ['DO NOT LOOK!', 'Nobody saw that. NOBODY.', 'That was the good pair!'],
+  singing: ['La la LAAA, my {nose}, my {nose}!', 'Rubber me, you are the one...', 'Splish, splash, la la la...'], caught: ['AAAH! KNOCK FIRST!', 'DO YOU MIND?!', 'I AM NAKED! I am always naked!'], peek: ['...Is it still there?', '...Are you looking?', '...Did it buy a ticket?'],
+  ah: ['Ah...'], ahh: ['Aaah...'], ahhh: ['AAAAAH...'], excuse: ['Excuse me. Beans.', 'I feel so much lighter.', 'That was the dog.'],
+  tada: ['Ta... daa.', 'Tadaaow.'], late: ['Sorry. Wrong lift.', 'I took the stairs. All of them.', 'The landing needs work.'],
+  diva: ['My good side. They all are.', 'No autographs. Fine, one.', 'Work it. Work the {fluff}.'], meant: ['I meant that. It is a pose.', 'This is called floor fashion.', 'Keep shooting. KEEP SHOOTING.'],
+  hello: ['Hello? Is this thing on?', 'Excuse me. Do you sell cheese?', 'I can see up your nose.'], hello2: ['Hhhhh... Now it is foggy.', 'Is that your REAL face?', 'You need to clean this window.'],
+  sneak: ['...', 'I am a towel.', 'You are dreaming.'], seen: ['Fine. You win. Nice eyes.', 'How? I was invisible!', 'I practised that all year.'],
+  awake: ['I WAS NOT SLEEPING!', 'I DID MY HOMEWORK!', 'WHO TOOK MY SANDWICH?!'], awake2: ['Five more minutes. Or hours.', 'What year is it?', 'I was resting my {nose}.'],
+  statue: ['(I am an object.)', '(Do not breathe.)', '(Very expensive art.)'], statue2: ['That was the wind.', 'Objects can sneeze. Look it up.', '(...still an object.)'],
+  eek: ['Eek eek!'], eek2: ['Eek! Normal dolphin things!'], teeth: ['Look at all my dolphin TEETH!'], eek3: ['I mean... eek.'],
+  moves: ['Watch and learn.', 'I invented this. In 1978.', 'They call me The Tide.'], back: ['MY BACK! MY BACK!', 'Nobody move. Especially me.', 'Call my chiropractor.'],
+  spell: ['Abraca... dabra... bathtub!', 'Hocus... pocus... soap!'], tiny: ['Oops.', 'Why are you all so BIG?', 'Hello? Down here!'], fine: ['Totally planned.', 'I read half of the book.', 'Let us never speak of this.'],
+  proud: ['Ladies and gentlemen, I am-HIC!', 'My name is-HIC!'], over: ['Aaah. Finally gone.', 'See? Mind over water.', 'It stopped. I am cured!'], notOver: ['...I hate this job.', 'That one had a view.', 'I could see my house.'],
+  mirror: ['Hold on. That is no mirror.', 'My reflection is LATE.', 'I look good today. Wait.'],
+};
+/** Poke somebody and find out. */
 export const POKED = {
   fine: ['Hihi!', 'That tickles!', 'Again! Again!', 'Boop yourself!', 'I am full of water. Careful.', 'Hey! That is my good side!', 'Do my back, please.', 'Is this a massage?'],
   enough: ['THAT is it. I am telling mum.', 'I need a lawyer. And a towel.', 'No more. I am a professional.'],

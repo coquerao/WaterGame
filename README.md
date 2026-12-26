@@ -144,7 +144,8 @@ Watch out for **urchins**: they pop whatever touches them and steal three second
 
 Every win gives a **capsule**. It falls in, bounces, looks at you and complains: *"Occupied!" "Five more minutes!" "Do you have a warrant?"* Hit it until it cracks. The light in the cracks tells how special its guest is.
 
-- **They live.** They breathe, blink, look at your finger and dance to the music. Poke them. Poke them too often and they call a lawyer.
+- **They come out with a comedy.** Thirteen little plays, each cast for the friend who plays it: Dusty Bill still wears half of the capsule as trousers. Auntie Splash is caught singing in the bath and slams the lid. Madame Croak takes such a deep breath that she flies off like a balloon. Definitely a Handbag stands perfectly still until a fly lands on its nose. Nana Quack does the moonwalk, until her back does not. And Totally a Dolphin shows you all of his dolphin teeth.
+- **They live.** They breathe, blink, look at your finger, and every species has its own dance: the penguin will not bend, the hippo does ballet, the shark dances like somebody's father at a wedding. Poke them. Poke them too often and they call a lawyer.
 - **Every species has a trick:** the frog jumps flat against the glass, the penguin slides out on one side and comes in on the other, the cat almost catches its tail, the shark hides until you only see its fin...
 - **Hire one.** It sits in the corner of every tank, comments on everything in its own voice, and helps:
 
@@ -225,7 +226,7 @@ Everything here is meant to be reused. Fresh pictures come from the real game wi
 | 7 | Heavy, bouncy, curvy | bowling balls, stars and bananas |
 | 8 | Powers at the right moment | save the magnet for the last one |
 | 9 | Beat a boss | Sir Quackalot, from *"QUACK!"* to flat |
-| 10 | Your Bath Gang | hatch, poke, hire, hearts, clubs |
+| 10 | Your Bath Gang | hatch, laugh, poke, hire, hearts, clubs (every comedy has a button on the DEV page) |
 
 **Good first sentences:** *The water toy that fights back.* · *Two buttons. Twenty tanks. One duck with opinions.* · *Remember the ring toss in the back seat? It remembers you.*
 

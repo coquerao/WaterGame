@@ -109,6 +109,22 @@ export const EFFECTS = {
   bloop({ slide }) { slide({ seconds: 0.16, level: 0.36, from: around(260, 0.15), to: 980, bend: 0.13 }); slide({ late: 0.13, seconds: 0.09, level: 0.2, from: 980, to: 620 }); },
   roar({ slide, hiss }) { for (const from of [170, 178, 262]) slide({ seconds: 0.75, level: 0.22, from, to: from * 2.1, bend: 0.22, type: 'sawtooth', attack: 0.05 }); hiss({ seconds: 0.7, level: 0.3, from: 500, to: 1800, attack: 0.1 }); slide({ late: 0.8, seconds: 0.13, level: 0.24, from: 1250, to: 1900, type: 'triangle' }); }, // and then it squeaks
   splat({ hiss, slide }) { hiss({ seconds: 0.16, level: 0.7, from: 900, to: 260, q: 0.6 }); slide({ seconds: 0.12, level: 0.5, from: 240, to: 70 }); for (let i = 0; i < 6; i++) slide({ late: 0.35 + i * 0.11, seconds: 0.1, level: 0.09, from: 900 - i * 90, to: 700 - i * 90, type: 'triangle' }); }, // slides down the glass, squeaking
+  // comedy
+  gasp({ hiss, slide }) { hiss({ seconds: 0.42, level: 0.95, type: 'bandpass', from: 500, to: 2600 }); slide({ seconds: 0.4, level: 0.19, from: 260, to: 620, type: 'triangle', attack: 0.1 }); },
+  /** A balloon that nobody tied. */
+  deflate({ slide, hiss }) { for (let i = 0; i < 40; i++) slide({ late: i * 0.049, seconds: 0.06, level: 0.53, from: around(330 + 190 * Math.sin(i * 0.55) - i * 3, 0.08), to: 170 - i, type: 'sawtooth' }); hiss({ seconds: 2, level: 0.35, type: 'bandpass', from: 1800, to: 500 }); },
+  crickets({ slide }) { for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) slide({ late: k * 0.46 + i * 0.05, seconds: 0.03, level: 0.26, from: 4300, to: 4500, type: 'sine', attack: 0.004 }); },
+  slip({ slide }) { slide({ seconds: 0.62, level: 0.3, from: 1500, to: 260, type: 'triangle' }); slide({ seconds: 0.62, level: 0.09, from: 3000, to: 520 }); },
+  bonk({ slide, hiss }) { slide({ seconds: 0.16, level: 0.6, from: 310, to: 120, type: 'triangle', attack: 0.001 }); slide({ seconds: 0.3, level: 0.4, from: 95, to: 48 }); hiss({ seconds: 0.03, level: 0.4, type: 'highpass', from: 2500 }); },
+  camera({ hiss, slide }) { hiss({ seconds: 0.025, level: 0.69, type: 'highpass', from: 4000 }); hiss({ late: 0.07, seconds: 0.04, level: 0.56, type: 'highpass', from: 2600 }); slide({ late: 0.1, seconds: 0.5, level: 0.06, from: 2400, to: 6200 }); },
+  tiptoe({ note, home }) { for (const [i, step] of [0, 1, 0].entries()) note('chip', { late: i * 0.2, seconds: 0.08, midi: home[step] - 12, loudness: 0.99 }); },
+  snore({ slide, hiss }) { for (let i = 0; i < 13; i++) slide({ late: i * 0.045, seconds: 0.05, level: 0.52, from: around(92, 0.08), to: 70, type: 'sawtooth' }); hiss({ late: 0.75, seconds: 0.5, level: 0.62, type: 'bandpass', from: 1500, to: 600 }); },
+  fly({ slide }) { for (let i = 0; i < 26; i++) slide({ late: i * 0.04, seconds: 0.045, level: 0.3, from: 215 + 34 * Math.sin(i * 0.8), to: 215 + 34 * Math.sin((i + 1) * 0.8), type: 'sawtooth', attack: 0.004 }); },
+  sneeze({ hiss, slide }) { hiss({ seconds: 0.34, level: 0.8, type: 'bandpass', from: 3200, to: 700 }); slide({ seconds: 0.2, level: 0.4, from: 900, to: 240, type: 'square' }); },
+  strut({ note, home }) { for (const [late, step] of [[0, 0], [0.42, 0], [0.63, 2], [0.84, 0], [1.26, 3], [1.68, 2], [2.1, 0]]) note('wub', { late, seconds: 0.18, midi: home[step] - 24, loudness: 0.8 }); },
+  magic(kit) { run(kit, 'glass', [0, 1, 2, 3, 4, 5].map((i) => kit.home[i] + 24), { gap: 0.045, seconds: 0.5, loudness: 0.6 }); kit.hiss({ seconds: 0.4, level: 0.45, type: 'bandpass', from: 700, to: 2400 }); },
+  /** Dun dun DUN. */
+  dunDun({ note, home }) { for (const [late, down, seconds] of [[0, 0, 0.14], [0.2, 0, 0.14], [0.4, 1, 0.9]]) for (const lower of [0, 12]) note('brass', { late, seconds, midi: home[0] - down - lower, loudness: 0.85 }); },
   poke({ slide }) { const pitch = around(620, 0.25); slide({ seconds: 0.06, level: 0.3, from: pitch, to: pitch * 1.9, type: 'triangle' }); slide({ late: 0.06, seconds: 0.08, level: 0.24, from: pitch * 1.8, to: pitch * 1.2, type: 'triangle' }); },
 
   // the capsule

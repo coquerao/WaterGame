@@ -18,9 +18,17 @@ People must laugh while they play, and the joke must never cost them a ring.
 ## A new friend
 One entry in a club of `content/friends.js`: id, species, name, line, `says` (its first words, 48 letters at most), colour, voice, rarity, what it wears. A club has six members.
 A new thing to wear is one painter in `WEARS` (`view/wears.js`). All species share one skeleton, so every hat fits everybody: the head is at (0.08, -0.52), hats sit on (0.08, -1.05).
-A new species needs an entry in `SPECIES` (looks), `SPECIES_WORDS` (what it has instead of feathers, and how it helps), `PERKS` (the help) and a trick in `ACTS` (`ui/puppet.js`).
+A new species needs an entry in `SPECIES` (looks), `SPECIES_WORDS` (what it has instead of feathers, and how it helps), `PERKS` (the help) a trick in `ACTS` (`ui/acts.js`) and a dance in `DANCES` (`ui/dances.js`).
 Shared remarks use `{fluff}` and `{nose}`, so a frog never talks about its feathers. The capsule talks too: `INSIDE` and `POKED` in `content/jokes.js`.
 See them on the DEV page: every kind of capsule, twins, a full club.
+
+## A comedy (what happens when a capsule opens)
+One entry in `SKETCHES` (`ui/sketches.js`) and its words in `SKETCH_LINES` (`content/jokes.js`); then cast it with `enters` in `content/friends.js`: the sketch must fit who the friend is.
+- Five or six seconds. Calm first, one surprise, then **a beat of silence while it looks at you**. The look is the joke.
+- Show, do not tell: it falls over first and only then says "I meant that."
+- Use `through(s, [[second, value], ...])`, `between`, `jump`, `jelly` from `ui/moves.js`: they cannot snap. Hide a real cut behind a puff or a lid (`isHidden`).
+- Sound on the action, not before it: slide whistle for falling, `bonk` for landing, `dunDun` for being caught, `crickets` for nothing.
+- Every comedy has a chip on the DEV page. Watch it there, and run `tests/motion.test.js`.
 
 ## A medal
 `rules/awards.js` says when, `AWARD_WORDS` says what. Special ones first; the last one always fits, so nobody goes home without.
