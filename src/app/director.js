@@ -9,6 +9,7 @@ import { ringColor, rgb } from '../view/colors.js';
 import { powerColor } from '../view/power-look.js';
 import { SIDES } from '../rules/water.js';
 import { TANK } from '../rules/tuning.js';
+import { PAY } from '../rules/rewards.js';
 import { pick } from './pick.js';
 
 const WHITE = [1, 1, 1];
@@ -129,6 +130,33 @@ const EVENTS = {
     d.wave(bumper.x, bumper.y, 0.35);
     if (points && ring) d.note(digits(points), bumper.x, bumper.y + 0.6, 'pink');
   },
+  sling(d, { ring, sling, points }) {
+    d.sound('sling');
+    d.jolt(0.1);
+    d.buzz(8);
+    d.splash(sling.side * 4.3, ring.y, [1, 0.45, 0.55], 0.5);
+    if (points) d.note(digits(points), sling.side * 3.6, ring.y + 0.4, 'pink');
+  },
+  spin(d, { spinner }) { d.sound('spin', { speed: Math.abs(spinner.speed) }); d.sparks.burst({ x: spinner.x, y: spinner.y, count: 2, color: GOLD, kind: 'star', speed: 5, size: 0.22, life: 0.45 }); },
+  letter(d, { letter, count, points }) {
+    if (!points) return;
+    d.sound('letter', { count });
+    d.buzz(12);
+    d.splash(letter.x, letter.y, GOLD, 0.6);
+  },
+  'jackpot-lit'(d, { worth }) { d.sound('jackpotLit'); d.confetti(0, 13, 24); d.say('Jackpot is lit!', { seconds: 1.4, isAside: true, line: `Land ANYTHING for ${digits(worth)}` }); d.music({ intensity: 3 }); },
+  jackpot(d, { peg, points }) {
+    d.sound('jackpot');
+    d.stop(0.12);
+    d.blink(0.45);
+    d.buzz([40, 30, 40, 30, 40, 30, 160]);
+    d.jolt(0.8);
+    d.wave(peg.x, peg.tip, 1.4);
+    for (const x of [-3.5, 0, 3.5]) d.confetti(x, 11, 40);
+    d.splash(peg.x, peg.tip, GOLD, 2.4);
+    d.say('JACKPOT!', { seconds: 1.7, line: `+${digits(points)} and ${PAY.jackpot} coins` });
+  },
+  'jackpot-lost'(d) { d.sound('challengeLost'); d.note('Jackpot went home', 0, 11, 'soft'); },
   scored(d, { ring, peg, points, combo, isMatch }) {
     const color = ringColor(ring.color);
     d.sound('hook', { combo, isMatch });

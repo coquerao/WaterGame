@@ -1,63 +1,91 @@
-/** A prize capsule: it rattles, you tap, it cracks open, and somebody ridiculous climbs out. */
-import { button, h } from './dom.js';
-import { duckPicture } from './sidekick.js';
+/** The prize show: a capsule that talks back, cracks when you hit it, and lets somebody ridiculous out. The show itself is hatchery.js. */
+import { CAPSULE_WORDS, INSIDE, POKED } from '../content/jokes.js';
+import { SPECIES_WORDS } from '../content/friends.js';
+import { perkOf, MOST_HEARTS } from '../rules/perks.js';
+import { drawCritter, drawMystery } from '../view/critters.js';
+import { button, h, refill } from './dom.js';
+import { Hatchery } from './hatchery.js';
+import { friendPicture } from './sidekick.js';
 
-const RARITY = { common: 'Common duck', rare: 'Rare duck!', legendary: 'LEGENDARY DUCK!' };
+const RARITY = { common: 'Common', rare: 'Rare!', legendary: 'LEGENDARY!' };
+const TILE_PIXELS = 26;
+const SLAM = [{ transform: 'scale(2.6) rotate(-9deg)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }];
+const POP = [{ transform: 'scale(.2) rotate(-12deg)', opacity: 0 }, { transform: 'none', opacity: 1 }];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-/**
- * @param prize { duck, isNew, coins } @param onCrack (rarity) the moment it opens
- * @param onNext what comes after @param onHire (duck) let this one do the talking
- */
-export function prizePage({ prize: { duck, isNew, coins }, nextLabel, onCrack, onNext, onHire }) {
-  let isOpen = false;
-  const capsule = h('button', { type: 'button', class: `capsule ${duck.rarity}`, 'aria-label': 'Open the capsule', onclick: () => crack() }, h('i', { class: 'half top' }), h('i', { class: 'half bottom' }));
-  const stage = h('div', { class: 'prize-stage' }, h('span', { class: `rays ${duck.rarity}` }), capsule);
-  const title = h('h2', {}, 'A prize!');
-  const words = h('div', { class: 'prize-words' }, h('p', {}, 'Tap it. It is moving.'));
-  const hire = button(`Hire ${isNew ? 'this duck' : 'again'}`, () => { onHire(duck); hire.replaceChildren('Hired!'); hire.disabled = true; }, { kind: 'blue', picture: 'duck' });
-  const nav = h('nav', {}, button('Open it!', () => crack(), { kind: 'main', picture: 'star' }));
-  const element = h('section', { class: 'page prize-page' }, title, stage, words, nav);
+export const hearts = (level) => h('span', { class: 'hearts', role: 'img', 'aria-label': `${level} of ${MOST_HEARTS} hearts` }, Array.from({ length: MOST_HEARTS }, (_, i) => h('i', { class: i < level ? 'full' : '' }, '♥')));
+export const helpOf = (friend, level) => SPECIES_WORDS[friend.species].help.replace('{n}', perkOf({ ...friend, level }));
 
-  function crack() {
-    if (isOpen) return;
-    isOpen = true;
-    onCrack(duck.rarity);
-    stage.classList.add('is-open');
-    stage.append(duckPicture(duck, { pixels: 110, mood: { mouth: 1 } }));
-    title.textContent = isNew ? 'New duck!' : 'Oh. Him again.';
-    words.replaceChildren(h('b', { class: `badge ${duck.rarity}` }, RARITY[duck.rarity]), h('strong', {}, duck.name), h('p', {}, isNew ? duck.line : `A twin! Here are ${coins} coins instead.`));
-    words.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 180, easing: 'cubic-bezier(.2, 1.7, .4, 1)', fill: 'backwards' });
-    nav.replaceChildren(button(nextLabel, onNext, { kind: 'main', picture: 'play' }), ...(isNew ? [hire] : []));
-  }
-  const press = () => (isOpen ? onNext() : crack());
-  return { element, ok: press, left: press, right: press, back: onNext };
+/** A little cloud that says something and goes away. */
+export function speech() {
+  const element = h('p', { class: 'says', hidden: true });
+  return { element, say(text) { element.textContent = text; element.hidden = false; element.animate(POP, { duration: 240, easing: 'cubic-bezier(.2, 1.7, .4, 1)' }); }, hide() { element.hidden = true; } };
 }
 
-/** Everybody you have found so far. @param ducks [{ duck, isOwned }] */
-export function flockPage({ ducks, hired, coins, price, onHire, onBuy, onBack, onPick }) {
-  const owned = ducks.filter(({ isOwned }) => isOwned).length;
-  const detail = h('div', { class: 'duck-detail' });
-  const hireButton = button('Hire', () => ducks[picked].isOwned && hire(), { kind: 'green', picture: 'duck' });
-  const tiles = ducks.map(({ duck, isOwned, picture }, i) => h('button', { type: 'button', class: `duck-tile ${isOwned ? duck.rarity : 'unknown'}`, 'aria-label': isOwned ? duck.name : 'A duck you do not have yet', 'data-sound': 'click', onclick: () => pick(i) }, picture));
-  let picked = Math.max(0, ducks.findIndex(({ duck }) => duck.id === hired));
+/**
+ * @param prize what purse.js gives: { friend, quality, isNew, level, isLevelUp, coins, club, isClubFull }
+ * @param members of the club: [{ friend, isOwned }] @param found "13 of 48"
+ * @param on { sound(name, options), voice(text, friend), open(rarity), next(), hire(friend) }
+ */
+export function prizePage({ prize, members, found, nextLabel, on }) {
+  const { friend, quality, isNew, level, isLevelUp, coins, club, isClubFull } = prize;
+  const bubble = speech();
+  const title = h('h2', {}, CAPSULE_WORDS[quality].title);
+  const words = h('div', { class: 'prize-words' }, h('p', {}, CAPSULE_WORDS[quality].line));
+  const speak = (text, voice = friend) => { bubble.say(text); on.voice(text, voice); };
+  const hatchery = new Hatchery(prize, {
+    land() { on.sound('capsuleLand'); },
+    hit(count, needed) {
+      on.sound('capsuleHit', { count });
+      const isLast = count === needed - 1;
+      speak(pick(isLast && friend.rarity !== 'common' ? INSIDE[friend.rarity] : INSIDE.hit));
+      if (count >= 3) { title.textContent = friend.rarity === 'legendary' ? 'It is GLOWING!' : 'Harder!'; title.animate(SLAM, { duration: 260 }); }
+    },
+    bored() { on.sound('rattle'); speak(pick(INSIDE.bored)); },
+    open: () => reveal(),
+    cue: (sound) => on.sound(sound),
+  });
+  const rays = h('span', { class: `rays ${friend.rarity}`, hidden: true });
+  const stage = h('div', { class: 'prize-stage' }, rays, hatchery.element, bubble.element);
+  const nav = h('nav', {}, button('Open it!', () => hatchery.hit(), { kind: 'main wiggle', picture: 'star', sound: null }));
+  const element = h('section', { class: 'page prize-page' }, title, stage, words, nav);
+  stage.addEventListener('pointerdown', ({ clientX, clientY }) => { if (!hatchery.isOpen) hatchery.hit(); else poke(hatchery.poke(clientX, clientY)); });
+  stage.addEventListener('pointermove', ({ clientX, clientY }) => { hatchery.poke(clientX, clientY); });
 
-  function pick(index) {
-    tiles[picked].classList.remove('is-picked');
-    picked = (index + ducks.length) % ducks.length;
-    tiles[picked].classList.add('is-picked');
-    const { duck, isOwned } = ducks[picked];
-    detail.replaceChildren(h('strong', {}, isOwned ? duck.name : '???'), h('p', {}, isOwned ? duck.line : 'Still hiding in a capsule.'));
-    const isHired = duck.id === hired;
-    hireButton.querySelector('span').textContent = isHired ? 'Hired' : isOwned ? 'Hire' : 'Not yet';
-    hireButton.classList.toggle('off', !isOwned || isHired);
+  function poke(puppet) {
+    if (!puppet) return;
+    const mood = puppet.poke();
+    on.sound(mood === 'enough' ? 'comboLost' : 'poke');
+    speak(pick(POKED[mood]));
   }
-  function hire() { hired = ducks[picked].duck.id; onHire(ducks[picked].duck); pick(picked); }
 
-  const element = h('section', { class: 'page flock-page' },
-    h('header', {}, h('button', { type: 'button', class: 'round small', 'aria-label': 'Back', 'data-sound': 'back', onclick: onBack }, '‹'), h('div', {}, h('h2', {}, 'Ducks'), h('p', {}, `${owned} of ${ducks.length} found · ${coins} coins`))),
-    h('div', { class: 'flock' }, tiles), detail,
-    h('nav', {}, h('div', { class: 'row' }, hireButton, button(`Prize: ${price}`, onBuy, { kind: coins >= price ? 'pink' : 'quiet off', picture: 'coin' }))));
-  pick(picked);
-  const move = (step) => { onPick(); pick(picked + step); };
-  return { element, left: () => move(-1), right: () => move(1), ok: () => ducks[picked].isOwned && hire(), back: onBack };
+  function reveal() {
+    bubble.hide();
+    rays.hidden = false;
+    on.sound('crack');
+    on.open(friend.rarity);
+    title.textContent = isNew ? 'New friend!' : isLevelUp ? 'Twins!' : 'You again?!';
+    title.animate(SLAM, { duration: 380, easing: 'ease-out' });
+    refill(words,
+      h('b', { class: `badge ${friend.rarity}` }, RARITY[friend.rarity]), h('strong', {}, friend.name),
+      isNew ? h('p', {}, friend.line) : isLevelUp ? h('p', {}, hearts(level), ' One more heart!') : h('p', {}, `The house is full. Here are ${coins} coins.`),
+      h('p', { class: 'help' }, helpOf(friend, level)),
+      isNew && clubStrip(),
+    );
+    words.animate(POP, { duration: 420, delay: 180, easing: 'cubic-bezier(.2, 1.7, .4, 1)', fill: 'backwards' });
+    const hire = button('Hire me!', () => { on.hire(friend); hire.replaceChildren('Hired!'); hire.disabled = true; hatchery.puppets[0].play('cheer'); }, { kind: 'blue', picture: 'duck' });
+    nav.replaceChildren(h('div', { class: 'row' }, button(nextLabel, on.next, { kind: 'main', picture: 'play' }), hire));
+    setTimeout(() => { if (element.isConnected && !element.inert && bubble.element.hidden) speak(isNew ? friend.says : pick(INSIDE.twin)); }, 1500);
+    if (isClubFull) setTimeout(() => { if (element.isConnected && !element.inert) { title.textContent = 'Club complete!'; title.animate(SLAM, { duration: 380 }); on.sound('legendary'); on.open('legendary'); } }, 2300);
+  }
+
+  function clubStrip() {
+    const have = members.filter(({ isOwned }) => isOwned).length;
+    return h('div', { class: `club-strip ${isClubFull ? 'full' : ''}` },
+      h('small', {}, isClubFull ? `${club.name}: complete! +${coins} coins` : `${club.name} ${have}/${members.length} · ${found}`),
+      h('div', {}, members.map(({ friend: one, isOwned }) => h('i', { class: one.id === friend.id ? 'is-new' : '' }, friendPicture(one, { paint: isOwned ? drawCritter : drawMystery, pixels: TILE_PIXELS })))));
+  }
+
+  const press = () => { if (hatchery.isOpen) poke(hatchery.puppets[0]); else hatchery.hit(); };
+  return { element, left: press, right: press, ok: () => (hatchery.isOpen ? on.next() : hatchery.hit()), back: on.next, frame: (seconds, beat) => hatchery.step(seconds, beat) };
 }

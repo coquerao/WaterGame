@@ -59,6 +59,14 @@ export const CUP = { rim: 0.09, inside: 0.25 };
 
 export const BUMPER = { kick: 10.5, rest: 0.14 };
 
+/** Slingshots, spinners, letters and the jackpot: see table.js. */
+export const TABLE = {
+  jackpot: 5000, growBump: 250, growSpin: 50, seconds: 9, gift: 2,           // seconds it stays lit, and what it adds to the clock
+  sling: 100, turn: 40, letter: 250, warmth: 0.004,
+  kick: 9.5, letterReach: 0.55,
+  spinnerWidth: 0.95, spin: 1.7, fastest: 26, spinSeconds: 0.9,
+};
+
 export const SCORE = {
   hook: 1000, match: 2, clean: 1.5, gold: 5, stack: 2500, bump: 50, fish: 400, honk: 350, extra: 500,
   comboSeconds: 7, mostCombo: 9,

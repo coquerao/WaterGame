@@ -1,18 +1,17 @@
-/** Paints Bill and his relatives: one duck, many hats. Unit: about one head; (0, 0) is the middle of the neck, y points down. */
-import { ball, blob, glow, oval, shape, star, tubeLine, vinyl } from './paint.js';
+/** The wardrobe of the bath gang: hats, moustaches and stranger things. Every head is in the same place, so everything fits everybody. Unit: about one head; y points down. */
+import { ball, blob, glow, oval, shape, star, vinyl } from './paint.js';
 import { shade } from './colors.js';
 
-const INK = '#1b1030';
-export const DUCK_BOX = { left: -1.25, top: -2.05, width: 2.5, height: 3 };
+export const INK = '#1b1030';
 
-const polygon = (points) => shape((p) => { for (const [x, y] of points) p.lineTo(x, y); p.closePath(); });
-const box = (x, y, w, h, r) => shape((p) => p.roundRect(x, y, w, h, r));
-const line = (ctx, path, color, width) => { ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke(path); };
-const plain = (ctx, path, color) => { ctx.fillStyle = color; ctx.fill(path); };
-const toy = (ctx, path, color, x, y, w, h, more = {}) => vinyl(ctx, path, color, { x, y, w, h, edge: 0.05, gloss: 0.5, ...more });
+export const polygon = (points) => shape((p) => { for (const [x, y] of points) p.lineTo(x, y); p.closePath(); });
+export const box = (x, y, w, h, r) => shape((p) => p.roundRect(x, y, w, h, r));
+export const line = (ctx, path, color, width) => { ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke(path); };
+export const plain = (ctx, path, color) => { ctx.fillStyle = color; ctx.fill(path); };
+export const toy = (ctx, path, color, x, y, w, h, more = {}) => vinyl(ctx, path, color, { x, y, w, h, edge: 0.05, gloss: 0.5, ...more });
 
 /** Whatever is worn: `back` parts lie behind the head. (0.08, -1.05) is the top of the head, the eyes are at (-0.14, -0.6) and (0.36, -0.6). */
-const WEARS = {
+export const WEARS = {
   chefHat(ctx) { toy(ctx, blob([[-0.45, -1.2], [-0.66, -1.62], [-0.2, -1.86], [0.1, -1.95], [0.5, -1.82], [0.78, -1.5], [0.56, -1.18]]), '#ffffff', -0.6, -1.95, 1.3, 0.8); toy(ctx, box(-0.42, -1.26, 1, 0.3, 0.08), '#e8eef8', -0.42, -1.26, 1, 0.3); },
   moustache(ctx) { for (const side of [-1, 1]) plain(ctx, blob([[0.22, -0.3], [0.22 + side * 0.3, -0.36], [0.22 + side * 0.62, -0.5], [0.22 + side * 0.52, -0.2], [0.22 + side * 0.24, -0.18]]), '#3a2016'); },
   cowboyHat(ctx) { toy(ctx, blob([[-0.95, -1.2], [-0.4, -1.02], [0.1, -0.98], [0.6, -1.02], [1.1, -1.24], [0.62, -0.9], [0.08, -0.84], [-0.5, -0.9]]), '#8a5226', -0.95, -1.24, 2, 0.4); toy(ctx, blob([[-0.42, -1.02], [-0.34, -1.5], [-0.1, -1.66], [0.08, -1.54], [0.28, -1.66], [0.52, -1.48], [0.58, -1.02]]), '#a5662f', -0.42, -1.66, 1, 0.66); line(ctx, shape((p) => p.ellipse(0.08, -1.12, 0.5, 0.08, 0, 0, Math.PI)), '#ffd21f', 0.09); },
@@ -25,7 +24,7 @@ const WEARS = {
   hardHat(ctx) { toy(ctx, shape((p) => { p.arc(0.08, -1, 0.56, Math.PI, 0); p.closePath(); }), '#ff8b2b', -0.48, -1.56, 1.12, 0.56); toy(ctx, box(-0.62, -1.08, 1.5, 0.17, 0.08), '#ff8b2b', -0.62, -1.08, 1.5, 0.17); plain(ctx, box(0, -1.56, 0.16, 0.5, 0.06), '#ffd9a0'); },
   showerCap(ctx) { toy(ctx, blob([[-0.52, -0.86], [-0.6, -1.3], [-0.2, -1.62], [0.32, -1.62], [0.74, -1.3], [0.68, -0.86], [0.08, -1]]), '#7fe0ff', -0.6, -1.62, 1.3, 0.78); for (const [x, y] of [[-0.3, -1.22], [0.1, -1.42], [0.46, -1.2], [0.08, -1.14]]) plain(ctx, oval(x, y, 0.08), '#ff6fae'); for (let i = 0; i < 7; i++) ball(ctx, -0.46 + i * 0.18, -0.93 - Math.sin((i / 6) * Math.PI) * 0.1, 0.09, '#ffffff', { edge: 0.02 }); },
   nightCap(ctx) { toy(ctx, blob([[-0.46, -0.94], [-0.3, -1.4], [0.2, -1.72], [0.8, -1.5], [1.02, -1.0], [0.84, -1.2], [0.6, -1.22], [0.62, -0.94], [0.08, -1.04]]), '#4568c9', -0.46, -1.72, 1.5, 0.8); ball(ctx, 1.02, -0.9, 0.15, '#ffffff', { edge: 0.03 }); line(ctx, shape((p) => p.ellipse(0.08, -0.98, 0.54, 0.09, 0, Math.PI, 0)), '#ffffff', 0.14); },
-  sleepy(ctx, { color }) { for (const x of [-0.14, 0.36]) { plain(ctx, shape((p) => { p.arc(x, -0.6, 0.235, Math.PI, 0); p.closePath(); }), shade(color, -0.12)); line(ctx, shape((p) => { p.moveTo(x - 0.23, -0.6); p.lineTo(x + 0.23, -0.6); }), INK, 0.055); } },
+  sleepy() {}, // only tired eyes, see critters.js
   icePack(ctx) { toy(ctx, blob([[-0.4, -0.98], [-0.42, -1.3], [0, -1.46], [0.5, -1.36], [0.56, -0.98], [0.1, -1.06]]), '#5fb8ff', -0.42, -1.46, 1, 0.5); toy(ctx, box(-0.03, -1.6, 0.24, 0.2, 0.06), '#ffffff', -0.03, -1.6, 0.24, 0.2); line(ctx, shape((p) => { p.moveTo(0.66, -0.2); p.lineTo(1.0, -0.42); }), '#ffffff', 0.09); plain(ctx, oval(0.66, -0.2, 0.08), '#ff3b4e'); },
   pirateHat(ctx) { toy(ctx, blob([[-0.88, -1.02], [-0.6, -1.5], [0.08, -1.76], [0.78, -1.5], [1.04, -1.02], [0.08, -1.12]]), '#23202e', -0.88, -1.76, 1.92, 0.74); plain(ctx, oval(0.08, -1.42, 0.15, 0.13), 'white'); plain(ctx, box(0, -1.33, 0.16, 0.09, 0.02), 'white'); for (const x of [0.02, 0.14]) plain(ctx, oval(x, -1.42, 0.035), INK); line(ctx, shape((p) => { p.moveTo(-0.14, -1.2); p.lineTo(0.3, -1.28); p.moveTo(0.3, -1.2); p.lineTo(-0.14, -1.28); }), 'white', 0.05); },
   eyePatch(ctx) { line(ctx, shape((p) => { p.moveTo(-0.48, -0.95); p.lineTo(0.6, -0.42); }), INK, 0.055); plain(ctx, oval(0.36, -0.6, 0.27, 0.25), INK); },
@@ -47,36 +46,23 @@ const WEARS = {
   afro(ctx) { ctx.fillStyle = '#3a1c10'; for (let i = 0; i < 13; i++) { const at = Math.PI * (0.93 + (i / 12) * 1.14); ctx.fill(oval(0.08 + Math.cos(at) * 0.68, -0.95 + Math.sin(at) * 0.62, 0.32)); } plain(ctx, oval(0.08, -1.32, 0.66, 0.5), '#4a2616'); plain(ctx, oval(-0.12, -1.55, 0.24, 0.13, -0.4), 'rgb(255 200 150 / .25)'); },
   starShades(ctx) { for (const x of [-0.16, 0.38]) { plain(ctx, star(x, -0.6, 0.35, 0.2), '#ff2f8e'); plain(ctx, star(x, -0.6, 0.23, 0.13), '#2a0a3a'); } line(ctx, shape((p) => { p.moveTo(0.02, -0.64); p.lineTo(0.2, -0.64); }), '#ff2f8e', 0.08); },
   shine(ctx) { for (const [x, y, r] of [[-0.86, -0.9, 0.2], [0.98, -1.1, 0.24], [0.9, 0.3, 0.16], [-0.8, 0.2, 0.14]]) plain(ctx, star(x, y, r, r * 0.22, 4), '#fff6c8'); },
+  // for the friends who are not ducks
+  plunger(ctx) { line(ctx, shape((p) => { p.moveTo(0.08, -1.3); p.lineTo(0.16, -2); }), '#7d5129', 0.15); line(ctx, shape((p) => { p.moveTo(0.06, -1.3); p.lineTo(0.14, -1.96); }), '#c98a4a', 0.07); toy(ctx, blob([[-0.42, -0.98], [-0.34, -1.26], [0.08, -1.42], [0.5, -1.26], [0.58, -0.98], [0.08, -0.9]]), '#e8402f', -0.42, -1.42, 1, 0.52); },
+  necktie(ctx) { toy(ctx, polygon([[0.02, 0.06], [0.22, 0.06], [0.28, 0.2], [0.12, 0.26], [-0.04, 0.2]]), '#c81e36', -0.04, 0.06, 0.32, 0.2, { edge: 0.03 }); toy(ctx, polygon([[0.04, 0.24], [0.2, 0.24], [0.32, 0.72], [0.12, 0.92], [-0.08, 0.72]]), '#e8324c', -0.08, 0.24, 0.4, 0.68, { edge: 0.035 }); for (const y of [0.42, 0.62]) line(ctx, shape((p) => { p.moveTo(0, y + 0.06); p.lineTo(0.24, y - 0.04); }), '#ffd21f', 0.05); },
+  flowerHat(ctx) { toy(ctx, oval(0.08, -0.98, 0.95, 0.17), '#ffe27a', -0.87, -1.15, 1.9, 0.34); toy(ctx, shape((p) => { p.arc(0.08, -1.02, 0.46, Math.PI, 0); p.closePath(); }), '#ffd34d', -0.38, -1.48, 0.92, 0.46); for (const [x, y, c] of [[-0.26, -1.12, '#ff5fa2'], [0.08, -1.18, '#ffffff'], [0.42, -1.12, '#a56bff']]) { for (let i = 0; i < 5; i++) plain(ctx, oval(x + Math.cos(i * 1.257) * 0.11, y + Math.sin(i * 1.257) * 0.11, 0.085), c); plain(ctx, oval(x, y, 0.07), '#ffb400'); } },
+  pacifier(ctx) { toy(ctx, oval(0.24, -0.14, 0.27, 0.19), '#5fd0ff', -0.03, -0.33, 0.54, 0.38); line(ctx, oval(0.24, 0.06, 0.13), '#ff5fa2', 0.07); ball(ctx, 0.24, -0.14, 0.09, '#ff5fa2', { edge: 0.025 }); },
+  curl(ctx) { line(ctx, shape((p) => { for (let t = 0; t < 8; t += 0.3) p.lineTo(0.1 + Math.cos(t) * (0.24 - t * 0.026), -1.22 + Math.sin(t) * (0.2 - t * 0.02)); }), '#6b3a1c', 0.11); },
+  bucketHat(ctx) { toy(ctx, blob([[-0.78, -0.82], [-0.44, -1.06], [0.08, -1.1], [0.6, -1.06], [0.94, -0.82], [0.08, -0.94]]), '#d8cf9a', -0.78, -1.1, 1.72, 0.3); toy(ctx, polygon([[-0.42, -1.04], [-0.32, -1.46], [0.48, -1.46], [0.58, -1.04]]), '#e8dfae', -0.42, -1.46, 1, 0.42); line(ctx, shape((p) => { p.moveTo(-0.38, -1.12); p.lineTo(0.54, -1.12); }), '#4a7a3a', 0.09); line(ctx, shape((p) => { p.moveTo(0.44, -1.2); p.quadraticCurveTo(0.72, -1.5, 0.62, -1.24); }), '#c0c8d8', 0.04); plain(ctx, oval(0.64, -1.22, 0.06), '#ff3b4e'); },
+  headphones(ctx) { line(ctx, shape((p) => p.arc(0.08, -0.58, 0.7, Math.PI * 1.04, Math.PI * 1.96)), INK, 0.2); line(ctx, shape((p) => p.arc(0.08, -0.58, 0.7, Math.PI * 1.04, Math.PI * 1.96)), '#ff3dbb', 0.11); for (const x of [-0.6, 0.76]) toy(ctx, box(x - 0.15, -0.84, 0.3, 0.5, 0.13), '#38e0ff', x - 0.15, -0.84, 0.3, 0.5); },
+  pearls(ctx) { for (let i = 0; i < 9; i++) { const at = 0.35 + (i / 8) * 2.45; ball(ctx, 0.1 + Math.cos(at) * 0.52, -0.1 + Math.sin(at) * 0.4, 0.085, '#fff6ea', { edge: 0.025, gloss: 0.8 }); } },
+  safariHat(ctx) { toy(ctx, oval(0.08, -0.96, 0.86, 0.17), '#d9b77a', -0.78, -1.13, 1.72, 0.34); toy(ctx, shape((p) => { p.ellipse(0.08, -1, 0.52, 0.56, 0, Math.PI, 0); p.closePath(); }), '#eccb8c', -0.44, -1.56, 1.04, 0.56); line(ctx, shape((p) => p.ellipse(0.08, -1.04, 0.51, 0.08, 0, 0, Math.PI)), '#8a5226', 0.1); plain(ctx, oval(0.08, -1.55, 0.07), '#8a5226'); },
+  earmuffs(ctx) { line(ctx, shape((p) => p.arc(0.08, -0.58, 0.68, Math.PI * 1.05, Math.PI * 1.95)), '#8fa3c7', 0.1); for (const x of [-0.58, 0.74]) { ball(ctx, x, -0.6, 0.24, '#ff5f7e', { edge: 0.04 }); for (let i = 0; i < 6; i++) plain(ctx, oval(x + Math.cos(i) * 0.15, -0.6 + Math.sin(i) * 0.15, 0.06), 'rgb(255 255 255 / .5)'); } },
+  mask(ctx) { ctx.save(); const cloth = blob([[-0.56, -0.62], [-0.38, -0.88], [0.1, -0.82], [0.58, -0.88], [0.76, -0.62], [0.5, -0.36], [0.1, -0.44], [-0.3, -0.36]]); const holes = shape((p) => { p.addPath(cloth); for (const x of [-0.14, 0.36]) { p.moveTo(x + 0.19, -0.6); p.ellipse(x, -0.6, 0.19, 0.19, 0, 0, 7); } }); ctx.fillStyle = '#20202e'; ctx.fill(holes, 'evenodd'); ctx.restore(); },
+  bagHandle(ctx) { line(ctx, shape((p) => p.ellipse(0.08, -1.08, 0.42, 0.62, 0, Math.PI, 0)), INK, 0.2); line(ctx, shape((p) => p.ellipse(0.08, -1.08, 0.42, 0.62, 0, Math.PI, 0)), '#a5662f', 0.11); for (const x of [-0.34, 0.5]) ball(ctx, x, -1.06, 0.1, '#ffcf4a', { edge: 0.03 }); toy(ctx, box(0.4, 0.2, 0.34, 0.42, 0.04), '#fff6dc', 0.4, 0.2, 0.34, 0.42, { edge: 0.03, gloss: 0 }); ctx.fillStyle = '#c81e36'; ctx.font = '900 .19px "Titan One", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SALE', 0.57, 0.47); },
+  goggles(ctx) { line(ctx, shape((p) => { p.moveTo(-0.52, -0.66); p.lineTo(0.68, -0.66); }), '#4a4a5e', 0.14); for (const x of [-0.14, 0.36]) { plain(ctx, oval(x, -0.6, 0.29), 'rgb(120 255 190 / .3)'); line(ctx, oval(x, -0.6, 0.29), '#8a94a8', 0.1); line(ctx, shape((p) => p.arc(x, -0.6, 0.19, 3.4, 4.4)), 'rgb(255 255 255 / .9)', 0.05); } },
+  thirdEye(ctx) { ball(ctx, 0.11, -1.0, 0.2, '#ffffff', { gloss: 0, edge: 0.05 }); plain(ctx, oval(0.13, -0.98, 0.1), '#c81e90'); plain(ctx, oval(0.1, -1.02, 0.035), 'white'); },
+  bandage(ctx) { line(ctx, shape((p) => p.ellipse(0.08, -0.5, 0.63, 0.66, 0, Math.PI * 0.62, Math.PI * 2.3)), '#f4f1e6', 0.17); toy(ctx, blob([[-0.12, -1.14], [-0.32, -1.42], [0.06, -1.2]]), '#ffffff', -0.32, -1.42, 0.4, 0.28, { edge: 0.03 }); toy(ctx, blob([[0.2, -1.14], [0.46, -1.4], [0.06, -1.2]]), '#ffffff', 0.06, -1.4, 0.4, 0.28, { edge: 0.03 }); },
+  towel(ctx) { toy(ctx, blob([[-0.54, -0.86], [-0.6, -1.24], [-0.2, -1.62], [0.4, -1.72], [0.74, -1.32], [0.68, -0.86], [0.08, -0.98]]), '#ff8fc0', -0.6, -1.72, 1.34, 0.88); for (const [x, y, w] of [[-0.36, -1.12, 0.2], [0, -1.32, 0.26], [0.4, -1.3, 0.2]]) line(ctx, shape((p) => { p.moveTo(x - w, y + 0.16); p.quadraticCurveTo(x, y - 0.12, x + w, y + 0.04); }), 'rgb(160 30 90 / .4)', 0.05); },
 };
-const BEHIND = new Set(['afro', 'cape', 'mane']);
-
-/**
- * @param look one of content/ducks.js @param mood { mouth 0..1, isBlinking, glance -1..1 }
- */
-export function drawDuck(ctx, { color, wears }, { mouth = 0, isBlinking = false, glance = 0.3 } = {}) {
-  const wear = (isBehind) => { for (const name of wears) if (BEHIND.has(name) === isBehind) WEARS[name](ctx, { color }); };
-  vinyl(ctx, blob([[-1.0, 0.28], [-0.62, 0.36], [-0.2, 0.02], [0.4, 0.02], [0.82, 0.42], [0.72, 1.0], [-0.1, 1.15], [-0.86, 0.94]]), color, { x: -1, y: 0, w: 1.85, h: 1.1, edge: 0.06 });
-  wear(true);
-  ball(ctx, 0.08, -0.52, 0.6, color, { edge: 0.06 });
-  vinyl(ctx, blob([[-0.66, 0.42], [-0.12, 0.34], [-0.04, 0.72], [-0.44, 0.86]]), shade(color, -0.1), { x: -0.66, y: 0.34, w: 0.62, h: 0.5, gloss: 0, edge: 0.04 });
-  for (const x of [-0.14, 0.36]) {
-    plain(ctx, oval(x, -0.6, 0.24), INK);
-    if (isBlinking) { plain(ctx, oval(x, -0.6, 0.215), shade(color, -0.12)); line(ctx, shape((p) => p.arc(x, -0.64, 0.17, 0.3, Math.PI - 0.3)), INK, 0.05); continue; }
-    plain(ctx, oval(x, -0.6, 0.215), 'white');
-    plain(ctx, oval(x + glance * 0.09, -0.57, 0.115), INK);
-    plain(ctx, oval(x + glance * 0.09 - 0.04, -0.62, 0.04), 'white');
-  }
-  if (mouth > 0.05) plain(ctx, oval(0.28, -0.16, 0.27, 0.1 + mouth * 0.17), '#7a1030');
-  vinyl(ctx, blob([[-0.1, -0.22], [0.26, -0.4], [0.68, -0.24], [0.3, -0.12]]), '#ff7a1a', { x: -0.1, y: -0.4, w: 0.78, h: 0.28, gloss: 0.6, edge: 0.045 });
-  vinyl(ctx, blob([[0.02, -0.12 + mouth * 0.24], [0.28, -0.1 + mouth * 0.26], [0.54, -0.13 + mouth * 0.24], [0.28, 0.02 + mouth * 0.28]]), '#e85f0c', { x: 0, y: -0.12 + mouth * 0.24, w: 0.56, h: 0.15, gloss: 0, edge: 0.04 });
-  wear(false);
-}
-
-/** A duck you do not have yet: only its shadow. */
-export function drawMystery(ctx, look) {
-  drawDuck(ctx, look);
-  ctx.globalCompositeOperation = 'source-atop';
-  ctx.fillStyle = '#2a1658';
-  ctx.fillRect(-3, -3, 6, 6);
-  ctx.globalCompositeOperation = 'source-over';
-}
+/** These lie behind the head. */
+export const BEHIND = new Set(['afro', 'cape', 'mane']);

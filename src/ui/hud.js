@@ -1,5 +1,6 @@
 /** The little display in the lid: time, points, rings to go, fever. Boss health and challenges hang just below it, in the glass. */
-import { BOSS_WORDS, CHALLENGE_WORDS } from '../content/words.js';
+import { BOSS_WORDS, CHALLENGE_WORDS, JACKPOT_ASK } from '../content/words.js';
+import { TABLE } from '../rules/tuning.js';
 import { digits, h, roundButton } from './dom.js';
 import { icon } from './icons.js';
 
@@ -49,7 +50,7 @@ export class Hud {
     this.#combo.style.opacity = combo > 1 && !inFever ? 0.45 + 0.55 * Math.min(1, comboLeft / 2) : 1;
     if (round.boss) this.#bossBar.style.transform = `scaleX(${round.boss.health / round.boss.fullHealth})`;
     this.#boss.classList.toggle('angry', Boolean(round.boss?.isAngry));
-    this.#updateChallenge(round.challenge);
+    this.#updateChallenge(askOf(round));
   }
 
   #write(name, element, text) {
@@ -58,20 +59,28 @@ export class Hud {
     element.textContent = text;
   }
 
-  #updateChallenge(challenge) {
-    if (!challenge) {
+  /** @param ask what askOf says */
+  #updateChallenge(ask) {
+    if (!ask) {
       this.#challenge.hidden = true;
       this.#challengeParts = null;
       return;
     }
-    if (this.#challengeParts?.challenge !== challenge) {
+    if (this.#challengeParts?.key !== ask.key) {
       const bar = h('i');
-      const dots = Array.from({ length: challenge.need }, () => h('b'));
-      this.#challengeParts = { challenge, bar, dots };
-      this.#challenge.replaceChildren(h('span', {}, CHALLENGE_WORDS[challenge.id].ask), h('span', { class: 'dots' }, dots), h('div', {}, bar));
+      const dots = Array.from({ length: ask.need }, () => h('b'));
+      this.#challengeParts = { key: ask.key, bar, dots };
+      this.#challenge.replaceChildren(h('span', {}, ask.text), h('span', { class: 'dots' }, dots), h('div', {}, bar));
+      this.#challenge.classList.toggle('jackpot', ask.key === 'jackpot');
       this.#challenge.hidden = false;
     }
-    this.#challengeParts.bar.style.transform = `scaleX(${Math.max(0, challenge.left / challenge.seconds)})`;
-    this.#challengeParts.dots.forEach((dot, i) => dot.classList.toggle('on', i < challenge.count));
+    this.#challengeParts.bar.style.transform = `scaleX(${Math.max(0, ask.share)})`;
+    this.#challengeParts.dots.forEach((dot, i) => dot.classList.toggle('on', i < ask.count));
   }
+}
+
+/** What the sign in the glass asks for now: the jackpot first, because it does not wait. */
+function askOf({ table, challenge }) {
+  if (table.isLit) return { key: 'jackpot', text: JACKPOT_ASK, need: 0, count: 0, share: table.left / TABLE.seconds };
+  return challenge && { key: challenge, text: CHALLENGE_WORDS[challenge.id].ask, need: challenge.need, count: challenge.count, share: challenge.left / challenge.seconds };
 }

@@ -19,11 +19,11 @@ export class Show {
   #director; #hud; #callouts; #coach; #bot = null; #basePoints; #pumped = new Set(); #hint;
 
   /**
-   * @param options { seed, seconds, most, help, isBot, isQuiet, basePoints }
+   * @param options { seed, seconds, most, help, friend, isBot, isQuiet, basePoints }
    * @param coach { wasCoached(name), coach(name) } to teach only once
    */
-  constructor(stage, { director, hud, callouts, coach }, { seed = Math.floor(Math.random() * 1e6) + 1, seconds, most, help, isBot = false, isQuiet = false, basePoints = 0, skill = 0.75 } = {}) {
-    this.round = new Round(stage, { seed, seconds, most, help });
+  constructor(stage, { director, hud, callouts, coach }, { seed = Math.floor(Math.random() * 1e6) + 1, seconds, most, help, friend, isBot = false, isQuiet = false, basePoints = 0, skill = 0.75 } = {}) {
+    this.round = new Round(stage, { seed, seconds, most, help, friend });
     this.#director = director;
     this.#hud = hud;
     this.#callouts = callouts;

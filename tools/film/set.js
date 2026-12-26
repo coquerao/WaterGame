@@ -7,7 +7,7 @@ import { Director } from '../../src/app/director.js';
 import { Game } from '../../src/app/game.js';
 import { Purse } from '../../src/app/purse.js';
 import { Save } from '../../src/app/save.js';
-import { duckOf } from '../../src/content/ducks.js';
+import { friendOf } from '../../src/content/friends.js';
 import { GAME } from '../../src/content/names.js';
 import { stageOf } from '../../src/content/stages.js';
 import { toyOf } from '../../src/content/toys.js';
@@ -52,7 +52,7 @@ export class Take {
     const hud = new Hud({ onPause: () => this.#game.pause() });
     const card = new FilmCard();
     const say = (text) => this.says(text);
-    this.#director = new FilmDirector({ band, screen, camera: this.#camera, callouts, buzz() {}, commentator: scene.hasBill ? new Commentator(say) : null });
+    this.#director = new FilmDirector({ band, screen, camera: this.#camera, callouts, buzz() {}, commentator: scene.hasBill ? new Commentator(say, () => friendOf(this.#save.get('duck'))) : null });
     this.element.append(hud.element, hud.glass, card.element, callouts.element, this.#pages.element, this.#sidekick.element, this.#sign, this.#fingers);
     this.element.addEventListener('click', ({ target }) => { const { sound } = target.closest('[data-sound]')?.dataset ?? {}; if (sound) band.effect(sound); });
     screen.toy.wear(toyOf(this.#save.get('toy')), screen.layout);
@@ -140,8 +140,8 @@ export class Take {
     this.#sign.animate([{ transform: 'translateY(30%) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, 1.6, .4, 1)' });
   }
 
-  says(text, duck = this.#save.get('duck')) {
-    this.#sidekick.look = duckOf(duck);
-    this.#band.effect('babble', { syllables: this.#sidekick.say(text), voice: duckOf(duck).voice });
+  says(text, friend = this.#save.get('duck')) {
+    this.#sidekick.look = friendOf(friend);
+    this.#band.effect('babble', { syllables: this.#sidekick.say(text, 'jump'), voice: friendOf(friend).voice });
   }
 }

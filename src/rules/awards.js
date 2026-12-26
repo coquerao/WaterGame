@@ -1,8 +1,8 @@
 /** Counts everything silly you did in a round, and hands out an honest medal for it. The words are in content/jokes.js. */
-const COUNTED = { pump: 'pumps', 'near-miss': 'misses', bump: 'bumps', pop: 'pops', nudge: 'slaps', fish: 'fish', wall: 'walls', power: 'powers', honk: 'honks' };
+const COUNTED = { pump: 'pumps', 'near-miss': 'misses', bump: 'bumps', sling: 'bumps', jackpot: 'jackpots', pop: 'pops', nudge: 'slaps', fish: 'fish', wall: 'walls', power: 'powers', honk: 'honks' };
 
 export class Tally {
-  pumps = 0; misses = 0; bumps = 0; pops = 0; slaps = 0; fish = 0; walls = 0; powers = 0; honks = 0;
+  pumps = 0; misses = 0; bumps = 0; jackpots = 0; pops = 0; slaps = 0; fish = 0; walls = 0; powers = 0; honks = 0;
   left = 0; right = 0;
 
   hear({ name, side }) {
@@ -19,6 +19,7 @@ export const AWARDS = [
   { id: 'popper', fits: ({ pops }) => pops > 2, count: ({ pops }) => pops },
   { id: 'slapper', fits: ({ slaps }) => slaps > 5, count: ({ slaps }) => slaps },
   { id: 'masher', fits: ({ pumps }, round) => pumps > 40 && pumps / Math.max(10, round.seconds) > 3, count: ({ pumps }) => pumps },
+  { id: 'jackpots', fits: ({ jackpots }) => jackpots > 1, count: ({ jackpots }) => jackpots },
   { id: 'pinball', fits: ({ bumps }) => bumps > 24, count: ({ bumps }) => bumps },
   { id: 'almost', fits: ({ misses }) => misses > 9, count: ({ misses }) => misses },
   { id: 'fisher', fits: ({ fish }) => fish > 3, count: ({ fish }) => fish },

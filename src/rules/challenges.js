@@ -29,8 +29,8 @@ export const CHALLENGES = {
   },
   boing: {
     seconds: 13, need: 8, reward: 5000,
-    fits: ({ bumpers }) => bumpers.length > 1,
-    counts: (event, { ring }) => event === 'bump' && Boolean(ring),
+    fits: ({ bumpers, table }) => bumpers.length + table.slings.length > 1,
+    counts: (event, { ring }) => (event === 'bump' || event === 'sling') && Boolean(ring),
   },
   fish: {
     seconds: 13, need: 4, reward: 6000,
@@ -106,10 +106,11 @@ export class Challenge {
   isOver = false;
   #plan; #cleanUp;
 
-  constructor(id, round) {
+  /** @param more seconds */
+  constructor(id, round, more = 0) {
     this.id = id;
     this.#plan = CHALLENGES[id];
-    this.left = this.seconds = this.#plan.seconds;
+    this.left = this.seconds = this.#plan.seconds + more;
     this.#cleanUp = this.#plan.begin?.(round) ?? (() => {});
   }
 

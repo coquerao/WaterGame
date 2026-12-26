@@ -4,7 +4,6 @@ import { GAME } from '../content/names.js';
 import { SONGS } from '../content/songs/index.js';
 import { stageOf } from '../content/stages.js';
 import { toyOf } from '../content/toys.js';
-import { duckOf } from '../content/ducks.js';
 import { Callouts } from '../ui/callouts.js';
 import { FilmCard } from '../ui/film-card.js';
 import { Hud } from '../ui/hud.js';
@@ -39,11 +38,13 @@ const callouts = new Callouts(() => screen.layout);
 const hud = new Hud({ onPause: () => game.pause(), onDev: () => game.openTools() });
 const buzz = (pattern) => { if (save.get('settings').buzz) navigator.vibrate?.(pattern); };
 const sidekick = new Sidekick();
-const say = (text) => {
-  sidekick.look = duckOf(save.get('duck'));
-  band.effect('babble', { syllables: sidekick.say(text), voice: duckOf(save.get('duck')).voice });
+const purse = new Purse(save);
+const say = (text, act) => {
+  const { helper } = purse;
+  sidekick.look = helper;
+  band.effect('babble', { syllables: sidekick.say(text, act), voice: helper.voice });
 };
-const director = new Director({ band, screen, camera, callouts, buzz, commentator: new Commentator(say) });
+const director = new Director({ band, screen, camera, callouts, buzz, commentator: new Commentator(say, () => purse.helper) });
 const card = new FilmCard();
 const motion = new Motion({ onShake: (side) => game.slap(side) });
 root.append(hud.element, hud.glass, card.element, callouts.element, pages.element, sidekick.element);
@@ -59,7 +60,7 @@ const pace = new Pace({ onChange: resize });
 resize();
 addEventListener('resize', resize);
 
-const game = new Game({ save, purse: new Purse(save), band, screen, camera, director, pages, hud, callouts, motion, sidekick, card, say });
+const game = new Game({ save, purse, band, screen, camera, director, pages, hud, callouts, motion, sidekick, card, say });
 game.input = new Input(canvas, { press: (name, how) => game.press(name, how), release: (name) => game.release(name), slap: (side) => game.slap(side), pause: () => game.pause() }, () => screen.layout);
 
 const query = new URLSearchParams(location.search);

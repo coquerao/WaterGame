@@ -34,3 +34,10 @@ One entry in `CHALLENGES`, `POWERS` or `KINDS`, its words in `content/words.js`,
 ## Check
 `node tools/check/balance.mjs` lets a sharp, a casual, a human (sees no future, `players.js`) and a random player try every tank. Wanted: human wins 14 to 20 of 20 and all of them after three losses, sharp and casual win at least 7 of 10,
 random at most 5 of 10 and never quickly (the first boss may be kinder). The owner wants it challenging: when in doubt, shorten the clock. Watch it: `?stage=<id>&watch&seed=3`.
+
+## The pinball of a tank
+`table: { word, slings, spinners }` in `content/stages.js`, rules in `rules/table.js`, numbers in `TABLE` (`rules/tuning.js`).
+- `word`: four letters, the same word for a whole world. They hang at the top, so shooting high is worth something.
+- `slings`: heights where nothing else sits near the wall; a number means both walls. `spinners`: where things often fly through, never inside a target or a bumper (a test watches).
+- An ordinary player should win one or two jackpots per tank. More, and nobody cares any more.
+- Slingshots keep things in the middle, so they make a tank easier: run `tools/check/balance.mjs 20` and take time off the clock if needed.

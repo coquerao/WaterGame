@@ -28,6 +28,7 @@ export const BOSS_WORDS = {
   angler: { title: 'Grandma Lantern', hint: 'Follow the light, dodge the teeth', angry: 'She found her glasses!', down: 'Lights out, Grandma!' },
 };
 
+export const JACKPOT_ASK = 'Win the JACKPOT!';
 export const COMBO_WORDS = ['', '', 'Double!', 'Triple!', 'Splashing!', 'Soaking!', 'Tidal!', 'Unsinkable!', 'Oceanic!', 'RINGMASTER!'];
 
 export const KNOCKS = ['Knock knock!', 'Occupied!', 'Back in a sec!', 'Shut!'];

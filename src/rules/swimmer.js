@@ -33,11 +33,12 @@ export class Swimmer {
     this.vy += y;
   }
 
-  /** @param world { water, targets, bumpers, assist, tell(event, data) } */
+  /** @param world { water, targets, bumpers, table, assist, tell(event, data) } */
   step(seconds, world) {
     this.age += seconds;
     this.#bumpRest -= seconds;
     if (!this.isFree) return;
+    const fromY = this.y;
     this.#swim(seconds, world.water.flowAt(this.x, this.y));
     this.aim(world.targets, world);
     if (this.aiming) this.fall(seconds, world);
@@ -45,6 +46,7 @@ export class Swimmer {
     if (!this.isFree) return;
     this.#hitWalls(world.tell);
     for (const bumper of world.bumpers) this.bounceOff(bumper, world.tell);
+    world.table?.touch(this, fromY, world.tell);
   }
 
   #swim(seconds, flow) {
@@ -118,4 +120,21 @@ export class Swimmer {
   settle() {}
 
   release(vx = 0, vy = 0) { Object.assign(this, { state: 'free', peg: null, aiming: null, touched: false, vx, vy }); }
+}
+
+const PERSONAL_SPACE = 0.95;
+
+/** Rings are slippery: they push each other away softly. */
+export function keepApart(rings, seconds) {
+  rings.forEach((a, i) => {
+    for (const b of rings.slice(i + 1)) {
+      const dx = b.x - a.x;
+      const dy = (b.y - a.y) * 1.6;
+      const distance = Math.hypot(dx, dy) || 0.01;
+      if (distance >= PERSONAL_SPACE) continue;
+      const push = (PERSONAL_SPACE - distance) * 30 * seconds;
+      a.push((-dx / distance) * push, (-dy / distance) * push * 0.6);
+      b.push((dx / distance) * push, (dy / distance) * push * 0.6);
+    }
+  });
 }

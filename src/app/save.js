@@ -2,7 +2,7 @@
 import { GAME } from '../content/names.js';
 import { bestStars, countStars } from '../rules/stars.js';
 
-const EMPTY = { results: {}, toy: 'classic', arcadeBest: 0, coins: 0, streak: 0, ducks: ['bill'], duck: 'bill', cabinets: [], settings: { music: 0.8, effects: 1, tilt: false, calm: false, buzz: true, full: true }, coached: [] };
+const EMPTY = { results: {}, toy: 'classic', arcadeBest: 0, coins: 0, streak: 0, ducks: ['bill'], duck: 'bill', hearts: {}, cabinets: [], settings: { music: 0.8, effects: 1, tilt: false, calm: false, buzz: true, full: true }, coached: [] };
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isCount = (value) => Number.isInteger(value) && value >= 0;
@@ -15,6 +15,7 @@ const HEALTHY = {
   streak: isCount,
   ducks: (value) => isWords(value) && value.includes('bill'),
   duck: (value) => typeof value === 'string',
+  hearts: (value) => isObject(value) && Object.values(value).every((level) => isCount(level) && level > 0),
   cabinets: isWords,
   settings: isObject,
   coached: isWords,

@@ -1,9 +1,9 @@
-/** Everything funny: what the duck in the corner says, what bosses shout, and the medals nobody asked for. {n} is a number. */
+/** Everything funny: what your friend in the corner says ({fluff} and {nose} depend on who it is, see friends.js), what bosses shout, and the medals nobody asked for. {n} is a number. */
 export const REMARKS = {
   start: ['Bets are open. I bet on the water.', 'I warmed it up. Do not ask how.', 'No pressure. Well, some water pressure.', 'Everybody look busy!', 'I read the manual. It got wet.', 'Remember: left is left. Usually.'],
   boss: ['I have to go. I left the bath on.', 'He looks nice. RUN.', 'I will be behind you. Far behind you.', 'My lawyer says I was never here.'],
-  hook: ['I taught them that.', 'Was that on purpose?', 'My mother is crying.', 'Put it on the fridge!', 'Smooth. Like wet soap.', 'I felt that in my feathers.', 'Somebody has eaten breakfast!'],
-  combo: ['STOP. No, do not stop!', 'Who ARE you?!', 'Call the newspaper!', 'I am out of feathers to lose!', 'Is this legal?', 'Marry me. Or lend me money.'],
+  hook: ['I taught them that.', 'Was that on purpose?', 'My mother is crying.', 'Put it on the fridge!', 'Smooth. Like wet soap.', 'I felt that in my {fluff}.', 'Somebody has eaten breakfast!'],
+  combo: ['STOP. No, do not stop!', 'Who ARE you?!', 'Call the newspaper!', 'My {fluff}! It is standing up!', 'Is this legal?', 'Marry me. Or lend me money.'],
   extra: ['That one is full. I sold the extra.', 'Full! But I like your style.', 'See the green check? No? Fine. Bonus!'],
   comboLost: ['Aaand it is gone.', 'It was beautiful while it lasted.', 'I blinked. Do it again.', 'The rings would like to speak to a manager.'],
   miss: ['The peg is the pointy one.', 'So close I could smell it.', 'Even the peg felt bad.', 'Have you tried... in?', 'We will edit that out.', 'Bold. Wrong, but bold.'],
@@ -12,6 +12,10 @@ export const REMARKS = {
   mash: ['Easy! It is a button, not a bug!', 'Your thumbs are on fire!', 'I can hear your phone crying.', 'Is that Morse code?'],
   pop: ['That was my uncle\'s ring.', 'It had a family!', 'Boom. Paperwork.', 'Spiky one: 1. You: 0.'],
   power: ['Ooh, the expensive button.', 'I was told not to touch that.', 'SCIENCE!', 'Do it again! Do it again!'],
+  pinball: ['DING DING DING! I love that sound.', 'Boing is my middle name.', 'My {nose} is still ringing.', 'More bells! MORE!'],
+  jackpot: ['JACKPOT! We are rich! In points!', 'My {fluff}! MY {fluff}!', 'Somebody call a bank!'],
+  jackpotLit: ['It is LIT! IT IS LIT!', 'Drop something! ANYTHING!', 'Quick, before it remembers us!'],
+  jackpotLost: ['It went to buy milk.', 'I blinked. Where did it go?', 'Bye, money.'],
   fever: ['EVERYBODY PANIC! IN A GOOD WAY!', 'WHY AM I SHOUTING?!', 'I CAN SEE MUSIC!'],
   challengeWon: ['I knew it. I bet against you.', 'Frame that!', 'Champion. Of a very small thing.'],
   challengeLost: ['We do not talk about this.', 'I looked away. What happened? Oh.', 'Participation trophy is in the mail.'],
@@ -43,9 +47,32 @@ export const AWARD_WORDS = {
   slapper: ['Violence Against Plastic', '{n} slaps. The tank wants an apology.'],
   masher: ['Thumbs of Fury', '{n} squeaks. The neighbours know.'],
   pinball: ['Bonk Collector', '{n} bonks. Everything is a drum to you.'],
+  jackpots: ['Bathtub Millionaire', '{n} jackpots. You own the tap now.'],
   almost: ['Master of Almost', '{n} near misses. The pegs are blushing.'],
   fisher: ['Fish Tickler', '{n} fish tickled. They loved it.'],
   wizard: ['Button Goblin', '{n} powers. You pressed the shiny thing.'],
   wallflower: ['Interior Decorator', '{n} rings thrown at walls. Bold look.'],
   squeaker: ['Certified Squeaker', '{n} squeaks. The dog is confused.'],
+};
+
+/** What the capsule promises. */
+export const CAPSULE_WORDS = {
+  plain: { title: 'A prize!', line: 'It is moving. Hit it!' },
+  shiny: { title: 'A SHINY prize!', line: 'Three wins in a row. It even winked at you.' },
+  boss: { title: 'A GOLDEN prize!', line: 'The boss was hiding somebody special.' },
+};
+
+/** Whoever sits inside has opinions. */
+export const INSIDE = {
+  hit: ['Occupied!', 'Five more minutes!', 'Do you have a warrant?', 'I am not dressed yet!', 'Not in the face!', 'Hihi! That tickles!', 'Who is it?', 'Easy! This is rented!', 'Is it my birthday?', 'Wrong capsule! Try next door!'],
+  bored: ['Hello? It is dark in here.', 'I can hear you breathing.', 'Did you leave? Rude.', 'Knock knock. Your turn.', 'I spy something... dark.'],
+  rare: ['Oh no. Now I am special.', 'Careful! I am expensive!', 'You are not ready for this.'],
+  legendary: ['PUT ON SUNGLASSES!', 'Cue the music. MY music.', 'Drum roll, please. LOUDER.'],
+  twin: ['He was cheaper by the dozen.', 'Which one is me?', 'We share one towel.', 'Now with stereo sound!'],
+};
+
+/** Poke somebody and find out. */
+export const POKED = {
+  fine: ['Hihi!', 'That tickles!', 'Again! Again!', 'Boop yourself!', 'I am full of water. Careful.', 'Hey! That is my good side!', 'Do my back, please.', 'Is this a massage?'],
+  enough: ['THAT is it. I am telling mum.', 'I need a lawyer. And a towel.', 'No more. I am a professional.'],
 };

@@ -8,9 +8,13 @@ export function h(tag, props = {}, ...children) {
     if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
     else element.setAttribute(name, value === true ? '' : value);
   }
-  element.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+  element.append(...present(children));
   return element;
 }
+
+const present = (children) => children.flat().filter((child) => child !== null && child !== undefined && child !== false);
+/** New children instead of the old ones; like `h`, it skips what is missing. */
+export const refill = (element, ...children) => element.replaceChildren(...present(children));
 
 export const button = (label, onclick, { kind = '', picture = null, sound = 'click' } = {}) => h('button', { type: 'button', class: `button ${kind}`, onclick, 'data-sound': sound }, picture && icon(picture), h('span', {}, label));
 /** A small round button with only a picture; the label is for screen readers. */

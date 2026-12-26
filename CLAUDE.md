@@ -9,7 +9,7 @@ The name was chosen by the owner on 25 December 2026 (it was called Ringtide bef
 - A button on the left, one on the right, and **the middle one for special powers**.
 - **Funny:** people should laugh a lot while they play. And **challenging:** nobody enjoys a game that is too easy.
 - **Not only rings:** many shapes, and each one swims in its own way.
-- **Every win rewards the player** (coins, a medal, a prize capsule).
+- **Every win rewards the player** (coins, a medal, a prize capsule). Prizes are **alive, funny and worth collecting**: many animals, not only ducks.
 - Amazing graphics and physics. **Every change of scene is a smooth, beautiful transition**. The big water wave is only for starting a tank or going to the next one, never for menus.
 - A first lesson for new players, and a quick, exciting trailer before every new tank.
 - **The water stays gentle.** On 25 December 2026 we tried a water cannon with blasts, swarms to shoot at, faster physics and flames; the owner could barely play and had it put back
@@ -50,8 +50,8 @@ Dependencies only point down this list. `tests/architecture.test.js` enforces it
 | `src/rules` | the game itself: pure, repeatable, no browser | nothing |
 
 How a moment travels: `Input` -> `Game` -> `Show` -> `Round` (rules) tells events -> `Director` turns each into sound, light and words.
-`Game` runs rounds, films and the wave; `Menus` has every page outside a round; `Purse` has coins and prizes; `Commentator` decides when the duck speaks.
-Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `SHAPES`, `CUPS`, `AWARDS`, `DUCKS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
+`Game` runs rounds, films and the wave; `Menus` has every page outside a round; `Purse` has coins and prizes; `Commentator` decides when your friend in the corner speaks.
+Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENGES`, `KINDS`, `SHAPES`, `CUPS`, `AWARDS`, `CLUBS`, `SPECIES`, `WEARS`, `ACTS`, `PERKS`, `BOSSES`, `EFFECTS`, `STAGES`, `TOYS`), not an `if`.
 
 ## Ideas everything depends on
 - **Real physics, 120 steps a second** (`rules/tuning.js` has every number). A ring is two circles on a stick, so it really falls over a peg or bounces off its tip.
@@ -60,6 +60,11 @@ Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENG
   a shut lid knocks you back up instead of ignoring you. `isDone` = nothing missing, `isShut` = nothing gets in now, `isOpen` = worth aiming at.
 - **Whatever swims is of use:** when a kind is no longer needed, the leftovers turn into what is (`#changeUseless`). Without this a tank could never end.
 - **Everybody can win:** each loss of the same tank gives more time, kinder targets and a weaker boss (`MERCY`), and somebody jokes about it.
+- **The Bath Gang is the reason to come back:** 48 friends of nine species in eight clubs (`content/friends.js`). They are alive: `view/critters.js` draws a friend in any pose, `ui/puppet.js` acts
+  (one trick per species, moods, poking), `ui/hatchery.js` is the capsule that talks back and cracks when you hit it. Twins become hearts, hearts make its help stronger (`rules/perks.js`), a full club pays.
+  In saves they are still called `ducks` and `duck`.
+- **The pinball never touches the water** (`rules/table.js`, `view/table-view.js`): slingshots, spinners, and letters that spell a word. The whole word lights the jackpot for nine seconds, the next thing
+  that lands wins it, and it pays coins too. Everything that rattles makes it bigger. Every tank without a boss has a `table`; measure the balance after moving one.
 - **Shapes:** a `Swimmer` is a `Ring` or a `Ball` (everything else). `SHAPES` in `rules/tuning.js` gives each its weight, bounce, curve, flutter or hop. Cups are in `rules/pegs.js`.
 - **Films in the game** (`app/lesson.js`, `app/trailer.js`) are real rounds played by the bot, with `camera.look` and `ui/film-card.js`. A tap always skips them.
 - **Repeatable:** the same seed and the same presses give the same round. Bots, tests and the video depend on it. No `Math.random` in the rules.

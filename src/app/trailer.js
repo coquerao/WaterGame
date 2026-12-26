@@ -27,6 +27,7 @@ function shotsFor({ stage, world, round, isNewWorld }) {
   const moving = round.pegs[(stage.pegs ?? []).findIndex(({ path }) => path)];
   if (moving) cards.push({ words: DANGER_CARDS.moving, look: () => ({ x: moving.x, y: moving.tip }) });
   if (stage.mines) cards.push({ words: DANGER_CARDS.mines, look: () => round.things.find(({ kind }) => kind === 'mine') ?? { x: 2.5, y: 9 } });
+  if (round.table.letters.length) cards.push({ words: DANGER_CARDS.table, look: () => ({ x: 0, y: round.table.letters[0].y }) });
   if (round.bumpers.length > 1) cards.push({ words: DANGER_CARDS.bumpers, look: () => round.bumpers[0] });
   return [opening, ...cards.slice(0, MOST_CARDS).map(({ words: [title, line], look }) => ({ seconds: CARD, zoom: CLOSE, look, title, line, kind: 'blue', sound: 'whoosh' }))];
 }

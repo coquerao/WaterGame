@@ -23,7 +23,7 @@ for (const stage of [...STAGES, CLASSIC]) test(`${stage.id} can be beaten`, () =
 });
 
 test('everything that can happen does happen', () => {
-  for (const name of ['fever', 'power', 'peg-full', 'near-miss', 'bump', 'mine', 'challenge-won', 'drama', 'trapped', 'swallow', 'boss-angry', 'boss-down', ...Object.keys(CHALLENGES)]) assert.ok(seen.has(name), name);
+  for (const name of ['fever', 'power', 'peg-full', 'near-miss', 'bump', 'mine', 'challenge-won', 'drama', 'trapped', 'swallow', 'boss-angry', 'boss-down', 'sling', 'spin', 'letter', 'jackpot', 'jackpot-lost', ...Object.keys(CHALLENGES)]) assert.ok(seen.has(name), name);
 });
 
 test('pegs keep away from the walls and from each other', () => {
@@ -31,6 +31,19 @@ test('pegs keep away from the walls and from each other', () => {
     const { dx = 0 } = peg.path ?? {};
     assert.ok(Math.abs(peg.x) + Math.abs(dx) + RING.radius < TANK.right, `${id}: a peg swings into the wall`);
     for (const other of pegs) if (other !== peg) assert.ok(Math.hypot(peg.x - other.x, peg.y - other.y) > 1.9 || peg.path || other.path, `${id}: two pegs are too close`);
+  }
+});
+
+test('the pinball keeps out of the way of the targets, and every tank without a boss has some', () => {
+  for (const { id, boss, table, pegs = [], bumpers = [] } of STAGES) {
+    if (boss) continue;
+    assert.match(table.word, /^[A-Z]{4}$/, id);
+    const slings = table.slings.flatMap((sling) => (typeof sling === 'number' ? [{ side: -1, y: sling }, { side: 1, y: sling }] : [sling]));
+    for (const { x, y, path: { dx = 0, dy = 0 } = {} } of pegs) {
+      for (const sling of slings) assert.ok(5 - (sling.side * x + Math.abs(dx)) > 1.65 || Math.abs(y + 0.8 - sling.y) > 1.6 + Math.abs(dy), `${id}: a slingshot is too close to a target`);
+      for (const spinner of table.spinners ?? []) assert.ok(Math.abs(spinner.x - x) > 1.6 || spinner.y < y - 0.4 || spinner.y > y + Math.abs(dy) + 1, `${id}: a spinner sits in a target`);
+    }
+    for (const spinner of table.spinners ?? []) for (const { x, y, radius } of bumpers) assert.ok(Math.hypot(spinner.x - x, spinner.y - y) > radius + 0.35, `${id}: a spinner sits in a bumper`);
   }
 });
 

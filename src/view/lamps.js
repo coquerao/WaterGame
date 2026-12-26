@@ -22,6 +22,7 @@ const MOODS = {
   play: (i, { seconds, beat }) => Math.max((i - Math.floor(seconds * 12) + 6000) % 5 < 2 ? 0.85 : 0.12, beat * 0.5),
   hit: (i, { seconds }) => ((i + Math.floor(seconds * 16)) % 2 ? 1 : 0.1),
   fever: (i, { seconds }) => 0.55 + 0.45 * Math.sin(seconds * 9 + i * 0.7),
+  jackpot: (i, { seconds }) => ((i - Math.floor(seconds * 26) + 6000) % 6 < 3 ? 1 : 0.1),
   boss: (i, { beat }) => (i % 2 ? beat : 1 - beat),
   last: (i, { seconds }) => (SPOTS[i][1] < (seconds * 26) % (TANK.top + 4) ? 1 : 0.1),
 };
@@ -61,7 +62,7 @@ export class Lamps {
   /** @param colors of the bulbs, one after the other */
   draw(uniforms, { mood, colors, seconds, beat }) {
     SPOTS.forEach(([x, y], i) => {
-      const color = mood === 'fever' ? rainbow(seconds * 0.6 + i / SPOTS.length * 3) : rgb(colors[i % colors.length]);
+      const color = mood === 'fever' || mood === 'jackpot' ? rainbow(seconds * 0.6 + i / SPOTS.length * 3) : rgb(colors[i % colors.length]);
       this.#copies.add(x, y, SIZE, 0, ...color, MOODS[mood](i, { seconds, beat }));
     });
     this.#program.use(uniforms);
@@ -72,6 +73,7 @@ export class Lamps {
 /** What the lamps should do now. @param hit 0..1: how fresh the last blow is */
 export function moodOf(round, hit) {
   if (round.score.inFever) return 'fever';
+  if (round.table.isLit) return 'jackpot';
   if (round.drama > 0.2 || round.phase === 'won') return 'last';
   if (hit > 0.12) return 'hit';
   if (round.boss?.isAngry) return 'boss';

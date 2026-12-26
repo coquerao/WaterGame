@@ -1,5 +1,5 @@
-/** Everything outside a round: title, levels, cabinets, ducks and settings. Moving between them never makes a wave; pages simply float in. */
-import { DUCKS } from '../content/ducks.js';
+/** Everything outside a round: title, levels, cabinets, friends and settings. Moving between them never makes a wave; pages simply float in. */
+import { FRIENDS } from '../content/friends.js';
 import { GAME } from '../content/names.js';
 import { STAGES, stagesIn } from '../content/stages.js';
 import { TOYS, toyOf } from '../content/toys.js';
@@ -8,13 +8,10 @@ import { PAY } from '../rules/rewards.js';
 import { isOpen } from '../rules/stars.js';
 import { digits } from '../ui/dom.js';
 import { levelsPage } from '../ui/levels-page.js';
-import { flockPage, prizePage } from '../ui/prize-page.js';
-import { duckPicture } from '../ui/sidekick.js';
+import { gangPage } from '../ui/gang-page.js';
+import { prizePage } from '../ui/prize-page.js';
 import { settingsPage, shelfPage } from '../ui/small-pages.js';
 import { titlePage } from '../ui/title-page.js';
-import { drawDuck, drawMystery } from '../view/ducks.js';
-
-const TILE_PIXELS = 34;
 
 export class Menus {
   #save; #purse; #pages; #band; #screen; #play; #shelf = 0; #say;
@@ -41,7 +38,7 @@ export class Menus {
     this.#pages.show(titlePage({
       isNew: !this.#save.starCount, next: this.next, best: best ? digits(best) : '', starCount: this.#save.starCount, coins: digits(this.#purse.coins),
       onPlay: () => this.#play.stage(this.next), onLevels: () => this.levels(), onArcade: () => this.#play.arcade(), onClassic: () => this.#play.classic(),
-      onDucks: () => this.ducks(), onToys: () => this.#openShelf(), onSettings: () => this.#settings(), onLesson: () => this.#play.lesson(), onDev: GAME.hasDev ? () => this.#play.dev() : null, isDev: this.#save.isPretending,
+      onFriends: () => this.friends(), onToys: () => this.#openShelf(), onSettings: () => this.#settings(), onLesson: () => this.#play.lesson(), onDev: GAME.hasDev ? () => this.#play.dev() : null, isDev: this.#save.isPretending,
     }));
   }
 
@@ -54,28 +51,35 @@ export class Menus {
     this.#pages.show(levelsPage({ worlds, next: this.next, onStage: (stage) => this.#play.stage(stage), onPick: () => this.#band.effect('click'), onBack: () => this.title() }));
   }
 
-  ducks() {
-    const owned = this.#save.get('ducks');
-    const ducks = DUCKS.map((duck) => ({ duck, isOwned: owned.includes(duck.id), picture: duckPicture(duck, { paint: owned.includes(duck.id) ? drawDuck : drawMystery, pixels: TILE_PIXELS }) }));
-    this.#pages.show(flockPage({
-      ducks, hired: this.#save.get('duck'), coins: this.#purse.coins, price: PAY.capsule,
-      onHire: (duck) => this.hire(duck), onPick: () => this.#band.effect('click'), onBack: () => this.title(),
-      onBuy: () => { if (this.#purse.spend(PAY.capsule)) this.prize({ nextLabel: 'Ducks', onNext: () => this.ducks() }); else this.#say('Coins first. Win something!'); },
+  /** The sounds and voices of everybody who lives in a capsule. */
+  get #noises() {
+    return { sound: (name, options) => this.#band.effect(name, options), voice: (text, { voice }) => this.#band.effect('babble', { syllables: Math.min(10, Math.round(text.length / 3)), voice }) };
+  }
+
+  friends() {
+    this.#pages.show(gangPage({
+      clubs: this.#purse.clubs, count: this.#purse.count, rank: this.#purse.rank, hired: this.#save.get('duck'), coins: this.#purse.coins, price: PAY.capsule, prize: PAY.club,
+      on: {
+        ...this.#noises, hire: (friend) => this.hire(friend), pick: () => this.#band.effect('click'), back: () => this.title(),
+        buy: () => { if (this.#purse.spend(PAY.capsule)) this.prize({ nextLabel: 'My gang', onNext: () => this.friends() }); else this.#say('Coins first. Win something!', 'sulk'); },
+      },
     }));
   }
 
-  hire(duck) {
-    this.#save.set('duck', duck.id);
-    this.#band.effect('honk');
-    this.#say('I accept. Where is my desk?');
+  hire(friend) {
+    this.#save.set('duck', friend.id);
+    this.#band.effect('unlock');
   }
 
-  /** Opens a capsule on the screen. @param prize only to show a certain one */
-  prize({ nextLabel, onNext, prize = this.#purse.open() }) {
-    this.#band.effect('rattle');
+  /** Opens a capsule on the screen. @param quality plain, shiny or boss @param prize only to show a certain one */
+  prize({ nextLabel, onNext, quality = 'plain', prize = this.#purse.open(quality) }) {
+    const { members } = this.#purse.clubs.find(({ club }) => club === prize.club);
     this.#pages.show(prizePage({
-      prize, nextLabel, onNext, onHire: (duck) => this.hire(duck),
-      onCrack: (rarity) => { this.#band.effect('crack'); this.#band.effect(rarity === 'legendary' ? 'legendary' : 'honk'); for (const x of [-2.5, 0, 2.5]) this.#screen.tank.party(x, 7); },
+      prize, members, found: `${this.#purse.count} of ${FRIENDS.length}`, nextLabel,
+      on: {
+        ...this.#noises, next: onNext, hire: (friend) => this.hire(friend),
+        open: (rarity) => { if (rarity !== 'common') this.#band.effect('legendary'); for (const x of [-2.5, 0, 2.5]) this.#screen.tank.party(x, 7); },
+      },
     }));
   }
 

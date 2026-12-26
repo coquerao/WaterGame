@@ -1,4 +1,5 @@
-/** Watches a round and decides when the duck in the corner has something to say, and what. It never says the same thing twice in a row. */
+/** Watches a round and decides when your friend in the corner has something to say, what, and with which face. It never says the same thing twice in a row. */
+import { SPECIES_WORDS } from '../content/friends.js';
 import { REMARKS } from '../content/jokes.js';
 
 const REST = 6.5;              // seconds of silence between two remarks
@@ -15,6 +16,11 @@ const HEARS = {
   'near-miss': () => ({ about: 'miss', chance: 0.25 }),
   pop: () => ({ about: 'pop', chance: 0.6 }),
   power: () => ({ about: 'power', chance: 0.4 }),
+  jackpot: () => ({ about: 'jackpot', chance: 0.9, urgent: true }),
+  'jackpot-lit': () => ({ about: 'jackpotLit', chance: 0.6, urgent: true }),
+  'jackpot-lost': () => ({ about: 'jackpotLost', chance: 0.7 }),
+  bump: () => ({ about: 'pinball', chance: 0.05 }),
+  sling: () => ({ about: 'pinball', chance: 0.07 }),
   nudge: () => ({ about: 'slap', chance: 0.4 }),
   fever: () => ({ about: 'fever', chance: 1, urgent: true }),
   challenge: ({ id }) => (REMARKS[id] ? { about: id, chance: 1, urgent: true } : null),
@@ -26,11 +32,21 @@ const HEARS = {
   lost: () => ({ about: 'lost', chance: 1, urgent: true }),
 };
 
-export class Commentator {
-  #say; #rest = 0; #said = new Map(); #sincePress = 0; #sinceHook = 0; #presses = [];
+/** How it says it: an act of ui/puppet.js. */
+const FACES = {
+  start: 'jump', boss: 'shock', hook: 'giggle', combo: 'cheer', extra: 'giggle', comboLost: 'sulk', miss: 'shock', dry: 'sulk', idle: 'giggle', mash: 'dizzy', pop: 'shock', power: 'jump', pinball: 'twirl', jackpot: 'cheer', jackpotLit: 'shock', jackpotLost: 'sulk',
+  fever: 'cheer', challengeWon: 'cheer', challengeLost: 'sulk', hurry: 'shock', hiccup: 'boing', opposite: 'dizzy', parade: 'love', slap: 'shock', bossAngry: 'shock', won: 'cheer', lost: 'sulk',
+};
+const ITSELF = 0.55;           // how often it begins a tank with something only it would say
 
-  /** @param say (text) */
-  constructor(say) { this.#say = say; }
+export class Commentator {
+  #say; #who; #rest = 0; #said = new Map(); #sincePress = 0; #sinceHook = 0; #presses = [];
+
+  /** @param say (text, act) @param who () => the friend who talks */
+  constructor(say, who) {
+    this.#say = say;
+    this.#who = who;
+  }
 
   begin() {
     this.#rest = this.#sincePress = this.#sinceHook = 0;
@@ -64,10 +80,13 @@ export class Commentator {
 
   #speak({ about, urgent = false }) {
     if (this.#rest > 0 && !urgent) return;
-    const fresh = REMARKS[about].filter((line) => line !== this.#said.get(about));
+    const { says, species } = this.#who();
+    const words = SPECIES_WORDS[species];
+    const own = about === 'start' && Math.random() < ITSELF ? [says, says, words.brings] : null;
+    const fresh = own ?? REMARKS[about].filter((line) => line !== this.#said.get(about));
     const line = fresh[Math.floor(Math.random() * fresh.length)];
     this.#said.set(about, line);
     this.#rest = REST;
-    this.#say(line);
+    this.#say(line.replaceAll('{fluff}', words.fluff).replaceAll('{nose}', words.nose), FACES[about]);
   }
 }

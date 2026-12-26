@@ -7,6 +7,7 @@ export class Score {
   combo = 0; bestCombo = 0; comboLeft = 0;
   fever = 0; feverLeft = 0;
   hooks = 0;
+  comboSeconds = SCORE.comboSeconds; warmth = 1; bumpWorth = 1; // friends change these, see perks.js
   #feverWanted = false;
 
   get inFever() { return this.feverLeft > 0; }
@@ -16,17 +17,18 @@ export class Score {
   hook({ isMatch, isGold, bonus = 1 }) {
     this.combo = Math.min(SCORE.mostCombo, this.combo + 1);
     this.bestCombo = Math.max(this.bestCombo, this.combo);
-    this.comboLeft = SCORE.comboSeconds;
+    this.comboLeft = this.comboSeconds;
     this.hooks++;
     const points = this.add(SCORE.hook * (isMatch ? SCORE.match : 1) * (isGold ? SCORE.gold : 1) * bonus);
     this.#warm(SCORE.feverHook * (isMatch ? 1.4 : 1));
     return { points, combo: this.combo, isMatch };
   }
 
-  bump(points = SCORE.bump) {
-    this.#warm(SCORE.feverBump);
-    if (this.combo) this.comboLeft = Math.min(SCORE.comboSeconds, this.comboLeft + 0.25);
-    return this.add(points);
+  /** @param warmth how much the fever rises */
+  bump(points = SCORE.bump, warmth = SCORE.feverBump) {
+    this.#warm(warmth);
+    if (this.combo) this.comboLeft = Math.min(this.comboSeconds, this.comboLeft + 0.25);
+    return this.add(points * this.bumpWorth);
   }
 
   add(points) {
@@ -65,7 +67,7 @@ export class Score {
 
   #warm(amount) {
     if (this.inFever) return;
-    this.fever = clamp(this.fever + amount);
+    this.fever = clamp(this.fever + amount * this.warmth);
     if (this.fever >= 1) this.#feverWanted = true;
   }
 }

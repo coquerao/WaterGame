@@ -9,7 +9,7 @@
  */
 import { STAGES } from '../../src/content/stages.js';
 import { TOYS } from '../../src/content/toys.js';
-import { DUCKS } from '../../src/content/ducks.js';
+import { FRIENDS } from '../../src/content/friends.js';
 
 const tap = (words) => (take) => take.tap(words);
 const press = (button) => (take) => take.press(button);
@@ -109,7 +109,7 @@ const fiveWorlds = [
 
 const prizesAndDucks = [
   { seconds: 9.4, stage: 'bathtub-2', toy: 'gold', seed: 6, from: 17, save: PLAYER, at: { '-2.6': win, 3.2: tap('Get prize!'), 4.6: tap('Open it!'), 7.3: tap('Hire') } },
-  { seconds: 10.4, toy: 'candy', save: { ...COLLECTOR, ducks: DUCKS.map(({ id }) => id).filter((id) => id !== 'solid') }, from: 1.2, at: { 0.8: tap('Ducks'), 2.4: tap('Unicornelius'), 3.5: tap('The Bath Count'), 4.5: tap('Hire'), 6: tap('Prize: '), 7.3: tap('Open it!') } },
+  { seconds: 10.4, toy: 'candy', save: { ...COLLECTOR, ducks: FRIENDS.map(({ id }) => id).filter((id) => id !== 'solid') }, from: 1.2, at: { 0.8: tap('Friends'), 2.4: tap('Unicornelius'), 3.5: tap('The Bath Count'), 4.5: tap('Hire'), 6: tap('Prize: '), 7.3: tap('Open it!') } },
   { seconds: 3.3, stage: 'bathtub-3', toy: 'pirate', seed: 4, from: 15.47, caption: ['Your duck talks.', 'A lot'], at: { 0.5: says('Smooth. Like wet soap.', 'pirate') } },
   { seconds: 3.3, stage: 'arcade-1', toy: 'robot', seed: 4, from: 11.3, at: { 0.5: says('Ooh, the expensive button.', 'robot') } },
   { seconds: 3.3, stage: 'disco-2', toy: 'candy', seed: 7, from: 18.25, at: { 0.5: says('I CAN SEE MUSIC!', 'disco') } },

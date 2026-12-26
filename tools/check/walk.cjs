@@ -28,6 +28,12 @@ async function visit(browser, { path = '', save = null, viewport = SMALL, isTool
 const tap = (page, name) => page.getByRole('button', { name }).first().click({ force: true }); // some buttons never stand still
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('splashcade') ?? '{}'));
 const turnTo = async (page, cabinet) => { for (let i = 0; i < 20 && !(await page.locator('.toy-name').last().innerText()).includes(cabinet); i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(700); } };
+/** Hits it until somebody jumps out. */
+const openCapsule = async (page) => {
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 9 && await page.getByRole('button', { name: 'Open it!' }).count(); i++) { await tap(page, 'Open it!'); await page.waitForTimeout(350); }
+  await page.locator('.prize-words strong').waitFor();
+};
 const picture = async (page, name) => { if (OUT) await page.screenshot({ path: join(OUT, `${name}.png`) }); };
 const wonUpTo = (count, ids) => ({ results: Object.fromEntries(ids.slice(0, count).map((id) => [id, { stars: { won: true, combo: true, quick: false }, points: 1000 }])), coached: ['pump', 'power'] });
 
@@ -74,11 +80,11 @@ const STEPS = {
     assert.equal(results['bathtub-1'].stars.won, true);
     assert.ok(results['bathtub-1'].points > 1000 && coins > 0 && streak === 1);
     await tap(page, 'Get prize!');
-    await tap(page, 'Open it!');
+    await openCapsule(page);
     await page.waitForTimeout(1500);
     await picture(page, '02-prize');
     const after = await saved(page);
-    assert.ok(after.ducks.length === 2 || after.coins > coins, 'a new duck, or coins for a twin');
+    assert.ok(after.ducks.length === 2 || after.hearts?.bill === 2 || after.coins > coins, 'a new friend, a heart, or coins for a twin');
     await tap(page, 'Next tank');
     await page.locator('.film-card strong', { hasText: 'Duckling' }).first().waitFor();
     await picture(page, '02-trailer');
@@ -158,15 +164,20 @@ const STEPS = {
     await page.context().close();
   },
 
-  async 'coins buy capsules, and ducks can be hired'(browser) {
+  async 'coins buy capsules, friends can be hired and poked, and somebody comes out alive'(browser) {
     const page = await visit(browser, { save: { ...wonUpTo(1, ['bathtub-1']), coins: 130, ducks: ['bill', 'chef'] } });
-    await tap(page, 'Ducks');
+    await tap(page, 'Friends');
     await tap(page, 'Soup Chef');
     await page.getByRole('button', { name: 'Hire' }).click();
     assert.equal((await saved(page)).duck, 'chef');
+    await page.locator('.gang-spot').click();
+    await page.locator('.gang-spot .says').waitFor();
+    await picture(page, '06-gang');
     await tap(page, 'Prize: ');
-    await tap(page, 'Open it!');
+    await openCapsule(page);
+    await picture(page, '06-friend');
     assert.ok((await saved(page)).coins < 130);
+    await page.locator('.prize-stage').click();
     await page.context().close();
   },
 

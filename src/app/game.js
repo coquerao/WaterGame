@@ -19,9 +19,15 @@ import { pick } from './pick.js';
 const WASH_SECONDS = { next: 1.35, again: 0.8 };
 const AFTER_SECONDS = { won: 2, lost: 1.6 };
 const DEAF_SECONDS = 0.7;      // a new page does not hear the buttons at once: thumbs are still squeaking
-const ARCADE = { seconds: 80, most: 150, bonus: 25, bossBonus: 45, prizeAfter: 3 };
+const ARCADE = { seconds: 80, most: 150, bonus: 25, bossBonus: 45, prizeAfter: 3, shinyAfter: 6 };
 
 const songOf = (stage) => { const { song, bossSong } = worldOf(stage.world); return stage.isZen ? 'classic' : stage.boss ? bossSong : song; };
+
+/** Why there are more coins than usual. */
+const bonusLine = ({ jackpots, times, streak, quality }) => [
+  jackpots && `${jackpots} ${jackpots === 1 ? 'jackpot' : 'jackpots'}!`,
+  times > 1 && `${streak} wins in a row: x${times}${quality === 'shiny' ? ', and a shiny prize' : ''}`,
+].filter(Boolean).join(' ');
 
 export class Game {
   #parts; #save; #band; #screen; #pages; #hud; #callouts; #camera; #motion; #sidekick; #purse; #menus; #dev; #input;
@@ -124,9 +130,9 @@ export class Game {
     if (this.#mode !== 'pause') {
       this.#screen.tank.step(seconds, this.#show.round);
       if (this.#film) this.#playFilm(seconds); else this.#playOn(seconds);
-      this.#sidekick.frame(seconds);
+      this.#sidekick.frame(seconds, this.#band.pulse);
     }
-    this.#pages.current?.frame?.(seconds);
+    this.#pages.current?.frame?.(seconds, this.#band.pulse);
     this.#moveWash(seconds);
     this.#screen.draw(this.#show.round, { camera: this.#camera, clock: { seconds: this.#seconds, beat: this.#band.pulse }, tilt: [this.#motion.lean, this.#motion.pitch] });
   }
@@ -259,7 +265,7 @@ export class Game {
   #begin() {
     this.#mode = 'play';
     this.#tally = new Tally();
-    this.#show = new Show(this.#stage, { ...this.#parts, coach: this.#save }, { help: this.#arcade ? 0 : this.#losses.get(this.#stage.id), ...this.#options });
+    this.#show = new Show(this.#stage, { ...this.#parts, coach: this.#save }, { help: this.#arcade ? 0 : this.#losses.get(this.#stage.id), friend: this.#purse.helper, ...this.#options });
     this.#show.round.isEndless = Boolean(this.#dev.options.isEndless);
     this.#hud.hasDev = this.#dev.isOpen;
   }
@@ -296,7 +302,7 @@ export class Game {
     }
     const tanks = this.#arcade.index;
     this.#purse.earn(tanks * 25);
-    this.#showResult({ won: false, title: 'Out of time!', line: `${tanks} ${tanks === 1 ? 'tank' : 'tanks'} cleared in one go`, points, stars: null, coins: tanks * 25, ...this.#save.addArcade(points) }, { hasPrize: tanks >= ARCADE.prizeAfter });
+    this.#showResult({ won: false, title: 'Out of time!', line: `${tanks} ${tanks === 1 ? 'tank' : 'tanks'} cleared in one go`, points, stars: null, coins: tanks * 25, ...this.#save.addArcade(points) }, { hasPrize: tanks >= ARCADE.prizeAfter, quality: tanks >= ARCADE.shinyAfter ? 'shiny' : 'plain' });
   }
 
   #result(end) {
@@ -314,15 +320,15 @@ export class Game {
     const gift = TOYS.find((toy) => toy.stars > before && toy.stars <= this.#save.starCount);
     const { id, count } = awardFor(this.#tally, round, Math.random());
     const [medal, reason] = AWARD_WORDS[id];
-    const { coins, times, streak } = this.#purse.settle({ isWon: won, starCount: countStars(stars), isBoss: Boolean(round.boss) });
+    const { coins, times, streak, quality } = this.#purse.settle({ isWon: won, starCount: countStars(stars), isBoss: Boolean(round.boss), jackpots: round.table.wins });
     if (gift) this.#band.effect('unlock');
     this.#showResult({
       won, title: won ? (round.boss ? 'Boss beaten!' : 'Tank clear!') : 'So close!', line: gift ? `New cabinet: ${gift.name}!` : pick(won ? WIN_LINES : LOSE_LINES), points, stars, ...record,
-      coins, bonus: times > 1 ? `${streak} wins in a row: x${times}` : '', award: { medal, reason: reason.replace('{n}', count) },
-    }, { next: won ? nextStage(this.#stage.id) : null, hasPrize: won });
+      coins, bonus: bonusLine({ jackpots: round.table.wins, times, streak, quality }), award: { medal, reason: reason.replace('{n}', count) },
+    }, { next: won ? nextStage(this.#stage.id) : null, hasPrize: won, quality });
   }
 
-  #showResult(result, { next = null, hasPrize = false }) {
+  #showResult(result, { next = null, hasPrize = false, quality = 'plain' }) {
     this.#band.play('title');
     this.#band.intensity = 2;
     this.#hud.hide();
@@ -332,7 +338,7 @@ export class Game {
     const goOn = next ? () => this.#start(next) : () => this.#leave(() => this.#menus.levels());
     const nextLabel = next ? (next.boss ? 'Fight the boss' : 'Next tank') : 'Levels';
     this.#pages.show(resultPage({
-      result, isPrize: hasPrize, onNext: hasPrize ? () => this.#menus.prize({ nextLabel, onNext: goOn }) : null,
+      result, isPrize: hasPrize, onNext: hasPrize ? () => this.#menus.prize({ nextLabel, onNext: goOn, quality }) : null,
       onAgain: () => this.#again(), onLevels: () => this.#leave(() => this.#menus.levels()),
       onStar: (index) => { this.#band.effect('star', { index }); this.#camera.jolt(0.3); }, onAward: () => this.#band.effect('rimshot'), onCoin: () => this.#band.effect('coin'),
     }));

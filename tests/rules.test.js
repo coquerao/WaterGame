@@ -180,3 +180,64 @@ test('the DEV tools can end a round, stop its clock, and start any challenge and
     assert.equal(round.phase, 'lost');
   }
 });
+
+// --- the pinball
+
+const PINBALL = { ...EMPTY, rings: 3, table: { word: 'SOAP', slings: [8], spinners: [{ x: 0, y: 7 }] } };
+const spell = (round) => { for (const letter of round.table.letters) round.tell('letter', { letter }); };
+const named = (round, name) => round.takeEvents().filter((event) => event.name === name);
+
+test('a slingshot throws whatever touches it back to the middle, and pays', () => {
+  for (const side of [-1, 1]) {
+    const round = started(PINBALL);
+    round.rings = [];
+    const ring = round.addRing({ x: side * 4.2, y: 9.2 });
+    ring.push(side * 3, -2);
+    const { jackpot } = round.table;
+    let events = [];
+    for (let i = 0; i < 60 && !events.length; i++) { round.advance(STEP); events = named(round, 'sling'); }
+    assert.equal(events.length, 1);
+    assert.ok(events[0].points > 0 && round.table.jackpot > jackpot);
+    assert.ok(ring.vx * side < 0, 'to the middle');
+  }
+});
+
+test('a spinner turns when something swims through, and comes to rest', () => {
+  const round = started(PINBALL);
+  round.rings = [];
+  round.addRing({ x: 0, y: 6.5 }).push(0, 14);
+  round.advance(1.5);
+  const turns = named(round, 'spin');
+  assert.ok(turns.length > 2 && turns.every(({ points }) => points > 0), `${turns.length} turns`);
+  round.rings = [];
+  round.advance(6);
+  assert.ok(Math.abs(round.table.spinners[0].speed) < 0.2);
+});
+
+test('letters light up once, the whole word lights the jackpot, and the next hook wins exactly that', () => {
+  const round = started(PINBALL);
+  const [first] = round.table.letters;
+  round.rings = [];
+  round.addRing({ x: first.x, y: first.y + 0.2 });
+  round.advance(0.1);
+  assert.equal(named(round, 'letter').length, 1);
+  assert.ok(first.isLit && !round.table.isLit);
+  spell(round);
+  assert.equal(named(round, 'jackpot-lit').length, 1);
+  const worth = round.table.jackpot;
+  round.score.combo = 5;
+  const [peg] = round.pegs;
+  round.tell('hook', { ring: round.addRing({ x: 0, y: 9 }), peg });
+  const [won] = named(round, 'jackpot');
+  assert.ok(Math.abs(won.points - worth) < 10, 'the number on the glass, whatever the combo');
+  assert.ok(!round.table.isLit && round.table.letters.every(({ isLit }) => !isLit));
+  assert.ok(round.table.wins === 1 && round.table.jackpot > 5000, 'the next one is bigger');
+});
+
+test('a jackpot does not wait for ever', () => {
+  const round = started({ ...PINBALL, rings: 0 });
+  spell(round);
+  round.advance(20);
+  assert.equal(named(round, 'jackpot-lost').length, 1);
+  assert.equal(round.table.wins, 0);
+});

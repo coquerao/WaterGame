@@ -1,6 +1,6 @@
 /** Ideas for the app icon, painted with the characters of the game. Each one fills a square of 10 x 10 units; y points down. */
-import { duckOf } from '../../src/content/ducks.js';
-import { drawDuck } from '../../src/view/ducks.js';
+import { friendOf } from '../../src/content/friends.js';
+import { drawCritter } from '../../src/view/critters.js';
 import { ball, blob, glow, oval, shape, star, tubeLine, vinyl } from '../../src/view/paint.js';
 import { shade } from '../../src/view/colors.js';
 import { TOSS_PARTS } from '../../src/view/toss-parts.js';
@@ -18,7 +18,7 @@ function sky(ctx, inner, outer, ray, { x = 5, y = 5.4, rays = 14 } = {}) {
 }
 
 function duck(ctx, id, x, y, size, mood = {}) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(size, size); drawDuck(ctx, duckOf(id), mood); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.scale(size, size); drawCritter(ctx, friendOf(id), mood); ctx.restore();
 }
 
 function part(ctx, name, x, y, size, angle = 0) {

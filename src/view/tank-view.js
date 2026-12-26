@@ -12,6 +12,7 @@ import { drawFaces, FACE_PARTS } from './faces.js';
 import { Solids } from './solids.js';
 import { Sparks } from './sparks.js';
 import { Stamps } from './stamps.js';
+import { drawTable, TABLE_PARTS } from './table-view.js';
 import { drawThings } from './things-view.js';
 import { THING_PARTS } from './thing-parts.js';
 import { TOSS_PARTS } from './toss-parts.js';
@@ -36,6 +37,7 @@ export class TankView {
     atlas.addAll(TOSS_PARTS);
     atlas.addAll(ACTOR_PARTS);
     atlas.addAll(FACE_PARTS);
+    atlas.addAll(TABLE_PARTS);
     this.#stamps = new Stamps(gl, atlas);
   }
 
@@ -94,6 +96,9 @@ export class TankView {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     drawActors(this.#world, this.#stamps, this.sparks, { seconds: seconds % 600, beat, wild: this.#wild });
+    this.#stamps.draw(all);
+    this.sparks.drawFlashes(all);
+    drawTable(this.#stamps, this.sparks, round, beat);
     this.#stamps.draw(all);
     this.sparks.drawFlashes(all);
     if (round.boss) drawBoss(this.#stamps, round.boss, round.rings);

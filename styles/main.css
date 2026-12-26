@@ -37,7 +37,8 @@ body > canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-acti
 .glass-hud { left: calc(var(--middle) - 4.7 * var(--unit)); top: calc(var(--zero) - 15.2 * var(--unit)); width: calc(9.4 * var(--unit)); display: grid; gap: calc(.22 * var(--unit)); justify-items: center; }
 .glass-hud .pause { position: absolute; right: 0; top: 0; }
 .boss-bar { width: calc(6.4 * var(--unit)); text-align: center; font: calc(.56 * var(--unit))/1.15 "Titan One"; text-shadow: 0 .1em 0 rgb(0 0 0 / .45); }
-.boss-bar div, .challenge div { border-radius: 99px; background: rgb(10 4 30 / .6); overflow: hidden; }
+.boss-bar div, .challenge.jackpot { background: linear-gradient(#ffd84d, #ff9d1f); color: #4a1500; box-shadow: 0 .16em 0 #a85200, 0 .4em 1em rgb(0 0 0 / .3); }
+.challenge div { border-radius: 99px; background: rgb(10 4 30 / .6); overflow: hidden; }
 .boss-bar div { height: calc(.42 * var(--unit)); border: 2px solid rgb(255 255 255 / .85); }
 .boss-bar i, .challenge i { display: block; height: 100%; transform-origin: left; }
 .boss-bar i { background: linear-gradient(#ff9b6a, #ff2d4b); transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
@@ -76,10 +77,10 @@ body > canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-acti
 
 .small-word.speech { padding: .4em .7em; border-radius: .9em; background: white; color: var(--ink); -webkit-text-stroke: 0; font: 800 calc(.52 * var(--unit))/1.15 "Baloo 2"; max-width: calc(5 * var(--unit)); white-space: normal; text-align: center; box-shadow: 0 .2em 0 rgb(27 15 58 / .35); }
 
-/* the duck in the corner */
+/* your friend in the corner */
 .sidekick { left: calc(var(--middle) - 4.9 * var(--unit)); top: calc(var(--zero) - 4.05 * var(--unit)); width: calc(9.8 * var(--unit)); height: calc(4 * var(--unit)); overflow: hidden; display: flex; align-items: flex-end; gap: calc(.1 * var(--unit)); }
 .sidekick.on-right { flex-direction: row-reverse; }
-.sidekick .duck { height: calc(3.2 * var(--unit)); flex: none; transform-origin: 50% 100%; }
+.sidekick .friend { height: calc(4 * var(--unit)); margin-inline: calc(-.45 * var(--unit)); flex: none; transform-origin: 50% 100%; }
 .sidekick p { max-width: calc(5.4 * var(--unit)); margin-bottom: calc(1.5 * var(--unit)); padding: .4em .8em .45em; border-radius: 1em; background: white; color: var(--ink); font: 800 calc(.52 * var(--unit))/1.15 "Baloo 2"; box-shadow: 0 .22em 0 rgb(27 15 58 / .4); transform-origin: 0 100%; border-bottom-left-radius: .2em; }
 .sidekick.on-right p { transform-origin: 100% 100%; border-bottom-left-radius: 1em; border-bottom-right-radius: .2em; }
 

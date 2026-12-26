@@ -10,6 +10,9 @@ import { makeTarget } from './pegs.js';
 import { POWERS, POWER_IDS } from './powers.js';
 import { Ring } from './rings.js';
 import { Score } from './score.js';
+import { keepApart } from './swimmer.js';
+import { Table } from './table.js';
+import { PERKS, perkOf } from './perks.js';
 import { makeThing, stepThing } from './things.js';
 import { CLOCK, DAMAGE, MERCY, NUDGE, SCORE, STEP, TANK } from './tuning.js';
 import { Water } from './water.js';
@@ -22,7 +25,6 @@ const FIRST_CHALLENGE = 12;
 const CHALLENGE_REST = 13;
 const FIRST_POWER = 8;
 const POWER_REST = [11, 17];
-const PERSONAL_SPACE = 0.95;
 const DRAMA_HEIGHT = 1.3;
 
 export class Round {
@@ -36,17 +38,20 @@ export class Round {
   isSwapped = false;           // changed by a challenge: left is right
   power = null; active = null; // the power in the middle button, and the one at work { id, left, seconds }
   challenge = null;
+  bite = 1; thickSkin = 0; patience = 0; // friends change these, see perks.js
   drama = 0;                   // 0..1: how close the ring is that decides everything
   #events = []; #everyStep = new Set(); #time = 0; #phaseLeft = CLOCK.ready;
   #ringsDue = []; #nextChallenge = FIRST_CHALLENGE; #nextPower = FIRST_POWER; #lastChallenge = null; #nudgeRest = 0; #mineDue = 4;
 
-  /** @param stage see content/stages.js @param seconds on the clock @param most what bonuses may fill it up to @param help how often this tank was lost before */
-  constructor(stage, { seed = 1, seconds = stage.seconds, most = seconds, help = 0 } = {}) {
+  /** @param stage see content/stages.js @param seconds on the clock @param most what bonuses may fill it up to @param help how often this tank was lost before
+   * @param friend { species, level } who helps, see perks.js */
+  constructor(stage, { seed = 1, seconds = stage.seconds, most = seconds, help = 0, friend = null } = {}) {
     const mercy = Math.min(MERCY.most, help);
     this.stage = stage;
     this.dice = new Dice(seed);
     this.pegs = (stage.pegs ?? []).map(makeTarget);
     this.bumpers = (stage.bumpers ?? []).map((bumper) => ({ ...bumper }));
+    this.table = new Table(stage.table);
     this.assist = (stage.assist ?? 1) + mercy * MERCY.assist;
     this.gift = Math.round(seconds * mercy * MERCY.time); // extra seconds
     this.boss = stage.boss ? makeBoss({ ...stage.boss, health: Math.round(stage.boss.health * (1 - mercy * MERCY.health)) }) : null;
@@ -55,6 +60,7 @@ export class Round {
     this.clock = seconds + this.gift;
     this.fullClock = most + this.gift;
     for (let i = 0; i < stage.rings; i++) this.#ringsDue.push(0.15 + i * 0.16);
+    if (friend) PERKS[friend.species].help?.(this, perkOf(friend));
   }
 
   get isZen() { return Boolean(this.stage.isZen); }
@@ -110,9 +116,11 @@ export class Round {
   takeEvents() { return this.#events.splice(0); }
 
   tell(name, data = {}) {
-    this.#events.push({ name, ...data });
+    const event = { name, ...data };
+    this.#events.push(event);
     if (name === 'hook') this.#hook(data);
     if (name === 'bump' && data.ring) data.bumper.hitAt = this.seconds;
+    this.table.hear(name, event, this);
     this.challenge?.hear(name, data);
   }
 
@@ -126,6 +134,7 @@ export class Round {
     this.#dropRings(seconds);
     for (const peg of this.pegs) if (!peg.isBoss) peg.step(seconds);
     this.boss?.step(seconds, this);
+    this.table.step(seconds, this);
     this.#moveRings(seconds);
     this.things = this.things.filter((thing) => stepThing(thing, seconds, this));
     this.rings = this.rings.filter(({ state }) => state !== 'gone');
@@ -171,6 +180,8 @@ export class Round {
     this.tell(phase);
   }
 
+  addTime(seconds) { this.clock = Math.min(this.fullClock, this.clock + seconds); }
+
   /** Ends the round at once: 'won' or 'lost'. */
   end(phase) { if (!this.isOver) this.#finish(phase); }
 
@@ -190,7 +201,7 @@ export class Round {
   popRing(ring) {
     ring.state = 'gone';
     this.score.breakCombo();
-    this.clock = Math.max(0, this.clock - (this.isPlaying && !this.isEndless && !this.score.inFever ? CLOCK.minePenalty : 0));
+    this.clock = Math.max(0, this.clock - (this.isPlaying && !this.isEndless && !this.score.inFever ? Math.max(0, CLOCK.minePenalty - this.thickSkin) : 0));
     this.tell('pop', { ring });
     this.#replaceRing();
   }
@@ -239,7 +250,7 @@ export class Round {
   }
 
   #moveRings(seconds) {
-    const world = { water: this.water, targets: this.phase === 'ready' ? [] : this.pegs, bumpers: this.bumpers, assist: this.assist, tell: (name, data) => this.#ringEvent(name, data) };
+    const world = { water: this.water, targets: this.phase === 'ready' ? [] : this.pegs, bumpers: this.bumpers, table: this.table, assist: this.assist, tell: (name, data) => this.#ringEvent(name, data) };
     const free = this.freeRings;
     keepApart(free, seconds);
     for (const ring of this.rings) {
@@ -265,7 +276,7 @@ export class Round {
     const isMatch = this.isRainbow || (peg.color !== null && peg.color === ring.color) || ring.kind === 'gold';
     const result = this.score.hook({ isMatch, isGold: ring.kind === 'gold', bonus: isClean ? SCORE.clean : 1 });
     peg.add(ring);
-    this.clock = Math.min(this.fullClock, this.clock + CLOCK.hookBonus);
+    this.addTime(CLOCK.hookBonus);
     this.tell('scored', { ring, peg, isClean, ...result });
     if (peg.isBoss) this.#hookBoss(ring, peg);
     else if (peg.isDone) {
@@ -301,7 +312,7 @@ export class Round {
   hurtBoss(amount, at = this.boss) {
     if (!this.boss || this.boss.isBeaten || this.isOver) return;
     const wasAngry = this.boss.isAngry;
-    const hurt = amount * (this.score.inFever ? 1.5 : 1);
+    const hurt = amount * this.bite * (this.score.inFever ? 1.5 : 1);
     this.boss.hurt(hurt);
     this.tell('boss-hit', { boss: this.boss, amount: hurt, x: at.x, y: at.y, points: this.score.add(amount * 150) });
     if (this.boss.isBeaten) this.tell('boss-down', { boss: this.boss });
@@ -415,14 +426,14 @@ export class Round {
     this.challenge?.stop();
     this.#lastChallenge = id;
     this.tell('challenge', { id });
-    this.challenge = new Challenge(id, this);
+    this.challenge = new Challenge(id, this, this.patience);
   }
 
   #endChallenge() {
     const { isWon, reward, id } = this.challenge;
     this.challenge = null;
     if (!isWon) return this.tell('challenge-lost', { id });
-    this.clock = Math.min(this.fullClock, this.clock + CLOCK.challengeBonus);
+    this.addTime(CLOCK.challengeBonus);
     if (!this.power) this.givePower(this.dice.pick(this.stage.powers ?? POWER_IDS));
     this.tell('challenge-won', { id, points: this.score.add(reward) });
   }
@@ -435,19 +446,4 @@ export class Round {
     this.drama = clamp(this.drama + (isClose ? 5 : -3) * seconds);
     if (!before && this.drama) this.tell('drama');
   }
-}
-
-/** Rings are slippery: they push each other away softly. */
-function keepApart(rings, seconds) {
-  rings.forEach((a, i) => {
-    for (const b of rings.slice(i + 1)) {
-      const dx = b.x - a.x;
-      const dy = (b.y - a.y) * 1.6;
-      const distance = Math.hypot(dx, dy) || 0.01;
-      if (distance >= PERSONAL_SPACE) continue;
-      const push = (PERSONAL_SPACE - distance) * 30 * seconds;
-      a.push((-dx / distance) * push, (-dy / distance) * push * 0.6);
-      b.push((dx / distance) * push, (dy / distance) * push * 0.6);
-    }
-  });
 }

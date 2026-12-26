@@ -1,8 +1,8 @@
 /**
- * DEV mode: a place to try everything. All tanks, ducks and cabinets are open, and nothing that happens here touches the real progress.
+ * DEV mode: a place to try everything. All tanks, friends and cabinets are open, and nothing that happens here touches the real progress.
  * Before a launch, set `hasDev` to false in content/names.js and the button is gone.
  */
-import { DUCKS } from '../content/ducks.js';
+import { clubOf, FRIENDS } from '../content/friends.js';
 import { CLASSIC, STAGES, stagesIn } from '../content/stages.js';
 import { TOSSED } from '../content/trailers.js';
 import { CHALLENGE_WORDS, POWER_WORDS } from '../content/words.js';
@@ -13,7 +13,7 @@ import { devPage, toolsPage } from '../ui/dev-page.js';
 
 const EVERYTHING = {
   results: Object.fromEntries(STAGES.map(({ id }) => [id, { stars: { won: true, combo: true, quick: true }, points: 1 }])),
-  ducks: DUCKS.map(({ id }) => id), coins: 9999, coached: ['lesson', 'pump', 'power'],
+  ducks: FRIENDS.map(({ id }) => id), coins: 9999, coached: ['lesson', 'pump', 'power'],
 };
 /** Songs under the name of their world or boss: { title: 'Title', disco: 'Disco Reef', octopus: 'Madame Octavia'... } */
 const SONG_NAMES = { title: 'Title', classic: 'The old toy', ...Object.fromEntries(WORLDS.flatMap(({ id, name, song, bossSong }) => [[song, name], [bossSong, stagesIn(id).find(({ boss }) => boss).name]])) };
@@ -64,6 +64,10 @@ export class Workshop {
         { name: 'Arcade run', act: () => this.#act.arcade() },
         { name: 'The old toy', act: () => this.#play(CLASSIC) },
         ...RARITIES.map((rarity) => ({ name: `${rarity} capsule`, act: () => this.#prize(rarity) })),
+        { name: 'Shiny capsule', act: () => this.#prize('rare', { quality: 'shiny' }) },
+        { name: 'Boss capsule', act: () => this.#prize('legendary', { quality: 'boss' }) },
+        { name: 'Twins', act: () => this.#prize('common', { isNew: false, isLevelUp: true, level: 2 }) },
+        { name: 'Full club', act: () => this.#prize('rare', { isClubFull: true, coins: 400 }) },
         { name: 'Be a new player', act: () => { this.#parts.save.pretend({}); this.#act.wear(); this.#back(); } },
         { name: 'Unlock all again', act: () => { this.#parts.save.pretend(EVERYTHING); band.effect('unlock'); } },
       ],
@@ -73,10 +77,10 @@ export class Workshop {
     }));
   }
 
-  #prize(rarity) {
-    const flock = DUCKS.filter((duck) => duck.rarity === rarity);
-    const duck = flock[Math.floor(Math.random() * flock.length)];
-    this.#menus.prize({ prize: { duck, isNew: true, coins: 0 }, nextLabel: 'DEV', onNext: () => this.#show() });
+  #prize(rarity, more = {}) {
+    const all = FRIENDS.filter((friend) => friend.rarity === rarity);
+    const friend = all[Math.floor(Math.random() * all.length)];
+    this.#menus.prize({ prize: { friend, club: clubOf(friend.id), quality: 'plain', isNew: true, level: 1, isLevelUp: false, isClubFull: false, coins: 0, ...more }, nextLabel: 'DEV', onNext: () => this.#show() });
   }
 
   /** The tools for a round that is waiting: each one goes on playing and then happens. */
@@ -97,6 +101,7 @@ export class Workshop {
         ['Toss one', Object.keys(TOSSED).map((toss) => ({ name: toss, act: later(() => round.addRing({ x: 0, y: 13, toss })) }))],
         ['More', [
           { name: 'Fever', act: later(() => round.score.wantFever()) },
+          round.table.letters.length && { name: 'Jackpot', act: later(() => { for (const letter of round.table.letters) round.tell('letter', { letter }); }) },
           { name: 'Golden ring', act: later(() => round.addRing({ x: 0, y: 13, kind: 'gold', color: 'gold', toss: 'ring' })) },
           { name: 'Urchin', act: later(() => round.addThing('mine', { x: 3.5, y: 9, vx: -0.7 })) },
           boss && { name: 'Hurt the boss', act: later(() => round.hurtBoss(boss.fullHealth * 0.3)) },
