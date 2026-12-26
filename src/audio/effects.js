@@ -59,6 +59,9 @@ export const EFFECTS = {
     kit.hiss({ late: 0.5, seconds: 1.3, level: 0.3, type: 'highpass', from: 5000 });
     kit.slide({ seconds: 0.4, level: 0.7, from: 160, to: 40 });
   },
+  /** A wave is full: the targets sink with a gulp. */
+  waveFull(kit) { run(kit, 'super', [0, 2, 4, 5].map((i) => kit.home[i] + 12), { gap: 0.07, seconds: 0.3, loudness: 0.8 }); kit.slide({ late: 0.55, seconds: 0.5, level: 0.4, from: 320, to: 70, type: 'triangle' }); },
+  waveRise({ slide, hiss, note, home }) { slide({ seconds: 0.55, level: 0.45, from: 90, to: 420, type: 'triangle' }); hiss({ seconds: 0.6, level: 0.3, type: 'bandpass', from: 400, to: 2600 }); note('brass', { late: 0.5, seconds: 0.35, midi: home[2] + 12, loudness: 0.8 }); },
   pop({ slide, hiss }) { hiss({ seconds: 0.09, level: 0.672, from: 1900, to: 600 }); slide({ seconds: 0.2, level: 0.512, from: 620, to: 90 }); raspberry(slide, 0.12, 0.42); },
 
   // surprises

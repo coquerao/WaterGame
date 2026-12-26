@@ -1,6 +1,6 @@
 /** The little display in the lid: time, points, rings to go, fever. Boss health and challenges hang just below it, in the glass. */
 import { BOSS_WORDS, CHALLENGE_WORDS, JACKPOT_ASK } from '../content/words.js';
-import { TABLE } from '../rules/tuning.js';
+import { SCORE, TABLE } from '../rules/tuning.js';
 import { digits, h, roundButton } from './dom.js';
 import { icon } from './icons.js';
 
@@ -8,7 +8,7 @@ const COUNT_SPEED = 9;
 
 export class Hud {
   element; glass;
-  #time = h('b', { class: 'time' }); #points = h('b', { class: 'points' }); #left = h('b', { class: 'left' }); #goal = h('span', { class: 'goal' }, icon('ring'), this.#left);
+  #time = h('b', { class: 'time' }); #points = h('b', { class: 'points' }); #left = h('b', { class: 'left' }); #wave = h('small', { class: 'wave' }); #goal = h('span', { class: 'goal' }, icon('ring'), this.#left, this.#wave);
   #fever = h('i'); #combo = h('span', { class: 'combo' }); #bossBar = h('i'); #bossName = h('span'); #boss = h('div', { class: 'boss-bar', hidden: true }, this.#bossName, h('div', {}, this.#bossBar));
   #challenge = h('div', { class: 'challenge', hidden: true }); #challengeParts = null; #shown = 0; #written = {};
 
@@ -42,11 +42,12 @@ export class Hud {
     const { fever, feverLeft, inFever, combo, comboLeft, multiplier } = round.score;
     this.#write('points', this.#points, digits(this.#shown));
     this.#write('time', this.#time, round.isZen ? '--' : String(Math.ceil(round.clock)).padStart(2, '0'));
-    this.#write('left', this.#left, String(round.left));
+    this.#write('left', this.#left, round.waves.count > 1 ? `${round.leftNow}` : String(round.left));
+    this.#write('wave', this.#wave, round.waves.count > 1 ? `${round.waves.index + 1}/${round.waves.count}` : '');
     this.#write('combo', this.#combo, combo > 1 || inFever ? `x${multiplier}` : '');
     this.element.classList.toggle('hurry', !round.isZen && round.clock < 10 && round.isPlaying && !inFever);
     this.element.classList.toggle('wild', inFever);
-    this.#fever.style.transform = `scaleX(${inFever ? feverLeft / 13 : fever})`;
+    this.#fever.style.transform = `scaleX(${inFever ? feverLeft / SCORE.feverSeconds : fever})`;
     this.#combo.style.opacity = combo > 1 && !inFever ? 0.45 + 0.55 * Math.min(1, comboLeft / 2) : 1;
     if (round.boss) this.#bossBar.style.transform = `scaleX(${round.boss.health / round.boss.fullHealth})`;
     this.#boss.classList.toggle('angry', Boolean(round.boss?.isAngry));

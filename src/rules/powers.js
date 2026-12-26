@@ -22,9 +22,9 @@ function pullOver(ring, peg, seconds) {
 
 export const POWERS = {
   magnet: {
-    seconds: 4,
-    step(round, seconds) {
-      for (const ring of round.freeRings) {
+    seconds: 3.5,
+    step(round, seconds) { // three at a time: a present, not the whole tank
+      for (const ring of round.freeRings.filter(({ toss }) => round.pegs.some(({ takes, isOpen }) => isOpen && takes === toss)).slice(0, 3)) {
         const peg = nearestPeg(ring, round.pegs);
         if (peg) pullOver(ring, peg, seconds);
       }
@@ -52,7 +52,7 @@ export const POWERS = {
   twins: {
     seconds: 0,
     begin(round) {
-      for (const { x, y, vx, vy, color, toss } of round.freeRings.slice(0, 4)) {
+      for (const { x, y, vx, vy, color, toss } of round.freeRings.slice(0, 2)) {
         const twin = round.addRing({ x: x + (x > 0 ? -1 : 1) * RING.reach, y: Math.min(y + 0.3, TANK.top - 1), color, toss });
         twin.push(-vx, vy + 5);
       }

@@ -35,7 +35,7 @@ const DRAWINGS = {
 };
 
 export function drawThings(stamps, sparks, round, seconds) {
-  for (const peg of round.pegs) if (peg.isMarked || (round.table.isLit && peg.isOpen)) {
+  for (const peg of round.pegs) if (peg.isMarked || (round.table.isLit && peg === round.table.prey)) {
     const pulse = 1 + Math.sin(seconds * 8) * 0.12;
     stamps.add('target', peg.x, peg.tip + 0.2, { scale: 0.95 * pulse, angle: seconds * 1.6, tint: round.table.isLit ? rainbow(seconds * 0.9) : [1, 0.86, 0.2], light: 1 });
   }

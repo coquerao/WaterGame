@@ -40,4 +40,8 @@ random at most 5 of 10 and never quickly (the first boss may be kinder). The own
 - `word`: four letters, the same word for a whole world. They hang at the top, so shooting high is worth something.
 - `slings`: heights where nothing else sits near the wall; a number means both walls. `spinners`: where things often fly through, never inside a target or a bumper (a test watches).
 - An ordinary player should win one or two jackpots per tank. More, and nobody cares any more.
-- Slingshots keep things in the middle, so they make a tank easier: run `tools/check/balance.mjs 20` and take time off the clock if needed.
+- One bumper at most. Bumpers and slingshots throw things onto targets by accident: measure with `tools/check/tune.mjs 40 <tank>` and read the masher's column.
+
+## Waves
+`waves: [[target, target], [target]]`. Never more than two targets, two kinds, five `rings`. Begin with a quiet pair, end with something that moves.
+A target that moves alone in the middle: `dx` up to 1.8 and a `period` of 7 or more, or nobody hits it. A wave should take an ordinary person 20 to 40 seconds.

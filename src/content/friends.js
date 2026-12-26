@@ -87,7 +87,7 @@ export const SPECIES_WORDS = {
   duck: { fluff: 'feathers', nose: 'beak', help: '+{n}% coins', brings: 'I look for coins. Behind sofas.' },
   frog: { fluff: 'slime', nose: 'tongue', help: 'Combos last {n} s longer', brings: 'I keep your combo warm.' },
   penguin: { fluff: 'tuxedo', nose: 'beak', help: '+{n} seconds', brings: 'I froze the clock a little.' },
-  cat: { fluff: 'fur', nose: 'whiskers', help: 'Starts with {n} golden', brings: 'I stole you something shiny.' },
+  cat: { fluff: 'fur', nose: 'whiskers', help: 'Golden rings at the start: {n}', brings: 'I stole you something shiny.' },
   pig: { fluff: 'curls', nose: 'snout', help: 'Fever fills {n}% faster', brings: 'I smell a party!' },
   croc: { fluff: 'scales', nose: 'snout', help: 'Bosses hurt {n}% more', brings: 'I bite bosses. For free.' },
   axolotl: { fluff: 'gills', nose: 'gills', help: 'Urchins steal {n} s less', brings: 'Ouch grows back. Trust me.' },

@@ -75,7 +75,7 @@ export class Menus {
   prize({ nextLabel, onNext, quality = 'plain', prize = this.#purse.open(quality) }) {
     const { members } = this.#purse.clubs.find(({ club }) => club === prize.club);
     this.#pages.show(prizePage({
-      prize, members, found: `${this.#purse.count} of ${FRIENDS.length}`, nextLabel,
+      prize, isHired: this.#save.get('duck') === prize.friend.id, members, found: `${this.#purse.count} of ${FRIENDS.length}`, nextLabel,
       on: {
         ...this.#noises, next: onNext, hire: (friend) => this.hire(friend),
         open: (rarity) => { if (rarity !== 'common') this.#band.effect('legendary'); for (const x of [-2.5, 0, 2.5]) this.#screen.tank.party(x, 7); },
@@ -106,7 +106,7 @@ export class Menus {
       onTake: () => {
         if (isMine) { this.#save.set('toy', toy.id); this.#band.effect('unlock'); this.title(); }
         else if (this.#purse.spend(toy.coins)) { this.#save.set('cabinets', [...bought, toy.id]); this.#band.effect('legendary'); this.#showShelf(); }
-        else this.#band.effect('challengeLost');
+        else { this.#band.effect('challengeLost'); this.#say('Stars or coins first. I checked.', 'sulk'); }
       },
       onBack: () => { this.#wear(toyOf(this.#save.get('toy'))); this.title(); },
     }));

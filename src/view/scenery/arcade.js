@@ -49,7 +49,6 @@ export function back(ctx, dice) {
   cabinet(ctx, 2.95, 13.1, 0.8, '#7b3fe0', '#38e8ff', 0.03);
   cabinet(ctx, 7.15, 13.1, 0.8, '#ff8b2b', '#ff4fd8', -0.03);
   haze(ctx, '#1b2f9c', 0.07);
-  for (let i = 0; i < 16; i++) { const [x, y] = [dice(0.3, 9.7), dice(14.3, 15.3)]; ball(ctx, x, y, 0.2, '#ffcf3a', { edge: 0.03 }); ctx.fillStyle = '#b87400'; ctx.fill(star(x, y, 0.1)); }
 }
 
 export function front(ctx, dice) {

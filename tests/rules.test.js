@@ -241,3 +241,37 @@ test('a jackpot does not wait for ever', () => {
   assert.equal(named(round, 'jackpot-lost').length, 1);
   assert.equal(round.table.wins, 0);
 });
+
+// --- waves
+
+const WAVES = { ...EMPTY, pegs: undefined, waves: [[{ x: -2, y: 5, holds: 1, color: 'red' }], [{ x: 2, y: 5, holds: 1, cup: 'bucket' }]] };
+const land = (round) => { const [peg] = round.pegs; round.tell('hook', { ring: round.addRing({ x: peg.x, y: peg.tip, toss: peg.takes }), peg }); };
+
+test('a full wave sinks, the next one rises, and whatever swims turns into what it needs', () => {
+  const round = started(WAVES);
+  round.addRing({ x: 3, y: 9 });
+  assert.deepEqual([round.left, round.leftNow, round.goal], [2, 1, 2]);
+  land(round);
+  round.advance(1.1);
+  assert.equal(named(round, 'wave').length, 1);
+  const [bucket] = round.pegs;
+  assert.ok(bucket.takes === 'duckling' && !bucket.isOpen, 'still rising');
+  assert.ok(round.targets.length === 2 && !round.isOver);
+  round.advance(1);
+  assert.ok(bucket.isOpen && round.targets.length === 1 && Math.abs(bucket.base - 5) < 0.01);
+  assert.ok(round.freeRings.every(({ toss }) => toss === 'duckling'));
+  land(round);
+  round.advance(0.1);
+  assert.equal(round.phase, 'won');
+});
+
+test('the jackpot flashes on one target only, and moves on when that one is full', () => {
+  const round = started({ ...PINBALL, rings: 0, pegs: [{ x: -2, y: 5, holds: 3 }, { x: 2, y: 5, holds: 3 }] });
+  spell(round);
+  const { prey } = round.table;
+  const other = round.pegs.find((peg) => peg !== prey);
+  round.tell('hook', { ring: round.addRing({ x: 0, y: 9 }), peg: other });
+  assert.equal(named(round, 'jackpot').length, 0);
+  round.tell('hook', { ring: round.addRing({ x: 0, y: 9 }), peg: prey });
+  assert.equal(named(round, 'jackpot').length, 1);
+});

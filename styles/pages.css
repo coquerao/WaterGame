@@ -1,7 +1,7 @@
 /* The menus. They live inside the glass of the toy. */
 .pages { left: calc(var(--middle) - 4.75 * var(--unit)); top: calc(var(--zero) - 15.2 * var(--unit)); width: calc(9.5 * var(--unit)); height: calc(15 * var(--unit)); }
 .page { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.55 * var(--unit)); padding: calc(.5 * var(--unit)); font-size: calc(.52 * var(--unit)); text-align: center; }
-.page.pause-page { gap: calc(.4 * var(--unit)); }
+.page.pause-page { gap: calc(.3 * var(--unit)); }
 .page h2 { font: calc(1.15 * var(--unit))/1.05 "Titan One"; -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; filter: drop-shadow(0 .06em 0 var(--ink)); }
 .page header h2 + p { font-size: calc(.44 * var(--unit)); white-space: nowrap; }
 .page p { text-shadow: 0 1px 3px rgb(0 0 0 / .6); font-weight: 800; }
@@ -11,11 +11,12 @@
 
 .button, .round { --face: #27b7ff; --side: #0b6db8; border: 0; color: white; cursor: pointer; font: calc(.66 * var(--unit))/1.1 "Titan One"; background: radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / .75), transparent 60%), var(--face);
   box-shadow: 0 calc(.18 * var(--unit)) 0 var(--side), 0 calc(.3 * var(--unit)) calc(.5 * var(--unit)) rgb(0 0 0 / .35), inset 0 -2px 3px rgb(0 0 0 / .2); text-shadow: 0 .08em 0 var(--side); transition: transform .12s, box-shadow .12s, filter .2s; }
-.button { display: flex; align-items: center; justify-content: center; gap: .4em; width: 100%; min-height: calc(1.35 * var(--unit)); padding: .3em .7em; border-radius: 99px; }
+.button { display: flex; align-items: center; justify-content: center; gap: .4em; width: 100%; min-height: calc(1.35 * var(--unit)); padding: .3em calc(.5 * var(--unit)); border-radius: 99px; }
 .button.main { --face: #ffc21a; --side: #c26a00; font-size: calc(.86 * var(--unit)); min-height: calc(1.65 * var(--unit)); }
 .button.pink { --face: #ff4fa3; --side: #a81560; }
 .button.purple { --face: #8b5cf6; --side: #4a21a8; }
 .button.quiet { --face: #7f86a8; --side: #474c6d; }
+.label { min-width: 0; white-space: nowrap; }
 .round { flex: none; width: calc(1.5 * var(--unit)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; --face: #8b5cf6; --side: #4a21a8; padding: 0; }
 .round .icon { width: 58%; }
 .round.small { width: calc(1.25 * var(--unit)); }
@@ -28,9 +29,9 @@
 .stars .icon, .result-stars .icon { fill: rgb(20 8 50 / .4); }
 .icon.lit { fill: var(--gold) !important; filter: drop-shadow(0 1px 0 #a85d00); }
 
-.row .button { flex: 1; width: auto; min-width: 0; padding-inline: .4em; font-size: calc(.56 * var(--unit)); }
+.row .button { flex: 1; width: auto; min-width: 0; padding-inline: calc(.36 * var(--unit)); font-size: calc(.56 * var(--unit)); }
 .title-page .claim { font-size: calc(.5 * var(--unit)); white-space: nowrap; }
-.title-page .row .button { padding-inline: .3em; font-size: calc(.57 * var(--unit)); }
+.title-page .row .button { font-size: calc(.54 * var(--unit)); gap: .3em; }
 
 /* title */
 .title-page { justify-content: space-between; padding-block: calc(1 * var(--unit)) calc(.5 * var(--unit)); }
@@ -48,7 +49,7 @@
 .button.green { --face: #2fc65c; --side: #12803a; }
 .small-row { gap: calc(.2 * var(--unit)) !important; }
 .small-row .round { width: calc(1.3 * var(--unit)); }
-.purse { display: flex; align-items: center; gap: .25em; font: calc(.62 * var(--unit)) "Titan One"; -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; }
+.purse { display: flex; min-width: 0; white-space: nowrap; align-items: center; gap: .25em; font: calc(.62 * var(--unit)) "Titan One"; -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; }
 .purse .coin { margin-left: .5em; }
 
 /* levels */
@@ -74,7 +75,7 @@
 /* prizes */
 .prize-page { gap: calc(.18 * var(--unit)); padding-block: calc(.3 * var(--unit)); }
 .prize-page h2 { font-size: calc(.98 * var(--unit)); white-space: nowrap; color: var(--gold); }
-.prize-stage { pointer-events: auto; position: relative; width: calc(9.4 * var(--unit)); height: calc(6.9 * var(--unit)); touch-action: none; cursor: pointer; }
+.prize-stage { pointer-events: auto; position: relative; width: calc(9.4 * var(--unit)); flex: 0 1 calc(6.9 * var(--unit)); min-height: 0; touch-action: none; cursor: pointer; }
 .hatchery { position: absolute; left: 0; bottom: 0; width: 100%; filter: brightness(1.12) saturate(1.12); }
 .says { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; width: max-content; max-width: 82%; padding: .35em .85em .42em; border-radius: 1em; background: white; color: var(--ink); font: 800 calc(.56 * var(--unit))/1.15 "Baloo 2"; box-shadow: 0 .2em 0 rgb(27 15 58 / .4); pointer-events: none; }
 .says::after { content: ""; position: absolute; left: 50%; top: 96%; margin-left: -.4em; border: .4em solid transparent; border-top-color: white; border-bottom: 0; }
@@ -83,11 +84,12 @@
 .rays.legendary { background: repeating-conic-gradient(#ff5fa2 0 10deg, transparent 10deg 20deg, #ffe14d 20deg 30deg, transparent 30deg 40deg, #4cc3ff 40deg 50deg, transparent 50deg 60deg); }
 @keyframes turn { to { transform: rotate(1turn); } }
 .friend { filter: brightness(1.12) saturate(1.12); }
-.prize-words { display: grid; gap: .12em; justify-items: center; width: 100%; min-height: calc(3.9 * var(--unit)); align-content: center; padding: .3em .6em .45em; border-radius: calc(.5 * var(--unit)); background: rgb(18 8 52 / .7); }
+.prize-words { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .12em; justify-items: center; width: 100%; min-height: calc(3.9 * var(--unit)); align-content: center; padding: .3em .6em .45em; border-radius: calc(.5 * var(--unit)); background: rgb(18 8 52 / .7); }
 .prize-words p { line-height: 1.2; }
 .prize-page nav { width: 100%; }
-.prize-page .row .button { font-size: calc(.62 * var(--unit)); padding-inline: calc(.2 * var(--unit)); white-space: nowrap; }
+.prize-page .row .button { font-size: calc(.58 * var(--unit)); }
 .help { padding: .05em .8em .1em; border-radius: 99px; background: rgb(255 255 255 / .12); color: #aef3ff; font: 800 calc(.44 * var(--unit))/1.35 "Baloo 2"; }
+.help.on-duty { background: #2fc65c; color: white; text-shadow: 0 1px 1px #12803a; }
 .hearts i { font-style: normal; color: rgb(255 255 255 / .35); }
 .hearts i.full { color: #ff4f7e; }
 .club-strip small { font: 800 calc(.4 * var(--unit))/1.3 "Baloo 2"; }
@@ -96,7 +98,7 @@
 .club-strip .friend { width: 100%; }
 .club-strip .is-new { background: var(--gold); animation: nod .5s ease-in-out infinite alternate; }
 .club-strip.full i { background: var(--gold); }
-.prize-words strong { font: calc(.86 * var(--unit))/1.05 "Titan One"; -webkit-text-stroke: .18em var(--ink); paint-order: stroke fill; }
+.prize-words strong { max-width: 100%; white-space: nowrap; font: calc(.86 * var(--unit))/1.05 "Titan One"; -webkit-text-stroke: .18em var(--ink); paint-order: stroke fill; }
 .badge { padding: .1em .8em; border-radius: 99px; background: #7f86a8; font: calc(.42 * var(--unit)) "Titan One"; }
 .badge.rare { background: #1289e0; }
 .badge.legendary { background: linear-gradient(90deg, #ff4fa3, #ffb400, #35d15f, #27b7ff); }
@@ -156,12 +158,14 @@
 .toggle input::before { content: ""; position: absolute; top: 12%; left: 7%; height: 76%; aspect-ratio: 1; border-radius: 50%; background: white; transition: left .25s cubic-bezier(.2, 1.6, .4, 1); }
 .toggle input:checked { background: #35d15f; }
 .toggle input:checked::before { left: 50%; }
+.pause-page .controls { gap: calc(.16 * var(--unit)); padding: calc(.3 * var(--unit)) calc(.45 * var(--unit)); }
+.pause-page .slider, .pause-page .toggle { min-height: calc(1.02 * var(--unit)); }
 .shelf-page .button { font-size: calc(.62 * var(--unit)); }
 .keys { font-size: calc(.42 * var(--unit)); }
 @media (hover: none) { .keys { display: none; } }
 .toy-name { display: grid; gap: .3em; padding: .6em 1.6em; border-radius: calc(.8 * var(--unit)); background: rgb(18 8 52 / .82); }
 .toy-name strong { font: calc(.95 * var(--unit)) "Titan One"; }
-.toy-name .locked { display: flex; gap: .3em; justify-content: center; align-items: center; color: var(--gold); }
+.toy-name .locked { font-size: calc(.46 * var(--unit)); white-space: nowrap; display: flex; gap: .3em; justify-content: center; align-items: center; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .logo span, .total .record { animation: none; } }
 .toy-name em { font-style: normal; opacity: .9; }
 @media (prefers-reduced-motion: reduce) { .rays, .tile.is-picked, .gang-tile.is-picked, .club-strip .is-new, .wiggle { animation: none; } }
@@ -182,10 +186,11 @@
 .dev-list .worlds h3 { color: white; }
 .dev-list .controls { width: 100%; padding: 0; background: none; }
 .dev-list .tile { overflow: hidden; }
-.dev-list .tile small { font: 800 calc(.29 * var(--unit))/1 "Baloo 2"; text-align: center; }
+.dev-list .tile b { font-size: calc(.58 * var(--unit)); }
+.dev-list .tile small { font: 800 calc(.26 * var(--unit))/1 "Baloo 2"; text-align: center; }
 .chips { display: flex; flex-wrap: wrap; gap: calc(.2 * var(--unit)); }
 .chip { min-height: calc(1.05 * var(--unit)); padding: .25em .8em; border: 0; border-radius: 99px; background: linear-gradient(#a98bff, #6b41e0); color: white; font: calc(.46 * var(--unit))/1.2 "Titan One"; cursor: pointer; box-shadow: 0 2px 0 #35177f; }
 .chip::first-letter { text-transform: uppercase; }
 .chip:active { transform: translateY(2px); box-shadow: none; }
 .glass-hud .dev-button { min-width: calc(1.4 * var(--unit)); }
-.gang-page nav .button { font-size: calc(.54 * var(--unit)); padding-inline: calc(.2 * var(--unit)); white-space: nowrap; }
+.gang-page nav .button { font-size: calc(.56 * var(--unit)); }

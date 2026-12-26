@@ -170,6 +170,8 @@ const STEPS = {
     await tap(page, 'Soup Chef');
     await page.getByRole('button', { name: 'Hire' }).click();
     assert.equal((await saved(page)).duck, 'chef');
+    await page.getByRole('button', { name: 'Hired!' }).click(); // it still answers
+    await page.locator('.gang-spot .says').waitFor();
     await page.locator('.gang-spot').click();
     await page.locator('.gang-spot .says').waitFor();
     await picture(page, '06-gang');
@@ -214,6 +216,13 @@ const STEPS = {
     await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
     await page.waitForTimeout(900);
     assert.match(await page.locator('.purse').last().textContent(), /27/, 'two stars and seven coins, as before');
+    await page.context().close();
+  },
+
+  async 'a page stays while you read it, however often the toy behind it starts again'(browser) {
+    const page = await visit(browser, { save: { ...wonUpTo(1, ['bathtub-1']), coins: 130, ducks: ['bill', 'chef'] } });
+    await tap(page, 'Friends');
+    for (let i = 0; i < 24; i++) { await page.waitForTimeout(5000); assert.equal(await page.locator('.gang-page:not([inert])').count(), 1, `gone after ${i * 5} s`); }
     await page.context().close();
   },
 

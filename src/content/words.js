@@ -10,7 +10,7 @@ export const POWER_WORDS = {
 
 export const CHALLENGE_WORDS = {
   golden: { name: 'Golden ring!', ask: 'Hook the golden ring' },
-  target: { name: 'Call your shot!', ask: 'Hook the marked peg' },
+  target: { name: 'Call your shot!', ask: 'Hit the marked one' },
   boing: { name: 'Boing party!', ask: 'Hit the bumpers' },
   fish: { name: 'Fish rush!', ask: 'Tickle the fish' },
   speed: { name: 'Speed toss!', ask: 'Hook three, fast' },
@@ -28,7 +28,9 @@ export const BOSS_WORDS = {
   angler: { title: 'Grandma Lantern', hint: 'Follow the light, dodge the teeth', angry: 'She found her glasses!', down: 'Lights out, Grandma!' },
 };
 
-export const JACKPOT_ASK = 'Win the JACKPOT!';
+export const JACKPOT_ASK = 'Hit the flashing one!';
+/** A new wave of targets rises. When something new swims in it, its own card speaks (content/trailers.js). */
+export const WAVE_WORDS = { more: ['And again!', 'They moved it!', 'Fresh ones!'], last: ['Last ones!', 'Final wave!'] };
 export const COMBO_WORDS = ['', '', 'Double!', 'Triple!', 'Splashing!', 'Soaking!', 'Tidal!', 'Unsinkable!', 'Oceanic!', 'RINGMASTER!'];
 
 export const KNOCKS = ['Knock knock!', 'Occupied!', 'Back in a sec!', 'Shut!'];

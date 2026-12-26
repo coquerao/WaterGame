@@ -1,4 +1,5 @@
 /** A tiny helper to build HTML: h('button', { class: 'big', onclick }, 'Splash!'). Text is always escaped. */
+import { fit, fitting } from './fit.js';
 import { icon } from './icons.js';
 
 export function h(tag, props = {}, ...children) {
@@ -16,7 +17,14 @@ const present = (children) => children.flat().filter((child) => child !== null &
 /** New children instead of the old ones; like `h`, it skips what is missing. */
 export const refill = (element, ...children) => element.replaceChildren(...present(children));
 
-export const button = (label, onclick, { kind = '', picture = null, sound = 'click' } = {}) => h('button', { type: 'button', class: `button ${kind}`, onclick, 'data-sound': sound }, picture && icon(picture), h('span', {}, label));
+export const button = (label, onclick, { kind = '', picture = null, sound = 'click' } = {}) => h('button', { type: 'button', class: `button ${kind}`, onclick, 'data-sound': sound }, picture && icon(picture), fitting(h('span', { class: 'label' }, label)));
+/** Other words, and maybe another picture, on a button that is there already. */
+export function relabel(element, label, picture = null) {
+  const words = element.querySelector('.label');
+  words.textContent = label;
+  if (picture) element.querySelector('.icon').replaceWith(icon(picture));
+  fit(words);
+}
 /** A small round button with only a picture; the label is for screen readers. */
 export const roundButton = (label, onclick, picture, { kind = '', sound = 'click' } = {}) => h('button', { type: 'button', class: `round ${kind}`, onclick, 'aria-label': label, title: label, 'data-sound': sound }, icon(picture));
 

@@ -2,29 +2,27 @@
  * One round in one tank, from the first splash to the last ring. It knows nothing about pictures or sound:
  * whatever happens is told as an event, and the rest of the game listens (`takeEvents`).
  */
-import { Challenge, fittingChallenges } from './challenges.js';
 import { makeBoss } from './bosses/index.js';
 import { Dice } from './dice.js';
 import { Ball } from './balls.js';
-import { makeTarget } from './pegs.js';
-import { POWERS, POWER_IDS } from './powers.js';
+import { POWERS } from './powers.js';
 import { Ring } from './rings.js';
 import { Score } from './score.js';
+import { Surprises } from './surprises.js';
 import { keepApart } from './swimmer.js';
 import { Table } from './table.js';
 import { PERKS, perkOf } from './perks.js';
 import { makeThing, stepThing } from './things.js';
 import { CLOCK, DAMAGE, MERCY, NUDGE, SCORE, STEP, TANK } from './tuning.js';
 import { Water } from './water.js';
+import { Waves } from './waves.js';
 import { clamp } from './maths.js';
 
 const RESPAWN = 0.7;
 const EXTRA_STAYS = 0.6;       // seconds something sits on top of a full target
 const CHUTE = 4.28;
-const FIRST_CHALLENGE = 12;
-const CHALLENGE_REST = 13;
-const FIRST_POWER = 8;
-const POWER_REST = [11, 17];
+const QUIET = 4;               // seconds without a challenge when new targets come
+const NEXT_WAVE = 0.8;         // seconds to enjoy a full wave
 const DRAMA_HEIGHT = 1.3;
 
 export class Round {
@@ -37,11 +35,10 @@ export class Round {
   isEndless = false;           // the clock stands still; only for testing
   isSwapped = false;           // changed by a challenge: left is right
   power = null; active = null; // the power in the middle button, and the one at work { id, left, seconds }
-  challenge = null;
   bite = 1; thickSkin = 0; patience = 0; // friends change these, see perks.js
   drama = 0;                   // 0..1: how close the ring is that decides everything
   #events = []; #everyStep = new Set(); #time = 0; #phaseLeft = CLOCK.ready;
-  #ringsDue = []; #nextChallenge = FIRST_CHALLENGE; #nextPower = FIRST_POWER; #lastChallenge = null; #nudgeRest = 0; #mineDue = 4;
+  #ringsDue = []; #surprises = new Surprises(this); #nudgeRest = 0; #isTurning = false;
 
   /** @param stage see content/stages.js @param seconds on the clock @param most what bonuses may fill it up to @param help how often this tank was lost before
    * @param friend { species, level } who helps, see perks.js */
@@ -49,26 +46,32 @@ export class Round {
     const mercy = Math.min(MERCY.most, help);
     this.stage = stage;
     this.dice = new Dice(seed);
-    this.pegs = (stage.pegs ?? []).map(makeTarget);
+    this.waves = new Waves(stage);
+    this.pegs = [...this.waves.now]; // the targets of this wave, or what the boss carries
     this.bumpers = (stage.bumpers ?? []).map((bumper) => ({ ...bumper }));
     this.table = new Table(stage.table);
     this.assist = (stage.assist ?? 1) + mercy * MERCY.assist;
     this.gift = Math.round(seconds * mercy * MERCY.time); // extra seconds
     this.boss = stage.boss ? makeBoss({ ...stage.boss, health: Math.round(stage.boss.health * (1 - mercy * MERCY.health)) }) : null;
     if (this.boss) this.pegs.push(...this.boss.pegs);
-    this.goal = this.pegs.reduce((sum, peg) => sum + (peg.isBoss ? 0 : peg.holds), 0);
+    this.goal = this.waves.total;
     this.clock = seconds + this.gift;
     this.fullClock = most + this.gift;
     for (let i = 0; i < stage.rings; i++) this.#ringsDue.push(0.15 + i * 0.16);
     if (friend) PERKS[friend.species].help?.(this, perkOf(friend));
   }
 
+  /** Everything that must be drawn: also what is sinking away. */
+  get targets() { return [...this.waves.leaving, ...this.pegs]; }
+  get challenge() { return this.#surprises.challenge; }
+  startChallenge(id) { this.#surprises.start(id); }
   get isZen() { return Boolean(this.stage.isZen); }
   get isPlaying() { return this.phase === 'play' || this.phase === 'buzzer'; }
   get isOver() { return this.phase === 'won' || this.phase === 'lost'; }
   get freeRings() { return this.rings.filter((ring) => ring.isFree); }
-  /** How many rings still have to be hooked. */
-  get left() { return this.pegs.reduce((sum, peg) => sum + (peg.isBoss ? 0 : peg.holds - peg.rings.length), 0); }
+  /** How many rings still have to be hooked in this wave, and in the whole tank. */
+  get leftNow() { return this.pegs.reduce((sum, peg) => sum + (peg.isBoss ? 0 : peg.holds - peg.rings.length), 0); }
+  get left() { return this.leftNow + this.waves.later; }
 
   // --- what the player does
 
@@ -133,12 +136,13 @@ export class Round {
     this.#keepTime(realSeconds);
     this.#dropRings(seconds);
     for (const peg of this.pegs) if (!peg.isBoss) peg.step(seconds);
+    this.waves.step(seconds);
     this.boss?.step(seconds, this);
     this.table.step(seconds, this);
     this.#moveRings(seconds);
     this.things = this.things.filter((thing) => stepThing(thing, seconds, this));
     this.rings = this.rings.filter(({ state }) => state !== 'gone');
-    if (this.phase === 'play') this.#surprise(seconds);
+    if (this.phase === 'play' && !this.isZen) this.#surprises.step(seconds, this.#isTurning);
     this.#runPower(realSeconds);
     const change = this.score.step(seconds);
     if (change) this.tell(change);
@@ -165,16 +169,31 @@ export class Round {
 
   #judge() {
     if (this.boss ? this.boss.isBeaten : this.left <= 0) this.#finish('won');
+    else if (!this.boss && !this.leftNow && !this.#isTurning) this.#turnWave();
     else if (this.phase === 'buzzer' && this.clock > 0) { // a hook in the last moment buys time
       this.phase = 'play';
       this.tell('saved');
     } else if (this.phase === 'buzzer' && this.#phaseLeft <= 0) this.#finish('lost');
   }
 
+  /** This wave is full: the next one rises, and whatever still swims turns into what it needs. */
+  #turnWave() {
+    this.#isTurning = true;
+    this.addTime(CLOCK.waveBonus);
+    this.tell('wave-full');
+    this.after(NEXT_WAVE, () => {
+      const before = new Set(this.pegs.map(({ takes }) => takes));
+      this.pegs = [...this.waves.next()];
+      this.#isTurning = false;
+      this.tell('wave', { number: this.waves.index + 1, count: this.waves.count, isLast: this.waves.isLast, news: this.pegs.find(({ takes }) => !before.has(takes)) ?? null });
+      this.#changeUseless();
+      this.#surprises.wait(QUIET);
+    });
+  }
+
   #finish(phase) {
     this.phase = phase;
-    this.challenge?.stop();
-    this.challenge = null;
+    this.#surprises.stop();
     this.#endPower();
     if (phase === 'won' && !this.isZen) this.tell('time-bonus', { points: this.score.add((Math.floor(this.clock) * 200) / this.score.multiplier) });
     this.tell(phase);
@@ -213,6 +232,7 @@ export class Round {
   }
 
   #dropRings(seconds) {
+    if (this.#isTurning) return;
     this.#ringsDue = this.#ringsDue.map((due) => due - seconds);
     const now = this.#ringsDue.filter((due) => due <= 0).length;
     this.#ringsDue = this.#ringsDue.filter((due) => due > 0);
@@ -256,7 +276,7 @@ export class Round {
     for (const ring of this.rings) {
       if (ring.state === 'hooked') {
         ring.settle(seconds);
-        if (ring.peg.shows === false && ring.depth < 0.12) ring.state = 'gone'; // it counts, but it is inside now
+        if (ring.peg.isGone || (ring.peg.shows === false && ring.depth < 0.12)) ring.state = 'gone'; // it counts, but it is inside now
       }
       else ring.step(seconds, world);
       if (ring.isFree && this.boss && !this.boss.isBeaten && this.boss.isBonkedBy(ring)) this.hurtBoss(DAMAGE.bonk * (this.boss.mood === 'dizzy' ? 3 : 1), ring);
@@ -290,7 +310,7 @@ export class Round {
   #hookExtra(ring, peg) {
     ring.hookOn(peg, peg.holds + peg.extras++);
     this.tell('extra', { ring, peg, points: this.score.bump(SCORE.extra) });
-    this.#after(EXTRA_STAYS, () => {
+    this.after(EXTRA_STAYS, () => {
       peg.extras--;
       ring.state = 'gone';
       this.tell('extra-gone', { ring, peg });
@@ -302,7 +322,7 @@ export class Round {
 
   #hookBoss(ring, peg) {
     this.boss.lose?.(peg);
-    this.#after(0.28, () => {
+    this.after(0.28, () => {
       for (const used of peg.empty()) used.state = 'gone';
       this.tell('boom', { peg, ring });
       this.hurtBoss(ring.kind === 'gold' ? DAMAGE.gold : DAMAGE.hook, ring);
@@ -352,7 +372,7 @@ export class Round {
     return () => this.#everyStep.delete(act);
   }
 
-  #after(wait, act) {
+  after(wait, act) {
     const end = this.everyStep((_, seconds) => {
       wait -= seconds;
       if (wait > 0) return;
@@ -374,68 +394,6 @@ export class Round {
     this.active = null;
     POWERS[id].end?.(this);
     this.tell('power-end', { power: id });
-  }
-
-  #surprise(seconds) {
-    if (this.isZen) return;
-    if (this.score.takeFever()) this.#beginFever();
-    this.#offerPower(seconds);
-    this.#offerMine(seconds);
-    this.#runChallenge(seconds);
-  }
-
-  #beginFever() {
-    this.tell('fever');
-    for (let i = 0; i < SCORE.feverRings; i++) {
-      this.#after(0.2 + i * 0.22, () => this.addRing({ x: -3 + i * 2, y: TANK.top - 0.8, color: 'gold', kind: 'gold' }));
-    }
-  }
-
-  #offerPower(seconds) {
-    this.#nextPower -= seconds;
-    if (this.#nextPower > 0) return;
-    this.#nextPower = this.dice.between(...POWER_REST);
-    if (this.power || this.things.some(({ kind }) => kind === 'power')) return;
-    this.addThing('power', { power: this.dice.pick(this.stage.powers ?? POWER_IDS), x: this.dice.between(-3.5, 3.5), y: 1.5, vy: 1.25 });
-  }
-
-  #offerMine(seconds) {
-    if (!this.stage.mines) return;
-    this.#mineDue -= seconds;
-    if (this.#mineDue > 0) return;
-    this.#mineDue = this.stage.mines;
-    if (this.things.filter(({ kind }) => kind === 'mine').length > 2) return;
-    const side = this.dice.chance(0.5) ? 1 : -1;
-    this.addThing('mine', { x: side * 4.2, y: this.dice.between(5, 13), vx: -side * 0.7 });
-  }
-
-  #runChallenge(seconds) {
-    if (this.challenge) {
-      this.challenge.step(seconds);
-      if (this.challenge.isOver) this.#endChallenge();
-      return;
-    }
-    if (this.score.inFever || (this.#nextChallenge -= seconds) > 0) return;
-    this.#nextChallenge = CHALLENGE_REST;
-    const fitting = fittingChallenges(this.stage.challenges ?? [], this).filter((id) => id !== this.#lastChallenge);
-    if (!fitting.length) return;
-    this.startChallenge(this.dice.pick(fitting));
-  }
-
-  startChallenge(id) {
-    this.challenge?.stop();
-    this.#lastChallenge = id;
-    this.tell('challenge', { id });
-    this.challenge = new Challenge(id, this, this.patience);
-  }
-
-  #endChallenge() {
-    const { isWon, reward, id } = this.challenge;
-    this.challenge = null;
-    if (!isWon) return this.tell('challenge-lost', { id });
-    this.addTime(CLOCK.challengeBonus);
-    if (!this.power) this.givePower(this.dice.pick(this.stage.powers ?? POWER_IDS));
-    this.tell('challenge-won', { id, points: this.score.add(reward) });
   }
 
   /** The last ring is about to fall: everybody holds their breath. */

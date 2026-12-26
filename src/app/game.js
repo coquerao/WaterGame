@@ -141,7 +141,7 @@ export class Game {
     const end = this.#show.frame(seconds, { tilt: this.#motion.lean, camera: this.#camera });
     if (this.#mode === 'play') this.#band.submerge(this.#show.round.drama * 0.55, 0.15);
     if (!end) return;
-    if (this.#mode === 'menu') { if (!this.#wash) this.#dream(this.#screen.tank.world); }
+    if (this.#mode === 'menu') { if (!this.#wash) this.#playAlone(this.#screen.tank.world); }
     else if (this.#mode === 'play') this.#finish(end);
     else if (this.#after && (this.#after.wait -= seconds) <= 0) {
       const { act } = this.#after;
@@ -229,10 +229,15 @@ export class Game {
     this.#mode = 'menu';
     this.#arcade = null;
     this.#screen.tank.fill(world);
-    const calm = { ...stagesIn(world.id)[1], isZen: true, mines: 0 }; // no clock and no surprises behind a menu
-    this.#show = new Show(calm, { ...this.#parts, coach: this.#save }, { isBot: true, isQuiet: true, skill: 0.4 });
+    this.#playAlone(world);
     this.#band.play('title');
     this.#band.intensity = 2;
+  }
+
+  /** The toy starts again behind the menus, whenever it is done. The page in front of it stays: somebody may be reading it. */
+  #playAlone(world) {
+    const calm = { ...stagesIn(world.id)[1], isZen: true, mines: 0 }; // no clock and no surprises behind a menu
+    this.#show = new Show(calm, { ...this.#parts, coach: this.#save }, { isBot: true, isQuiet: true, skill: 0.4 });
   }
 
   /** Back to the menus, without a wave: the tank stays, only the page changes. */

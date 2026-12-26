@@ -2,7 +2,8 @@
  * Listens to a round and turns every event into sound, light, words and shaking.
  * One entry per event; an event without an entry simply goes unnoticed.
  */
-import { BOSS_WORDS, CHALLENGE_WORDS, COMBO_WORDS, KNOCKS, NEAR_MISS, POWER_WORDS } from '../content/words.js';
+import { TARGET_CARDS } from '../content/trailers.js';
+import { BOSS_WORDS, CHALLENGE_WORDS, COMBO_WORDS, KNOCKS, NEAR_MISS, POWER_WORDS, WAVE_WORDS } from '../content/words.js';
 import { TAUNTS } from '../content/jokes.js';
 import { digits } from '../ui/dom.js';
 import { ringColor, rgb } from '../view/colors.js';
@@ -122,20 +123,18 @@ const EVENTS = {
   floor: (d) => d.sound('floor'),
   tip(d, { ring, peg }) { d.sound('tip'); d.sparks.burst({ x: ring.x, y: peg.tip, count: 4, color: WHITE, speed: 3, size: 0.1, life: 0.3 }); },
   'near-miss'(d, { peg }) { if (Math.random() < 0.55) { d.sound('nearMiss'); d.note(pick(NEAR_MISS), peg.x, peg.tip + 0.4, 'soft'); } },
-  bump(d, { bumper, ring, points }) {
+  bump(d, { bumper }) {
     d.sound('bump');
     d.jolt(0.16);
     d.buzz(10);
     d.splash(bumper.x, bumper.y, [1, 0.5, 0.75], 0.7);
     d.wave(bumper.x, bumper.y, 0.35);
-    if (points && ring) d.note(digits(points), bumper.x, bumper.y + 0.6, 'pink');
   },
-  sling(d, { ring, sling, points }) {
+  sling(d, { ring, sling }) {
     d.sound('sling');
     d.jolt(0.1);
     d.buzz(8);
     d.splash(sling.side * 4.3, ring.y, [1, 0.45, 0.55], 0.5);
-    if (points) d.note(digits(points), sling.side * 3.6, ring.y + 0.4, 'pink');
   },
   spin(d, { spinner }) { d.sound('spin', { speed: Math.abs(spinner.speed) }); d.sparks.burst({ x: spinner.x, y: spinner.y, count: 2, color: GOLD, kind: 'star', speed: 5, size: 0.22, life: 0.45 }); },
   letter(d, { letter, count, points }) {
@@ -144,7 +143,7 @@ const EVENTS = {
     d.buzz(12);
     d.splash(letter.x, letter.y, GOLD, 0.6);
   },
-  'jackpot-lit'(d, { worth }) { d.sound('jackpotLit'); d.confetti(0, 13, 24); d.say('Jackpot is lit!', { seconds: 1.4, isAside: true, line: `Land ANYTHING for ${digits(worth)}` }); d.music({ intensity: 3 }); },
+  'jackpot-lit'(d, { worth }) { d.sound('jackpotLit'); d.confetti(0, 13, 24); d.say('Jackpot is lit!', { seconds: 1.4, isAside: true, line: `Land one in the flashing target: ${digits(worth)}` }); d.music({ intensity: 3 }); },
   jackpot(d, { peg, points }) {
     d.sound('jackpot');
     d.stop(0.12);
@@ -177,6 +176,14 @@ const EVENTS = {
     d.confetti(peg.x, peg.tip, 24);
     d.note(`Full! +${digits(points)}`, peg.x, peg.tip + 1.4, 'gold');
   },
+  'wave-full'(d) { d.sound('waveFull'); d.wave(0, 7.5, 1.2); d.jolt(0.25); d.buzz([20, 30, 60]); },
+  /** The old targets sink, the new ones rise: say in five words what goes where. */
+  wave(d, { isLast, news, number, count }) {
+    d.sound('waveRise');
+    const [title, line] = news ? TARGET_CARDS[news.cup ?? 'peg'] : [pick(isLast ? WAVE_WORDS.last : WAVE_WORDS.more), `Wave ${number} of ${count}`];
+    d.say(title, { kind: 'blue', isAside: true, seconds: 1.5, line });
+    for (const x of [-3, 0, 3]) d.sparks.burst({ x, y: 1, count: 8, color: [1, 0.9, 0.6], kind: 'foam', speed: 5, size: 0.4, life: 0.7 });
+  },
   extra(d, { peg, points }) { d.sound('coin'); d.note(`Bonus! +${digits(points)}`, peg.x, peg.tip + 0.6, 'blue'); },
   knock(d, { ring, peg }) { d.sound('wall'); d.light(peg, 0.5); if (Math.random() < 0.4) d.note(pick(KNOCKS), peg.x, peg.tip + 0.8, 'soft'); d.sparks.burst({ x: ring.x, y: peg.tip, count: 4, color: WHITE, speed: 3, size: 0.1, life: 0.3 }); },
   'extra-gone'(d, { ring }) { d.sound('star'); d.sparks.burst({ x: ring.x, y: ring.y, count: 12, color: [GOLD, WHITE], kind: 'star', speed: 5, size: 0.26, life: 0.6 }); },
@@ -204,8 +211,8 @@ const EVENTS = {
     if (power === 'slow') d.music({ intensity: 1 });
   },
   'power-end': (d, { power }) => { d.sound('powerEnd'); if (power === 'slow') d.music({ intensity: 2 }); },
-  challenge(d, { id }) { d.sound('challenge'); d.say(CHALLENGE_WORDS[id].name, { kind: 'pink', line: CHALLENGE_WORDS[id].ask }); d.music({ intensity: 3 }); },
-  'challenge-won'(d, { points }) { d.sound('challengeWon'); d.confetti(0, 9, 60); d.jolt(0.35); d.say('Brilliant!', { line: `+${digits(points)} and 5 seconds` }); },
+  challenge(d, { id }) { d.sound('challenge'); d.say(CHALLENGE_WORDS[id].name, { kind: 'pink', isAside: true, line: CHALLENGE_WORDS[id].ask }); d.music({ intensity: 3 }); },
+  'challenge-won'(d, { points }) { d.sound('challengeWon'); d.confetti(0, 9, 60); d.jolt(0.35); d.say('Brilliant!', { isAside: true, line: `+${digits(points)} and 5 seconds` }); },
   'challenge-lost': (d) => { d.sound('challengeLost'); d.note('Too late!', 0, 11, 'soft'); },
   fever(d) {
     d.sound('fever');

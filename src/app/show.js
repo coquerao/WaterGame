@@ -7,11 +7,11 @@ import { pick } from './pick.js';
 
 const DRAMA_SLOWS = 0.66;      // how much slower time runs when the last ring falls
 
-const goalOf = ({ stage, boss, pegs, goal }) => {
+const goalOf = ({ stage, boss, pegs, waves }) => {
   if (boss) return BOSS_WORDS[boss.id].hint;
   if (stage.isZen) return 'Hook all ten rings';
   const kinds = new Set(pegs.map(({ takes }) => takes));
-  return kinds.size > 1 ? 'Fill every target!' : `Hook ${goal} ${TOSSED[pegs[0].takes]}`;
+  return kinds.size > 1 ? 'Fill both!' : `Hook ${waves.goal} ${TOSSED[pegs[0].takes]}`;
 };
 
 export class Show {

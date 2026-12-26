@@ -24,7 +24,7 @@ function shotsFor({ stage, world, round, isNewWorld }) {
   const kinds = new Map();
   for (const peg of round.pegs) kinds.set(peg.cup ?? 'peg', peg);
   const cards = [...kinds].map(([kind, peg]) => ({ words: TARGET_CARDS[kind], look: () => ({ x: peg.x, y: peg.tip }) })).sort((a, b) => (a.words === TARGET_CARDS.peg) - (b.words === TARGET_CARDS.peg));
-  const moving = round.pegs[(stage.pegs ?? []).findIndex(({ path }) => path)];
+  const moving = round.pegs.find((_, i) => (stage.waves[round.waves.index])[i]?.path);
   if (moving) cards.push({ words: DANGER_CARDS.moving, look: () => ({ x: moving.x, y: moving.tip }) });
   if (stage.mines) cards.push({ words: DANGER_CARDS.mines, look: () => round.things.find(({ kind }) => kind === 'mine') ?? { x: 2.5, y: 9 } });
   if (round.table.letters.length) cards.push({ words: DANGER_CARDS.table, look: () => ({ x: 0, y: round.table.letters[0].y }) });

@@ -3,7 +3,7 @@
  * It proves that every tank can be beaten, and it plays behind the title and in the demo video.
  */
 import { Dice } from './dice.js';
-import { BODY, RING, SHAPES, TANK } from './tuning.js';
+import { BODY, HOPS, RING, TANK } from './tuning.js';
 import { clamp } from './maths.js';
 import { floorAt } from './water.js';
 
@@ -30,7 +30,7 @@ export class Bot {
     if (this.#powerRest <= 0 && round.isPlaying) return 'power';
     if (this.#rest > 0) return null;
     this.#rest = THINK_EVERY + (1 - this.#skill) * this.#dice.between(0.1, 0.5);
-    const open = round.pegs.filter(({ isOpen }) => isOpen);
+    const open = round.pegs.filter(({ isDone, isHidden, isTravelling, isBoss, isOpen }) => (isBoss ? isOpen : !isDone && !isHidden && !isTravelling)); // a lid that is shut opens again
     if (!open.length) return null;
     const costs = [null, 'left', 'right'].map((choice) => ({ choice, cost: this.#imagine(round, open, choice) }));
     const { choice } = costs.reduce((best, plan) => (plan.cost < best.cost ? plan : best));
@@ -43,7 +43,7 @@ export class Bot {
       if (future.bellows[choice] < 0.5) return Infinity;
       future.pump(choice);
     }
-    const rings = freeRings.map(({ x, y, vx, vy, toss }) => ({ x, y, vx, vy, toss, cost: null }));
+    const rings = freeRings.map(({ x, y, vx, vy, toss, age, twist, shape, spin }) => ({ x, y, vx, vy, toss, age, twist, shape, spin, cost: null }));
     const blur = (1 - this.#skill) * 0.5;
     for (let t = 0; t < LOOK_AHEAD; t += BLINK) {
       future.step(BLINK);
@@ -56,17 +56,19 @@ export class Bot {
   #moveOn(ring, water, pegs, t, blur) {
     const flow = water.flowAt(ring.x, ring.y);
     const before = ring.y;
-    ring.vx += (flow.x - ring.vx) * BODY.drag * BLINK;
-    const { heavy = 1 } = SHAPES[ring.toss];
+    const { heavy, flutter, hop, curve } = ring.shape;
+    ring.age += BLINK;
+    ring.vx += ((flow.x - ring.vx) * BODY.drag + (ring.vy < 0 ? Math.cos(ring.age * 4.2 + ring.twist) * flutter : 0) - ring.spin * curve * Math.exp(-0.7 * t)) * BLINK;
+    if (hop && Math.floor(ring.age * HOPS) !== Math.floor((ring.age - BLINK) * HOPS)) { ring.vx += ring.twist * 2.4; ring.vy += 6.5; }
     ring.vy += (((flow.y - ring.vy) * BODY.drag) / Math.sqrt(heavy) - BODY.sink * heavy) * BLINK;
     ring.x = clamp(ring.x + ring.vx * BLINK, TANK.left + RING.reach, TANK.right - RING.reach);
     ring.y = clamp(ring.y + ring.vy * BLINK, floorAt(ring.x) + 0.2, TANK.top - 0.5);
     for (const peg of pegs) {
       if (peg.takes !== ring.toss) continue;
-      const tip = peg.tip + peg.vy * t;
-      if (before < tip || ring.y >= tip) continue;
-      const miss = Math.abs(ring.x - peg.x - peg.vx * Math.min(t, 0.8)) + this.#dice.between(0, blur);
-      if (miss < 0.75) ring.cost = miss * 1.6 + t * 0.35;
+      const { x, tip, isShut } = peg.foresee(t);
+      if (isShut || before < tip || ring.y >= tip) continue;
+      const miss = Math.abs(ring.x - x) + this.#dice.between(0, blur);
+      if (miss < 0.6) ring.cost = miss * 2.6 + t * 0.3;
     }
   }
 }

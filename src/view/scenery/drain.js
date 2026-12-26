@@ -1,4 +1,4 @@
-/** Slime Factory: pipes, slime and every ring that was ever lost. */
+/** Slime Factory: pipes, slime and puddles you should not step in. */
 import { ball, blob, glow, oval, shape, tubeLine, vinyl } from '../paint.js';
 import { shade } from '../colors.js';
 import { haze, hills, HIGH, pebbles, rounded, wash, weed } from './kit.js';
@@ -34,8 +34,7 @@ export function back(ctx, dice) {
   ball(ctx, 5, 13.2, 2.3, '#5c6f7a', { gloss: 0.2 }); ctx.fillStyle = '#04201f'; ctx.fill(oval(5, 13.2, 1.85));
   for (const x of [-0.45, 0.45]) { ctx.fillStyle = '#e8ff6b'; ctx.fill(oval(5 + x, 12.9, 0.17, 0.22)); ctx.fillStyle = '#04201f'; ctx.fill(oval(5 + x, 12.95, 0.07, 0.15)); } // somebody lives here
   hills(ctx, dice, '#2c6b4c', { y: 14.9, up: 0.7 });
-  const colors = ['#ff3b4e', '#ffc91f', '#2f9bff', '#35d15f', '#ff62b8'];
-  for (let i = 0; i < 30; i++) tubeLine(ctx, oval(dice(0, 10), dice(14.1, 15.3), 0.38, dice(0.12, 0.3), dice(-0.6, 0.6)), colors[i % 5], 0.13);
+  for (let i = 0; i < 9; i++) vinyl(ctx, oval(dice(0, 10), dice(14.4, 15.3), dice(0.5, 1), dice(0.12, 0.22)), '#5d9a3a', { x: 0, y: 14.2, w: 10, h: 1.2, gloss: 0.15 }); // puddles; nothing down here may look like something you can use
   haze(ctx, '#0f5a4a', 0.06);
 }
 

@@ -1,7 +1,7 @@
 /** Everybody who lives in your bath: one friend alive on the stage, and all the clubs below with the gaps that still hurt. */
-import { POKED } from '../content/jokes.js';
+import { HIRED, POKED } from '../content/jokes.js';
 import { drawCritter, drawMystery } from '../view/critters.js';
-import { button, h, refill } from './dom.js';
+import { button, h, refill, relabel } from './dom.js';
 import { hearts, helpOf, speech } from './prize-page.js';
 import { friendPicture, LiveFriend } from './sidekick.js';
 
@@ -34,26 +34,29 @@ export function gangPage({ clubs, count, rank, hired, coins, price, prize, on })
     spot.replaceChildren(live?.element ?? friendPicture(friend, { paint: drawMystery, pixels: 50 }), bubble.element);
     refill(card, h('strong', {}, isOwned ? friend.name : '???'), h('p', {}, isOwned ? friend.line : 'Still hiding in a capsule.'), isOwned && h('p', { class: 'help' }, hearts(level), ' ', helpOf(friend, level)));
     const isHired = friend.id === hired;
-    hireButton.querySelector('span').textContent = isHired ? 'Hired' : isOwned ? 'Hire' : 'Not yet';
-    hireButton.classList.toggle('off', !isOwned || isHired);
+    relabel(hireButton, isHired ? 'Hired!' : isOwned ? 'Hire me!' : 'Not yet', isHired ? 'check' : isOwned ? 'duck' : 'lock');
+    hireButton.classList.toggle('quiet', !isOwned);
   }
 
   function hire() {
     const { friend, isOwned } = all[picked];
-    if (!isOwned || friend.id === hired) return;
-    hired = friend.id;
-    on.hire(friend);
-    choose(picked);
-    live.puppet.play('cheer');
+    if (!isOwned) { on.sound('rattle'); bubble.say(pick(HIRED.unknown)); return; }
+    const isNews = friend.id !== hired;
+    if (isNews) { hired = friend.id; on.hire(friend); choose(picked); }
+    live.puppet.play(isNews ? 'cheer' : 'trick');
+    speak(pick(isNews ? HIRED.now : HIRED.already));
+  }
+
+  function speak(text) {
+    bubble.say(text);
+    on.voice(text, all[picked].friend);
   }
 
   function poke() {
     if (!live) return;
     const mood = live.puppet.poke();
-    const text = pick(POKED[mood]);
     on.sound(mood === 'enough' ? 'comboLost' : 'poke');
-    bubble.say(text);
-    on.voice(text, all[picked].friend);
+    speak(pick(POKED[mood]));
   }
   spot.addEventListener('pointerdown', poke);
 

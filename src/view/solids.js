@@ -24,7 +24,7 @@ export class Solids {
   }
 
   draw(round, uniforms, { seconds, beat, lit = new Map() }) {
-    for (const peg of round.pegs) this.#addPeg(peg, seconds, lit.get(peg) ?? 0);
+    for (const peg of round.targets) this.#addPeg(peg, seconds, lit.get(peg) ?? 0);
     for (const bumper of round.bumpers) this.#addBumper(bumper, round.seconds, beat);
     for (const ring of round.rings) this.#addRing(ring, round, seconds);
     const gl = this.#gl;

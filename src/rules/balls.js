@@ -1,9 +1,7 @@
 /** Everything that is not a ring: ducklings, coins, socks, bananas... It falls into a cup between its two rims, or bounces off one of them. How it swims is written in SHAPES (tuning.js). */
 import { clamp } from './maths.js';
 import { Swimmer } from './swimmer.js';
-import { BALL, CUP, PEG } from './tuning.js';
-
-const HOPS = 0.45;              // how often a frog jumps by itself, per second
+import { BALL, CUP, HOPS, PEG } from './tuning.js';
 
 export class Ball extends Swimmer {
   get reach() { return BALL.radius + 0.08; }
@@ -17,7 +15,7 @@ export class Ball extends Swimmer {
   }
 
   aim(targets, world) {
-    const near = (cup, more = 0) => Math.abs(this.x - cup.x) < cup.width + 0.55 + more && this.y > cup.tip - 0.25 && this.y < cup.tip + PEG.engageHeight + more;
+    const near = (cup, more = 0) => Math.abs(this.x - cup.x) < cup.width + 0.38 + more && this.y > cup.tip - 0.25 && this.y < cup.tip + PEG.engageHeight + more;
     if (this.aiming && (this.aiming.isHidden || !near(this.aiming, 0.25))) Object.assign(this, { aiming: null, touched: false });
     if (!this.aiming && this.vy < 0.5) this.aiming = targets.find((cup) => cup.takes === this.toss && !cup.isShut && this.y > cup.tip && near(cup)) ?? null;
     if (!this.aiming) this.#knock(targets, world);
@@ -26,7 +24,7 @@ export class Ball extends Swimmer {
   /** A lid that is shut for a moment is a lid: you bounce off it and may try again. (One that closes over your head waits for you.) */
   #knock(targets, { tell }) {
     if (this.vy > -0.5) return;
-    const cup = targets.find(({ takes, isShut, isDone, x, tip, width }) => takes === this.toss && isShut && !isDone && Math.abs(this.x - x) < width && this.y < tip + BALL.radius && this.y > tip - 0.2);
+    const cup = targets.find(({ takes, isShut, isTravelling, isDone, x, tip, width }) => takes === this.toss && isShut && !isTravelling && !isDone && Math.abs(this.x - x) < width && this.y < tip + BALL.radius && this.y > tip - 0.2);
     if (!cup) return;
     this.vy = 0;
     this.push(this.twist * 0.6, 4.6 + this.shape.bounce * 2);

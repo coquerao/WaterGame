@@ -31,7 +31,7 @@ export const JET = {
 
 /** What helps after losing the same tank again and again, per loss: more time, kinder targets, a weaker boss. */
 export const MERCY = { most: 4, time: 0.2, assist: 0.12, health: 0.1 };
-export const PEG = { thickness: 0.13, slot: 0.36, spare: 0.55, assist: 7, engageWidth: 1.15, engageHeight: 1.35 };
+export const PEG = { thickness: 0.13, slot: 0.36, spare: 0.55, assist: 5, engageWidth: 1, engageHeight: 1.35 };
 
 export const BALL = { radius: 0.42 };
 
@@ -55,13 +55,15 @@ export const SHAPES = {
   star: { bounce: 0.95, heavy: 0.95 },
 };
 
+export const HOPS = 0.45;       // how often a frog jumps by itself, per second
+
 export const CUP = { rim: 0.09, inside: 0.25 };
 
 export const BUMPER = { kick: 10.5, rest: 0.14 };
 
 /** Slingshots, spinners, letters and the jackpot: see table.js. */
 export const TABLE = {
-  jackpot: 5000, growBump: 250, growSpin: 50, seconds: 9, gift: 2,           // seconds it stays lit, and what it adds to the clock
+  jackpot: 5000, growBump: 250, growSpin: 50, seconds: 11, gift: 2,           // seconds it stays lit, and what it adds to the clock
   sling: 100, turn: 40, letter: 250, warmth: 0.004,
   kick: 9.5, letterReach: 0.55,
   spinnerWidth: 0.95, spin: 1.7, fastest: 26, spinSeconds: 0.9,
@@ -70,10 +72,10 @@ export const TABLE = {
 export const SCORE = {
   hook: 1000, match: 2, clean: 1.5, gold: 5, stack: 2500, bump: 50, fish: 400, honk: 350, extra: 500,
   comboSeconds: 7, mostCombo: 9,
-  feverHook: 0.105, feverBump: 0.011, feverSeconds: 13, feverRings: 4, feverBonus: 2,
+  feverHook: 0.105, feverBump: 0.011, feverSeconds: 10, feverRings: 3, feverBonus: 2,
 };
 
-export const CLOCK = { ready: 1.7, buzzer: 3.4, hookBonus: 1, minePenalty: 3, challengeBonus: 5 };
+export const CLOCK = { ready: 1.7, buzzer: 3.4, hookBonus: 1, minePenalty: 3, challengeBonus: 4, waveBonus: 3 };
 
 export const NUDGE = { push: 7, lift: 4, rest: 1.1 };
 

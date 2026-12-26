@@ -19,9 +19,9 @@ export const CHALLENGES = {
   },
   target: {
     seconds: 15, need: 1, reward: 6000,
-    fits: ({ boss, pegs }) => !boss && pegs.filter(({ isOpen }) => isOpen).length > 1,
+    fits: ({ boss, pegs }) => !boss && pegs.length > 1 && pegs.every(({ isDone, holds, rings }) => !isDone && holds - rings.length > 1),
     begin(round) {
-      const peg = round.dice.pick(round.pegs.filter(({ isOpen }) => isOpen));
+      const peg = round.dice.pick(round.pegs);
       peg.isMarked = true;
       return () => { peg.isMarked = false; };
     },

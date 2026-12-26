@@ -1,7 +1,7 @@
 /** Words that jump out: big ones in the middle, small ones where it happened. */
 import { h } from './dom.js';
 
-const MOST_SMALL = 12;
+const MOST_SMALL = 5;             // more words than that and nobody reads any
 
 const BIG = [
   { transform: 'translate(-50%, -50%) scale(.2) rotate(-9deg)', opacity: 0, easing: 'cubic-bezier(.2, 1.7, .4, 1)' },

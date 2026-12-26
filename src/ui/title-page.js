@@ -1,6 +1,7 @@
 /** The first thing you see: the logo in the water, with the toy playing by itself behind it. */
 import { GAME } from '../content/names.js';
 import { button, h, roundButton } from './dom.js';
+import { fitting } from './fit.js';
 import { icon } from './icons.js';
 
 /** The name in bouncing letters. */
@@ -21,7 +22,7 @@ export function titlePage({ next, onPlay, onLevels, onArcade, onClassic, onFrien
       h('nav', {}, play,
         h('div', { class: 'row' }, button('Levels', onLevels, { kind: 'blue', picture: 'map' }), button(best ? best : 'Arcade', onArcade, { kind: 'pink', picture: 'trophy' })),
         h('div', { class: 'row' }, button('Friends', onFriends, { kind: 'green', picture: 'duck' }), button('Cabinets', onToys, { kind: 'purple', picture: 'toy' })),
-        h('div', { class: 'row small-row' }, roundButton('The old toy: no clock', onClassic, 'ring'), h('span', { class: 'purse' }, icon('star', 'lit'), String(starCount), icon('coin', 'coin'), coins), roundButton('How to play', onLesson, 'help'), roundButton('Settings', onSettings, 'gear')))),
+        h('div', { class: 'row small-row' }, roundButton('The old toy: no clock', onClassic, 'ring'), fitting(h('span', { class: 'purse' }, icon('star', 'lit'), String(starCount), icon('coin', 'coin'), coins)), roundButton('How to play', onLesson, 'help'), roundButton('Settings', onSettings, 'gear')))),
     ok: onPlay, left: onPlay, right: onPlay,
   };
 }

@@ -43,11 +43,11 @@ function drawCount(stamps, target, seconds) {
 
 export function drawCups(stamps, sparks, round, seconds, lit) {
   const balls = round.rings.filter(({ toss, state }) => toss !== 'ring' && state !== 'gone');
-  const cups = round.pegs.filter(({ cup }) => cup);
+  const cups = round.targets.filter(({ cup }) => cup);
   const isInside = (ball) => ball.state === 'hooked' || ball.aiming;
   for (const cup of cups) drawCup(stamps, cup, seconds, lit.get(cup) ?? 0, 'back');
   for (const ball of balls) if (isInside(ball)) drawBall(stamps, ball, seconds);
   for (const cup of cups) drawCup(stamps, cup, seconds, lit.get(cup) ?? 0, 'front');
-  for (const target of round.pegs) if (!target.isBoss) drawCount(stamps, target, seconds);
+  for (const target of round.targets) if (!target.isBoss) drawCount(stamps, target, seconds);
   for (const ball of balls) if (!isInside(ball)) drawBall(stamps, ball, seconds);
 }

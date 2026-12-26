@@ -1,6 +1,6 @@
 /**
  * The pinball in the water: slingshots on the walls, spinners, letters that spell a word, and the jackpot.
- *   word       its letters hang at the top and light up when something swims past; all lit = the next thing you land wins the jackpot
+ *   word       its letters hang at the top and light up when something swims past; all lit = one target flashes, and landing there wins the jackpot
  *   slings     [height] on both walls, or { side, y } on one       spinners   { x, y }
  * Everything that rattles makes the jackpot grow. The water knows nothing about it.
  */
@@ -16,6 +16,7 @@ export class Table {
   jackpot = TABLE.jackpot;     // what it is worth now
   left = 0;                    // seconds it stays lit
   wins = 0;
+  prey = null;                 // the only target that pays it
   hitAt = -9;                  // when something lit up last; only for the eye
   #seconds = 0; #isAwake = false;
 
@@ -64,6 +65,7 @@ export class Table {
       if (Math.floor(spinner.angle / Math.PI) !== before) round.tell('spin', { spinner });
     }
     if (!this.isLit || !round.isPlaying) return;
+    if (this.prey.isDone) this.prey = this.#pickPrey(round) ?? this.prey; // full? then the other one
     this.left -= seconds;
     if (this.left > 0) return;
     this.#darken();
@@ -77,7 +79,7 @@ export class Table {
     if (name === 'sling') { event.sling.hitAt = this.#seconds; event.points = round.score.bump(TABLE.sling); }
     if (name === 'spin') { this.jackpot += TABLE.growSpin; event.points = round.score.bump(TABLE.turn, TABLE.warmth); }
     if (name === 'letter') this.#light(event, round);
-    if (name === 'scored' && this.isLit) this.#pay(event, round);
+    if (name === 'scored' && this.isLit && event.peg === this.prey) this.#pay(event, round);
   }
 
   #light(event, round) {
@@ -88,8 +90,15 @@ export class Table {
     event.count = this.letters.filter(({ isLit }) => isLit).length;
     event.points = round.score.bump(TABLE.letter, TABLE.warmth);
     if (event.count < this.letters.length) return;
+    this.prey = this.#pickPrey(round);
+    if (!this.prey) { this.#darken(); return; }
     this.left = TABLE.seconds;
-    round.tell('jackpot-lit', { worth: this.jackpot });
+    round.tell('jackpot-lit', { worth: this.jackpot, peg: this.prey });
+  }
+
+  #pickPrey({ pegs, dice }) {
+    const open = pegs.filter(({ isDone }) => !isDone);
+    return open.length ? dice.pick(open) : null;
   }
 
   /** The same number that stood on the glass, whatever the combo. */

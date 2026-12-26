@@ -14,7 +14,7 @@ export const TARGET_CARDS = {
 export const DANGER_CARDS = {
   mines: ['Urchins!', 'They pop everything. Keep away'],
   moving: ['They move!', 'Aim where it is going to be'],
-  table: ['Pinball!', 'Light the letters. Win the jackpot'],
+  table: ['Pinball!', 'Light the letters, hit the flashing target'],
   bumpers: ['Bumpers!', 'Boing is good. Boing is points'],
 };
 

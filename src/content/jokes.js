@@ -14,7 +14,7 @@ export const REMARKS = {
   power: ['Ooh, the expensive button.', 'I was told not to touch that.', 'SCIENCE!', 'Do it again! Do it again!'],
   pinball: ['DING DING DING! I love that sound.', 'Boing is my middle name.', 'My {nose} is still ringing.', 'More bells! MORE!'],
   jackpot: ['JACKPOT! We are rich! In points!', 'My {fluff}! MY {fluff}!', 'Somebody call a bank!'],
-  jackpotLit: ['It is LIT! IT IS LIT!', 'Drop something! ANYTHING!', 'Quick, before it remembers us!'],
+  jackpotLit: ['It is LIT! IT IS LIT!', 'The flashing one! THE FLASHING ONE!', 'Quick, before it remembers us!'],
   jackpotLost: ['It went to buy milk.', 'I blinked. Where did it go?', 'Bye, money.'],
   fever: ['EVERYBODY PANIC! IN A GOOD WAY!', 'WHY AM I SHOUTING?!', 'I CAN SEE MUSIC!'],
   challengeWon: ['I knew it. I bet against you.', 'Frame that!', 'Champion. Of a very small thing.'],
@@ -72,6 +72,12 @@ export const INSIDE = {
 };
 
 /** Poke somebody and find out. */
+/** What a friend says when you hire it, and when you press the button again. */
+export const HIRED = {
+  now: ['Mum! I got a job!', 'You will not regret this. Much.', 'I start in the next tank!', 'Do I get a tiny desk?', 'Paid in bubbles? Deal!'],
+  already: ['Already working. Look at me work!', 'Can I have a raise?', 'Is it lunch yet?', 'I polished a bubble, boss!', 'Employee of the month: me.', 'You hired me. No refunds.'],
+  unknown: ['Open prizes to find me!', 'Guess who! No, colder.', 'You cannot hire a shadow.'],
+};
 export const POKED = {
   fine: ['Hihi!', 'That tickles!', 'Again! Again!', 'Boop yourself!', 'I am full of water. Careful.', 'Hey! That is my good side!', 'Do my back, please.', 'Is this a massage?'],
   enough: ['THAT is it. I am telling mum.', 'I need a lawyer. And a towel.', 'No more. I am a professional.'],

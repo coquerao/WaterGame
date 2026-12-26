@@ -7,7 +7,8 @@ The name was chosen by the owner on 25 December 2026 (it was called Ringtide bef
 ## What the owner wants (always keep these true)
 - **Bring back the childhood toy**, and make it as exciting as a pinball machine: action, combos, multi-ring, bosses, sudden challenges, great music and sounds.
 - A button on the left, one on the right, and **the middle one for special powers**.
-- **Funny:** people should laugh a lot while they play. And **challenging:** nobody enjoys a game that is too easy.
+- **Funny:** people should laugh a lot while they play. And **challenging:** nobody enjoys a game that is too easy. On 26 December 2026 rings "gave themselves up" and there was
+  too much on the screen. So: **you win by aiming, never by mashing**, and **one look tells you what goes where**.
 - **Not only rings:** many shapes, and each one swims in its own way.
 - **Every win rewards the player** (coins, a medal, a prize capsule). Prizes are **alive, funny and worth collecting**: many animals, not only ducks.
 - Amazing graphics and physics. **Every change of scene is a smooth, beautiful transition**. The big water wave is only for starting a tank or going to the next one, never for menus.
@@ -32,7 +33,8 @@ The name was chosen by the owner on 25 December 2026 (it was called Ringtide bef
 - App icons: `NODE_PATH=$(npm root -g) node tools/icons/make.cjs` paints all ideas into `assets/icons/ideas`, with a name behind it that one becomes the icon
 - A push to `main` and to `gh-pages` updates https://coquerao.github.io/WaterGame/
 - Nine videos in `videos/` are filmed from the real game: `tools/film/README.md`. When the look or the rules change, film them again
-- After changing rules or tanks: `node tools/check/fuzz.mjs 100` (nothing may break), `node tools/check/balance.mjs 20` (a human should win 14 to 20 of 20, and all after three losses),
+- After changing rules or tanks: `node tools/check/fuzz.mjs 100` (nothing may break), `node tools/check/balance.mjs 20` and `node tools/check/tune.mjs 40` (which finds the right clock or boss health:
+  88% of first tries won in the first world down to 58% in the last, nearly all after two losses, and whoever only mashes the buttons under 20%),
   and `ONLY=career` of the walkthrough (the real game from the first visit to the last boss, in seconds)
 - After changing music: `python3 tools/check/listen.py` measures loudness, colour and load of every song
 - Balance, walkthrough and videos: skill `splashcade-check`
@@ -63,8 +65,13 @@ Adding behaviour means adding an entry to a table (`EVENTS`, `POWERS`, `CHALLENG
 - **The Bath Gang is the reason to come back:** 48 friends of nine species in eight clubs (`content/friends.js`). They are alive: `view/critters.js` draws a friend in any pose, `ui/puppet.js` acts
   (one trick per species, moods, poking), `ui/hatchery.js` is the capsule that talks back and cracks when you hit it. Twins become hearts, hearts make its help stronger (`rules/perks.js`), a full club pays.
   In saves they are still called `ducks` and `duck`.
-- **The pinball never touches the water** (`rules/table.js`, `view/table-view.js`): slingshots, spinners, and letters that spell a word. The whole word lights the jackpot for nine seconds, the next thing
-  that lands wins it, and it pays coins too. Everything that rattles makes it bigger. Every tank without a boss has a `table`; measure the balance after moving one.
+- **The pinball never touches the water** (`rules/table.js`, `view/table-view.js`): slingshots, spinners, and letters that spell a word. The whole word lights the jackpot for eleven seconds, the next thing
+  in the flashing target wins it, and it pays coins too. Everything that rattles makes it bigger. Every tank without a boss has a `table`, except the very first; measure the balance after moving one.
+- **Waves** (`rules/waves.js`): a tank is two or three waves of at most two targets and two kinds of things. A full wave sinks into the sand, the next one rises, leftovers change into what it needs.
+  `Round.pegs` are the targets of now, `Round.targets` also what is still sinking. Surprises (`rules/surprises.js`) come one at a time and never together with a new wave.
+- **What makes a game win itself** (measured): pairs of bumpers, slingshots beside a target in the middle, a strong pull (`PEG.assist`, `engageWidth`), many swimmers, three or more targets.
+- **Behind a menu the toy starts again and again** (`Game.#playAlone`): that may never touch the page in front.
+- **Words always fit** (`ui/fit.js`): button labels shrink to one line. Use `button()` and `relabel()`, never `textContent` on a button.
 - **Shapes:** a `Swimmer` is a `Ring` or a `Ball` (everything else). `SHAPES` in `rules/tuning.js` gives each its weight, bounce, curve, flutter or hop. Cups are in `rules/pegs.js`.
 - **Films in the game** (`app/lesson.js`, `app/trailer.js`) are real rounds played by the bot, with `camera.look` and `ui/film-card.js`. A tap always skips them.
 - **Repeatable:** the same seed and the same presses give the same round. Bots, tests and the video depend on it. No `Math.random` in the rules.

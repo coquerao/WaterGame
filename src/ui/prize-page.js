@@ -1,9 +1,10 @@
 /** The prize show: a capsule that talks back, cracks when you hit it, and lets somebody ridiculous out. The show itself is hatchery.js. */
-import { CAPSULE_WORDS, INSIDE, POKED } from '../content/jokes.js';
+import { CAPSULE_WORDS, HIRED, INSIDE, POKED } from '../content/jokes.js';
 import { SPECIES_WORDS } from '../content/friends.js';
 import { perkOf, MOST_HEARTS } from '../rules/perks.js';
 import { drawCritter, drawMystery } from '../view/critters.js';
-import { button, h, refill } from './dom.js';
+import { button, h, refill, relabel } from './dom.js';
+import { fitting } from './fit.js';
 import { Hatchery } from './hatchery.js';
 import { friendPicture } from './sidekick.js';
 
@@ -24,10 +25,10 @@ export function speech() {
 
 /**
  * @param prize what purse.js gives: { friend, quality, isNew, level, isLevelUp, coins, club, isClubFull }
- * @param members of the club: [{ friend, isOwned }] @param found "13 of 48"
+ * @param isHired it works for you already @param members of the club: [{ friend, isOwned }] @param found "13 of 48"
  * @param on { sound(name, options), voice(text, friend), open(rarity), next(), hire(friend) }
  */
-export function prizePage({ prize, members, found, nextLabel, on }) {
+export function prizePage({ prize, isHired, members, found, nextLabel, on }) {
   const { friend, quality, isNew, level, isLevelUp, coins, club, isClubFull } = prize;
   const bubble = speech();
   const title = h('h2', {}, CAPSULE_WORDS[quality].title);
@@ -64,16 +65,25 @@ export function prizePage({ prize, members, found, nextLabel, on }) {
     rays.hidden = false;
     on.sound('crack');
     on.open(friend.rarity);
+    const help = h('p', { class: 'help' });
     title.textContent = isNew ? 'New friend!' : isLevelUp ? 'Twins!' : 'You again?!';
     title.animate(SLAM, { duration: 380, easing: 'ease-out' });
     refill(words,
-      h('b', { class: `badge ${friend.rarity}` }, RARITY[friend.rarity]), h('strong', {}, friend.name),
+      h('b', { class: `badge ${friend.rarity}` }, RARITY[friend.rarity]), fitting(h('strong', {}, friend.name)),
       isNew ? h('p', {}, friend.line) : isLevelUp ? h('p', {}, hearts(level), ' One more heart!') : h('p', {}, `The house is full. Here are ${coins} coins.`),
-      h('p', { class: 'help' }, helpOf(friend, level)),
+      help,
       isNew && clubStrip(),
     );
     words.animate(POP, { duration: 420, delay: 180, easing: 'cubic-bezier(.2, 1.7, .4, 1)', fill: 'backwards' });
-    const hire = button('Hire me!', () => { on.hire(friend); hire.replaceChildren('Hired!'); hire.disabled = true; hatchery.puppets[0].play('cheer'); }, { kind: 'blue', picture: 'duck' });
+    const showJob = () => { help.textContent = `${isHired ? 'Works for you: ' : ''}${helpOf(friend, level)}`; help.classList.toggle('on-duty', isHired); };
+    const hire = button(isHired ? 'Hired!' : 'Hire me!', () => {
+      const isNews = !isHired;
+      isHired = true;
+      if (isNews) { on.hire(friend); relabel(hire, 'Hired!', 'check'); hire.classList.replace('blue', 'green'); showJob(); help.animate(SLAM, { duration: 320 }); }
+      hatchery.puppets[0].play(isNews ? 'cheer' : 'trick');
+      speak(pick(isNews ? HIRED.now : HIRED.already));
+    }, { kind: isHired ? 'green' : 'blue', picture: isHired ? 'check' : 'duck' });
+    showJob();
     nav.replaceChildren(h('div', { class: 'row' }, button(nextLabel, on.next, { kind: 'main', picture: 'play' }), hire));
     setTimeout(() => { if (element.isConnected && !element.inert && bubble.element.hidden) speak(isNew ? friend.says : pick(INSIDE.twin)); }, 1500);
     if (isClubFull) setTimeout(() => { if (element.isConnected && !element.inert) { title.textContent = 'Club complete!'; title.animate(SLAM, { duration: 380 }); on.sound('legendary'); on.open('legendary'); } }, 2300);
