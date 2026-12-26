@@ -20,9 +20,9 @@ export const DANGER_CARDS = {
 /** What you toss into what, for "Hook 8 ducklings". */
 export const TOSSED = { ring: 'rings', duckling: 'ducklings', mirrorball: 'mirror balls', coin: 'coins', frog: 'frogs', pearl: 'pearls', sock: 'socks', bowling: 'bowling balls', banana: 'bananas', star: 'stars' };
 
-/** The first lesson: a few seconds, because the best teacher is the button. `finger` points at a button; `hold` shows a blast; `power` lies ready. */
+/** The first lesson: a few seconds, because the best teacher is the button. `finger` points at a button; `power` lies ready. */
 export const LESSON = [
-  { seconds: 2.6, title: 'TAP!', line: 'Fire! Fast taps, fast fire', finger: 'both', says: 'Left button, left cannon. Even I got that.' },
-  { seconds: 3, title: 'HOLD...', line: '...and let go for a MEGA BLAST', finger: 'both', hold: true, says: 'Wait for it... wait for it...' },
-  { seconds: 2.8, title: 'GO!', line: 'Shoot everything. Fill every target', finger: 'power', says: 'Middle button: magic. Press it!', power: 'thunder' },
+  { seconds: 3, title: 'TAP!', line: 'A button squirts. The water does the rest', finger: 'both', says: 'Left button, left jet. Even I got that.' },
+  { seconds: 3.4, title: 'DROP!', line: 'Let rings fall onto the pegs', finger: null, says: 'Same colour as the peg? Double points!' },
+  { seconds: 3, title: 'GO!', line: 'Middle button: magic', finger: 'power', says: 'The shiny one. Press it. PRESS IT!', power: 'magnet' },
 ];

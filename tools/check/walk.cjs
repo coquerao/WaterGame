@@ -29,16 +29,16 @@ const tap = (page, name) => page.getByRole('button', { name }).first().click({ f
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('splashcade') ?? '{}'));
 const turnTo = async (page, cabinet) => { for (let i = 0; i < 20 && !(await page.locator('.toy-name').last().innerText()).includes(cabinet); i++) { await tap(page, 'Next cabinet'); await page.waitForTimeout(700); } };
 const picture = async (page, name) => { if (OUT) await page.screenshot({ path: join(OUT, `${name}.png`) }); };
-const wonUpTo = (count, ids) => ({ results: Object.fromEntries(ids.slice(0, count).map((id) => [id, { stars: { won: true, combo: true, quick: false }, points: 1000 }])), coached: ['pump', 'power', 'hold'] });
+const wonUpTo = (count, ids) => ({ results: Object.fromEntries(ids.slice(0, count).map((id) => [id, { stars: { won: true, combo: true, quick: false }, points: 1000 }])), coached: ['pump', 'power'] });
 
 const STEPS = {
   async 'a new player gets a lesson, is coached, can pause, change settings and leave'(browser) {
     const page = await visit(browser);
     await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
     await tap(page, 'Play');
-    for (const title of ['TAP!', 'HOLD...', 'GO!']) {
+    for (const title of ['TAP!', 'DROP!', 'GO!']) {
       await page.locator('.film-card strong', { hasText: title }).waitFor();
-      if (title === 'HOLD...') await picture(page, '00-lesson');
+      if (title === 'DROP!') await picture(page, '00-lesson');
       await page.keyboard.press('ArrowLeft');
     }
     await page.getByText('Tap a button').waitFor();
@@ -62,25 +62,6 @@ const STEPS = {
     await page.keyboard.press('p');
     await tap(page, 'Leave');
     await page.getByRole('heading', { name: 'Splashcade' }).waitFor();
-    await page.context().close();
-  },
-
-  async 'holding a button blasts, and a button never sticks, not even through a pause'(browser) {
-    const page = await visit(browser, { path: '?stage=bathtub-2&seed=3' });
-    await page.locator('.lid').waitFor();
-    await page.waitForTimeout(1500);
-    await page.getByText('land a ring').or(page.getByText('Tap a button')).first().waitFor();
-    for (const key of ['ArrowLeft', 'ArrowRight']) await page.keyboard.press(key);
-    await page.keyboard.down('ArrowLeft');
-    await page.waitForTimeout(900);
-    await picture(page, '01-held');
-    await page.keyboard.press('p');
-    await page.getByRole('heading', { name: 'Paused' }).waitFor();
-    await page.keyboard.up('ArrowLeft');
-    await page.keyboard.press('p');
-    await page.waitForTimeout(150);
-    await picture(page, '01-blast');
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem('splashcade') ?? '{}').coached?.includes('hold'));
     await page.context().close();
   },
 

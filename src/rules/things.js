@@ -1,9 +1,8 @@
 /**
  * Whatever drifts through the tank besides rings. To add one, add an entry:
  *   radius, seconds (how long it stays), swim(thing, seconds, round), touch(thing, ring, round) -> true = it is used up
- *   shot(thing, strength, round) -> true = it is used up: the water itself hit it; without `shot` the water does not care
  */
-import { BLAST, SCORE, SHOT, TANK } from './tuning.js';
+import { SCORE, TANK } from './tuning.js';
 import { wave } from './maths.js';
 import { RING } from './tuning.js';
 
@@ -12,84 +11,7 @@ const drift = (thing, seconds) => {
   thing.y += thing.vy * seconds;
 };
 
-const takePower = (thing, round) => {
-  round.givePower(thing.power);
-  round.tell('power-got', { thing, power: thing.power });
-  return true;
-};
-
-/** Takes a few hits. @returns whether that was the last one */
-const crack = (thing, strength, round) => {
-  thing.hits = (thing.hits ?? 0) + strength;
-  if (thing.hits >= thing.tough) return true;
-  thing.vy += 2.5;
-  round.tell('crack', { thing });
-  return false;
-};
-
-function tickle(thing, _, round) {
-  round.tell('fish', { thing, points: round.score.bump(SCORE.fish) });
-  return true;
-}
-
-function honk(thing, _, round) {
-  if (thing.dizzy) return false;
-  thing.dizzy = 1.1;
-  round.tell('honk', { thing, points: round.score.bump(SCORE.honk) });
-  return false;
-}
-
-const pop = (thing, round) => {
-  round.gallery.pop(thing);
-  return true;
-};
-
 const KINDS = {
-  // --- the shooting gallery
-
-  /** Small, round and fearless: one shot and it pops. */
-  jelly: {
-    radius: 0.6, seconds: 12,
-    swim(thing, seconds) {
-      drift(thing, seconds);
-      if (thing.snake) thing.y += Math.cos(thing.age * 3.4 + thing.x * 0.5) * thing.snake * seconds;
-    },
-    touch: (thing, _, round) => pop(thing, round),
-    shot: (thing, _, round) => pop(thing, round),
-  },
-  /** Every hit blows him up a bit more. Then: boom, and everything around him pops too. */
-  puffer: {
-    radius: 0.7, seconds: 14,
-    swim(thing, seconds) {
-      drift(thing, seconds);
-      thing.vy *= Math.exp(-3 * seconds);
-      thing.radius = 0.7 + (thing.hits ?? 0) * 0.16;
-    },
-    touch: () => false,
-    shot(thing, strength, round) {
-      if (!crack(thing, strength, round)) return false;
-      round.gallery.explode(thing);
-      return true;
-    },
-  },
-  /** A chest on two balloons. Inside: golden things. */
-  chest: {
-    radius: 0.85, seconds: 14,
-    swim(thing, seconds) {
-      drift(thing, seconds);
-      thing.vy *= Math.exp(-3 * seconds);
-      thing.y += Math.cos(thing.age * 2) * 0.5 * seconds;
-    },
-    touch: () => false,
-    shot(thing, strength, round) {
-      if (!crack(thing, strength, round)) return false;
-      round.gallery.openChest(thing);
-      return true;
-    },
-  },
-
-  // --- what else swims about
-
   /** A bubble with a power inside. */
   power: {
     radius: 0.62, seconds: 13,
@@ -97,8 +19,11 @@ const KINDS = {
       thing.x += Math.cos(thing.age * 1.3 + thing.phase) * 0.8 * seconds;
       thing.y += thing.vy * seconds;
     },
-    touch: (thing, _, round) => takePower(thing, round),
-    shot: (thing, _, round) => takePower(thing, round),
+    touch(thing, _, round) {
+      round.givePower(thing.power);
+      round.tell('power-got', { thing, power: thing.power });
+      return true;
+    },
   },
   /** A sea urchin: it pops rings. */
   mine: {
@@ -114,10 +39,6 @@ const KINDS = {
       round.tell('mine', { thing, ring });
       return true;
     },
-    shot(thing, _, round) {
-      round.tell('mine-burst', { thing, points: round.score.bump(SCORE.mine) });
-      return true;
-    },
   },
   fish: {
     radius: 0.55, seconds: 9,
@@ -125,8 +46,11 @@ const KINDS = {
       drift(thing, seconds);
       thing.y += wave(thing.age, 1.6, thing.phase) * 0.7 * seconds;
     },
-    touch: tickle,
-    shot: tickle,
+    touch(thing, _, round) {
+      const points = round.score.bump(SCORE.fish);
+      round.tell('fish', { thing, points });
+      return true;
+    },
   },
   /** Ducks in a row. They do not go away when hit; they honk and tumble. */
   parade: {
@@ -136,8 +60,12 @@ const KINDS = {
       thing.y += wave(thing.age, 1.1, thing.x * 0.12) * 0.6 * seconds;
       thing.dizzy = Math.max(0, (thing.dizzy ?? 0) - seconds);
     },
-    touch: honk,
-    shot: honk,
+    touch(thing, _, round) {
+      if (thing.dizzy) return false;
+      thing.dizzy = 1.1;
+      round.tell('honk', { thing, points: round.score.bump(SCORE.honk) });
+      return false;
+    },
   },
   /** The duck's soap bubble: it carries a ring away for a moment. */
   trap: {
@@ -180,11 +108,9 @@ export const makeThing = (kind, { x, y, vx = 0, vy = 0, ...more }) => ({ id: nex
 
 /** @returns whether it is still there */
 export function stepThing(thing, seconds, round) {
-  const { swim, touch, shot, seconds: life, isOver = () => false, end = () => {} } = KINDS[thing.kind];
+  const { swim, touch, seconds: life, isOver = () => false, end = () => {} } = KINDS[thing.kind];
   thing.age += seconds;
   swim(thing, seconds, round);
-  if (thing.isGone) return false; // somebody next to it exploded
-  if (shot && isNewShot(thing, round.water) && shot(thing, thing.isBlasted ? BLAST.seenBy : 1, round)) return false;
   for (const ring of round.rings) {
     if (!ring.isFree || Math.hypot(ring.x - thing.x, ring.y - thing.y) > thing.radius + RING.radius * 0.8) continue;
     if (touch(thing, ring, round)) return false;
@@ -197,15 +123,4 @@ export function stepThing(thing, seconds, round) {
   return !gone;
 }
 
-/** Every puff hits a thing only once. */
-export function isNewShot(target, water, x = target.x, y = target.y) {
-  if (Math.abs(x) > TANK.right) return false;
-  const { puff, speed } = water.hitAt(x, y);
-  if (speed < SHOT.least || target.lastPuff === puff.id) return false;
-  target.lastPuff = puff.id;
-  target.isBlasted = puff.isBlast;
-  return true;
-}
-
-export const canBeShot = ({ kind }) => Boolean(KINDS[kind].shot);
 export const THING_KINDS = Object.keys(KINDS);

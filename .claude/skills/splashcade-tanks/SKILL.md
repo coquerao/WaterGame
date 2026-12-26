@@ -32,5 +32,5 @@ One entry in `CHALLENGES`, `POWERS` or `KINDS`, its words in `content/words.js`,
 `npm test` tells what you forgot. A power must clean up after itself (`end`).
 
 ## Check
-`node tools/check/balance.mjs` (clocks are tight on purpose: about 1.4 times what the human needs in the first world, 1.15 in the last) lets a sharp, a casual, a human (sees no future, `players.js`) and a random player try every tank. Wanted: human wins 14 to 20 of 20 and all of them after three losses, sharp and casual win at least 7 of 10,
+`node tools/check/balance.mjs` lets a sharp, a casual, a human (sees no future, `players.js`) and a random player try every tank. Wanted: human wins 14 to 20 of 20 and all of them after three losses, sharp and casual win at least 7 of 10,
 random at most 5 of 10 and never quickly (the first boss may be kinder). The owner wants it challenging: when in doubt, shorten the clock. Watch it: `?stage=<id>&watch&seed=3`.

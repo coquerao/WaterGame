@@ -4,16 +4,12 @@ import { REMARKS } from '../content/jokes.js';
 const REST = 6.5;              // seconds of silence between two remarks
 const IDLE = 7;
 const DRY = 13;
-const MASH = { presses: 17, seconds: 2 };
+const MASH = { presses: 9, seconds: 2 };
 
 /** event -> { about, chance, urgent }: urgent remarks may interrupt */
 const HEARS = {
   go: (_, round) => ({ about: round.boss ? 'boss' : 'start', chance: 0.9, urgent: true }),
   scored: ({ combo }) => (combo > 3 ? { about: 'combo', chance: 0.5 } : { about: 'hook', chance: 0.3 }),
-  blast: ({ charge }) => (charge === 1 ? { about: 'blast', chance: 0.25 } : null),
-  burst: () => ({ about: 'burst', chance: 0.5 }),
-  treasure: () => ({ about: 'treasure', chance: 0.6 }),
-  shot: ({ chain }) => (chain === 8 ? { about: 'chain', chance: 0.8 } : null),
   extra: () => ({ about: 'extra', chance: 0.5 }),
   'combo-lost': () => ({ about: 'comboLost', chance: 0.4 }),
   'near-miss': () => ({ about: 'miss', chance: 0.25 }),

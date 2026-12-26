@@ -8,7 +8,6 @@ import { TANK_VIEW } from './layout.js';
 import { paintBack, paintFront } from './scenery/index.js';
 import { PLANTS, WATER } from './shaders/water.js';
 import { drawCups } from './cups-view.js';
-import { Jets } from './jets.js';
 import { drawFaces, FACE_PARTS } from './faces.js';
 import { Solids } from './solids.js';
 import { Sparks } from './sparks.js';
@@ -23,14 +22,13 @@ const BRIGHT_WORLD = [0, 0, 1, 0];
 
 export class TankView {
   sparks;
-  #gl; #jets; #water; #plants; #solids; #stamps; #back = null; #front = null; #world; #dark = 0; #angry = 0; #fever = 0; #lit = new Map(); #sway = 0; #wild = 0;
+  #gl; #water; #plants; #solids; #stamps; #back = null; #front = null; #world; #dark = 0; #angry = 0; #fever = 0; #lit = new Map(); #sway = 0; #wild = 0;
 
   constructor(gl) {
     this.#gl = gl;
     this.#water = new Program(gl, COVER, WATER);
     this.#plants = new Program(gl, COVER, PLANTS);
     this.#solids = new Solids(gl);
-    this.#jets = new Jets(gl);
     this.sparks = new Sparks(gl);
     const atlas = new Atlas();
     atlas.addAll(THING_PARTS);
@@ -74,11 +72,10 @@ export class TankView {
     this.#fever = approach(this.#fever, round.score.inFever ? 1 : 0, 4, seconds);
     this.#wild = approach(this.#wild, round.score.inFever ? 1 : Math.min(1, round.score.combo / 6), 2.5, seconds);
     this.#sway = approach(this.#sway, round.water.sway, 4, seconds);
-    this.#jets.step(seconds, round);
     this.sparks.step(seconds, round.water);
   }
 
-  draw(layer, round, { seconds, beat, tilt, buttons }) {
+  draw(layer, round, { seconds, beat, tilt }) {
     const gl = this.#gl;
     const { water, light } = this.#world;
     const [top, middle, bottom] = water.map(rgb);
@@ -100,10 +97,6 @@ export class TankView {
     this.#stamps.draw(all);
     this.sparks.drawFlashes(all);
     if (round.boss) drawBoss(this.#stamps, round.boss, round.rings);
-    this.#stamps.draw(all);
-    this.#jets.drawCannons(this.#stamps, seconds % 600, buttons);
-    this.#stamps.draw(all);
-    this.#jets.draw({ ...all, uLeft: buttons[0], uRight: buttons[1] }, round);
     this.#stamps.draw(all);
     this.#solids.draw(round, all, { seconds, beat, lit: this.#lit });
     drawFaces(this.#stamps, round, seconds);

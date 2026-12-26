@@ -5,8 +5,6 @@ import { TOSSED } from '../content/trailers.js';
 import { BOSS_WORDS, COACH, HELP_LINES } from '../content/words.js';
 import { pick } from './pick.js';
 
-const SHOWS_OFF = 6;           // every so many shots the bot holds the button for a big one
-const HOLDS = 0.7;
 const DRAMA_SLOWS = 0.66;      // how much slower time runs when the last ring falls
 
 const goalOf = ({ stage, boss, pegs, goal }) => {
@@ -18,7 +16,7 @@ const goalOf = ({ stage, boss, pegs, goal }) => {
 
 export class Show {
   round;
-  #director; #hud; #callouts; #coach; #bot = null; #botShots = 0; #botHolds = null; #basePoints; #pumped = new Set(); #hint;
+  #director; #hud; #callouts; #coach; #bot = null; #basePoints; #pumped = new Set(); #hint;
 
   /**
    * @param options { seed, seconds, most, help, isBot, isQuiet, basePoints }
@@ -43,14 +41,9 @@ export class Show {
     if (name === 'power') {
       if (this.round.usePower()) this.#coach.coach('power');
     } else {
-      if (this.#bot) this.round.pump(name); else this.round.press(name);
+      this.round.pump(name);
       this.#pumped.add(name);
     }
-  }
-
-  release(name) {
-    if (Math.max(this.round.charge.left, this.round.charge.right) > 0.5) this.#coach.coach('hold');
-    this.round.release(name);
   }
 
   slap(side) { this.round.nudge(side); }
@@ -78,16 +71,8 @@ export class Show {
   get points() { return this.#basePoints + this.round.score.points; }
 
   #playBot(seconds) {
-    if (this.#botHolds) {
-      if ((this.#botHolds.left -= seconds) > 0) return;
-      this.round.release(this.#botHolds.name);
-      this.#botHolds = null;
-    }
     const choice = this.#bot.decide(this.round, seconds);
-    if (choice && choice !== 'power' && ++this.#botShots % SHOWS_OFF === 0) {
-      this.round.press(choice);
-      this.#botHolds = { name: choice, left: HOLDS };
-    } else if (choice) this.press(choice);
+    if (choice) this.press(choice);
   }
 
   /** One hint at a time, and never again once it was understood. */
@@ -99,7 +84,6 @@ export class Show {
       else if (!round.score.hooks) hint = ['hook', null];
       else this.#coach.coach('pump');
     } else if (round.power && !this.#coach.wasCoached('power')) hint = ['power', 'power'];
-    else if (!this.#coach.wasCoached('hold')) hint = ['hold', 'both'];
     if (round.isOver) hint = null;
     const key = hint?.join() ?? '';
     if (key === this.#hint) return;

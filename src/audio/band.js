@@ -17,7 +17,7 @@ const DUCKED = new Set(['pad', 'comp', 'arp', 'bass', 'hits', 'sweep']);
 const DRIVE = { guitar: 5, solo: 6 };
 const LOUD = { drums: 1, bass: 0.6, lead: 1.05, second: 0.75, solo: 0.8, guitar: 0.5, hits: 0.8, comp: 0.8, riff: 0.95, arp: 0.85, pad: 1.1 };
 const ROOM = { pad: 0.35, arp: 0.3, lead: 0.24, second: 0.24, comp: 0.14, bass: 0.02, drums: 0.07, guitar: 0.13, solo: 0.28, riff: 0.12, hits: 0.2 };
-const HUGE = { blast: 0.3, boom: 0.4, thunder: 0.45, bossDown: 0.9, impact: 0.5, bossAngry: 0.6 }; // the band steps back for these, in seconds
+const HUGE = { boom: 0.4, thunder: 0.45, bossDown: 0.9, impact: 0.5, bossAngry: 0.6 }; // the band steps back for these, in seconds
 const AT_ONCE = 0.03;                             // the same sound twice within this time is only noise
 
 export class Band {

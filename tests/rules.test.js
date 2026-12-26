@@ -10,7 +10,7 @@ import { Ring } from '../src/rules/rings.js';
 import { Round } from '../src/rules/round.js';
 import { Score } from '../src/rules/score.js';
 import { bestStars, countStars, isOpen, starsOf } from '../src/rules/stars.js';
-import { CLOCK, JET, SCORE, STEP, TANK } from '../src/rules/tuning.js';
+import { CLOCK, SCORE, STEP, TANK } from '../src/rules/tuning.js';
 import { floorAt, Water } from '../src/rules/water.js';
 
 const EMPTY = { seconds: 60, rings: 1, colors: ['red'], pegs: [{ x: 0, y: 5, holds: 3, color: 'red' }] };
@@ -40,7 +40,7 @@ test('a full puff throws a ring high, a hurried one does not', () => {
 test('the bellows need a moment to fill', () => {
   const water = new Water();
   assert.equal(water.pump('left'), 1);
-  assert.equal(water.pump('left'), JET.weakest);
+  assert.ok(water.pump('left') < 0.3);
   water.step(1);
   assert.equal(water.bellows.left, 1);
 });
@@ -134,7 +134,7 @@ test('when time is up, a ring in the air still counts', () => {
   round.advance(0.6);
   assert.equal(round.phase, 'buzzer');
   round.addRing({ x: 0, y: round.pegs[0].tip + 0.6, color: 'red' });
-  round.advance(0.35);
+  round.advance(1);
   assert.equal(round.phase, 'play');
   assert.ok(round.takeEvents().some(({ name }) => name === 'saved'));
 });

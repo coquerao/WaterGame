@@ -10,10 +10,7 @@ import { makeTarget } from './pegs.js';
 import { POWERS, POWER_IDS } from './powers.js';
 import { Ring } from './rings.js';
 import { Score } from './score.js';
-import { keepApart } from './crowd.js';
-import { Gallery } from './gallery.js';
 import { makeThing, stepThing } from './things.js';
-import { Triggers } from './triggers.js';
 import { CLOCK, DAMAGE, MERCY, NUDGE, SCORE, STEP, TANK } from './tuning.js';
 import { Water } from './water.js';
 import { clamp } from './maths.js';
@@ -25,6 +22,7 @@ const FIRST_CHALLENGE = 12;
 const CHALLENGE_REST = 13;
 const FIRST_POWER = 8;
 const POWER_REST = [11, 17];
+const PERSONAL_SPACE = 0.95;
 const DRAMA_HEIGHT = 1.3;
 
 export class Round {
@@ -38,8 +36,6 @@ export class Round {
   isSwapped = false;           // changed by a challenge: left is right
   power = null; active = null; // the power in the middle button, and the one at work { id, left, seconds }
   challenge = null;
-  triggers = new Triggers(this);
-  gallery = new Gallery(this);
   drama = 0;                   // 0..1: how close the ring is that decides everything
   #events = []; #everyStep = new Set(); #time = 0; #phaseLeft = CLOCK.ready;
   #ringsDue = []; #nextChallenge = FIRST_CHALLENGE; #nextPower = FIRST_POWER; #lastChallenge = null; #nudgeRest = 0; #mineDue = 4;
@@ -58,7 +54,7 @@ export class Round {
     this.goal = this.pegs.reduce((sum, peg) => sum + (peg.isBoss ? 0 : peg.holds), 0);
     this.clock = seconds + this.gift;
     this.fullClock = most + this.gift;
-    for (let i = 0; i < stage.rings; i++) this.#startRing(i);
+    for (let i = 0; i < stage.rings; i++) this.#ringsDue.push(0.15 + i * 0.16);
   }
 
   get isZen() { return Boolean(this.stage.isZen); }
@@ -75,11 +71,6 @@ export class Round {
     const power = this.water.pump(side);
     this.tell('pump', { side, power });
   }
-
-  press(button) { this.triggers.press(button); }
-  release(button) { this.triggers.release(button); }
-  /** 0..1: how much each side holds back. */
-  get charge() { return this.triggers.charge; }
 
   /** Which jet a button really moves. */
   sideOf(button) { return this.isSwapped ? { left: 'right', right: 'left' }[button] : button; }
@@ -130,17 +121,13 @@ export class Round {
     this.seconds += seconds;
     this.#nudgeRest -= realSeconds;
     this.water.step(realSeconds);
-    this.triggers.step(realSeconds);
     for (const act of this.#everyStep) act(this.seconds, seconds);
     this.#keepTime(realSeconds);
     this.#dropRings(seconds);
     for (const peg of this.pegs) if (!peg.isBoss) peg.step(seconds);
     this.boss?.step(seconds, this);
     this.#moveRings(seconds);
-    this.gallery.step(seconds);
-    const before = this.things;
-    const left = before.filter((thing) => stepThing(thing, seconds, this));
-    this.things = [...left, ...this.things.filter((thing) => !before.includes(thing))]; // a boss or a chest may have added some meanwhile
+    this.things = this.things.filter((thing) => stepThing(thing, seconds, this));
     this.rings = this.rings.filter(({ state }) => state !== 'gone');
     if (this.phase === 'play') this.#surprise(seconds);
     this.#runPower(realSeconds);
@@ -177,7 +164,6 @@ export class Round {
 
   #finish(phase) {
     this.phase = phase;
-    this.triggers.clear();
     this.challenge?.stop();
     this.challenge = null;
     this.#endPower();
@@ -199,13 +185,6 @@ export class Round {
     this.rings.push(ring);
     this.tell('ring-in', { ring });
     return ring;
-  }
-
-  /** Some are there from the first moment, near the sides, so no ring falls on a peg by itself. */
-  #startRing(i) {
-    const side = i % 2 ? 1 : -1;
-    if (i < 4) this.addRing({ x: side * this.dice.between(3.4, 4.2), y: this.dice.between(1, 8) });
-    else this.#ringsDue.push((i - 3) * 0.16);
   }
 
   popRing(ring) {
@@ -456,4 +435,19 @@ export class Round {
     this.drama = clamp(this.drama + (isClose ? 5 : -3) * seconds);
     if (!before && this.drama) this.tell('drama');
   }
+}
+
+/** Rings are slippery: they push each other away softly. */
+function keepApart(rings, seconds) {
+  rings.forEach((a, i) => {
+    for (const b of rings.slice(i + 1)) {
+      const dx = b.x - a.x;
+      const dy = (b.y - a.y) * 1.6;
+      const distance = Math.hypot(dx, dy) || 0.01;
+      if (distance >= PERSONAL_SPACE) continue;
+      const push = (PERSONAL_SPACE - distance) * 30 * seconds;
+      a.push((-dx / distance) * push, (-dy / distance) * push * 0.6);
+      b.push((dx / distance) * push, (dy / distance) * push * 0.6);
+    }
+  });
 }

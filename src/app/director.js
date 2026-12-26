@@ -2,7 +2,7 @@
  * Listens to a round and turns every event into sound, light, words and shaking.
  * One entry per event; an event without an entry simply goes unnoticed.
  */
-import { BLAST_WORDS, BOSS_WORDS, CHAIN_WORDS, CHALLENGE_WORDS, COMBO_WORDS, KNOCKS, NEAR_MISS, POWER_WORDS } from '../content/words.js';
+import { BOSS_WORDS, CHALLENGE_WORDS, COMBO_WORDS, KNOCKS, NEAR_MISS, POWER_WORDS } from '../content/words.js';
 import { TAUNTS } from '../content/jokes.js';
 import { digits } from '../ui/dom.js';
 import { ringColor, rgb } from '../view/colors.js';
@@ -70,8 +70,6 @@ export class Director {
   light(peg, strength) { this.#screen.tank.light(peg, strength); }
   stop(seconds) { if (!this.#isQuiet) this.freeze = Math.max(this.freeze, seconds); }
   wave(x, y, strength) { this.#camera.wave(x, y, strength); }
-  /** The whole picture jumps, as if the toy had a recoil. */
-  kick(x, y) { if (!this.#isQuiet) this.#camera.kick(x, y); }
   jolt(strength) { if (!this.#isQuiet) this.#camera.jolt(strength); }
   blink(strength) { if (!this.#isQuiet) this.#camera.blink(strength); }
   music(change) { if (!this.#isQuiet) Object.assign(this.#band, change); }
@@ -102,9 +100,9 @@ export class Director {
       for (const ring of this.#round.freeRings) if (ring.kind === 'gold') this.sparks.add({ kind: 'star', x: ring.x + Math.random() - 0.5, y: ring.y + Math.random() * 0.6 - 0.3, size: 0.24, color: GOLD, life: 0.5, spin: 4 });
       if (this.#round.score.inFever) this.confetti(Math.random() * 9 - 4.5, 15, 3);
     }
-    for (const { x, lean, power, age, width, isBlast } of this.#round.water.puffs) {
-      if (age > (isBlast ? 0.3 : 0.12)) continue;
-      for (let i = 0; i < (isBlast ? 4 : 2); i++) this.sparks.bubble(x + lean + (Math.random() - 0.5) * 0.9 * width, 0.5 + Math.random() * 1.2, { vy: 14 * power, size: 0.05 + Math.random() * 0.13 });
+    for (const { x, lean, power, age, width } of this.#round.water.puffs) {
+      if (age > 0.16) continue;
+      for (let i = 0; i < 2; i++) this.sparks.bubble(x + lean + (Math.random() - 0.5) * 0.9 * width, 0.5 + Math.random() * 1.2, { vy: 14 * power, size: 0.05 + Math.random() * 0.13 });
       this.sparks.add({ kind: 'foam', x: x + (Math.random() - 0.5) * 0.6, y: 0.8, vx: lean * 20, vy: 17 * power, size: 0.5, grow: 2.4, color: WHITE, alpha: 0.4 * power, life: 0.42, drag: 2 });
     }
   }
@@ -114,53 +112,8 @@ const EVENTS = {
   pump(d, { side, power }) {
     d.sound('squeak', { power });
     d.buzz(12);
-    d.jolt(0.16 * power);
-    d.kick(-SIDES[side] * 0.25, 0.5 * power);
+    d.jolt(0.06 * power);
     d.sparks.burst({ x: SIDES[side] * TANK.nozzleX, y: 0.5, count: 6, color: WHITE, kind: 'foam', speed: 5, size: 0.4, life: 0.35, spread: 1.6 });
-  },
-  charging(d) { d.sound('charge'); },
-  charged(d, { side }) { d.sound('charged'); d.buzz(18); d.sparks.wave({ x: SIDES[side] * TANK.nozzleX, y: 1, color: GOLD, size: 0.4, grow: 9, life: 0.35 }); },
-  blast(d, { side, charge }) {
-    const x = SIDES[side] * TANK.nozzleX;
-    d.sound('blast', { charge });
-    d.buzz([35, 20, 60]);
-    d.jolt(0.35 + 0.3 * charge);
-    d.kick(-SIDES[side] * 0.8, 1.2 + charge);
-    d.wave(x, 0.5, 0.7 + 0.7 * charge);
-    d.sparks.burst({ x, y: 0.8, count: 22, color: [WHITE, [0.5, 0.95, 1], GOLD], speed: 19, size: 0.2, life: 0.55, spread: 1.1 });
-    d.sparks.burst({ x: x * 0.5, y: 14.8, count: 9, color: WHITE, kind: 'foam', speed: 12, size: 0.5, life: 0.5, aim: -Math.PI / 2, spread: 2.8 });
-    if (charge === 1 && Math.random() < 0.35) d.note(pick(BLAST_WORDS), x * 0.7, 5, 'gold');
-  },
-
-  // the shooting gallery
-  shot(d, { thing, chain, points }) {
-    const color = pick(PARTY);
-    d.sound('shot', { chain });
-    d.buzz(8);
-    d.jolt(0.1);
-    d.sparks.burst({ x: thing.x, y: thing.y, count: 10, color: [color, WHITE], speed: 11, size: 0.2, life: 0.45 });
-    d.sparks.wave({ x: thing.x, y: thing.y, color, size: 0.3, grow: 11, life: 0.3, alpha: 0.9 });
-    d.note(chain > 2 ? `${chain}x! +${digits(points)}` : `+${digits(points)}`, thing.x, thing.y, chain > 4 ? 'pink' : 'blue');
-    if (chain === 5 || chain === 10) d.say(CHAIN_WORDS[chain], { kind: 'pink', seconds: 0.8, isAside: true, line: `${chain} hits in a row` });
-  },
-  crack(d, { thing }) { d.sound('crackle'); d.jolt(0.2); d.splash(thing.x, thing.y, GOLD, 0.6); },
-  burst(d, { thing, points }) {
-    d.sound('boom');
-    d.stop(0.05);
-    d.buzz([50, 20, 50]);
-    d.jolt(0.65);
-    d.wave(thing.x, thing.y, 1.4);
-    d.splash(thing.x, thing.y, [1, 0.5, 0.1], 3);
-    d.sparks.burst({ x: thing.x, y: thing.y, count: 26, color: [[1, 0.85, 0.3], [1, 0.4, 0.1]], kind: 'star', speed: 17, size: 0.4, life: 0.8 });
-    d.note(`BOOM! +${digits(points)}`, thing.x, thing.y + 0.8, 'red');
-  },
-  treasure(d, { thing, points }) {
-    d.sound('treasure');
-    d.jolt(0.4);
-    d.wave(thing.x, thing.y, 1);
-    d.sparks.burst({ x: thing.x, y: thing.y, count: 40, color: [GOLD, [1, 0.95, 0.6]], kind: 'star', speed: 14, size: 0.34, life: 1.1, fall: 9 });
-    d.confetti(thing.x, thing.y, 30);
-    d.note(`Treasure! +${digits(points)}`, thing.x, thing.y + 0.8, 'gold');
   },
   nudge(d, { side }) { d.sound('nudge'); d.jolt(0.55); d.buzz(35); d.note('Slap!', side * 3, 8, 'blue'); },
   'ring-in': (d) => d.sound('ringIn'),
@@ -205,7 +158,7 @@ const EVENTS = {
   honk(d, { thing }) { d.sound('honk'); d.jolt(0.12); d.splash(thing.x, thing.y, GOLD, 0.7); d.note(pick(['HONK!', 'Rude!', 'Quack!', 'Mum!', 'Ow!']), thing.x, thing.y + 0.5, 'gold'); },
   pop(d, { ring }) { d.sound('pop'); d.jolt(0.3); d.buzz(45); d.splash(ring.x, ring.y, ringColor(ring.color), 1.2); d.note('-3 s', ring.x, ring.y, 'red'); },
   mine(d, { thing }) { d.splash(thing.x, thing.y, [0.75, 0.35, 1], 1.4); d.wave(thing.x, thing.y, 0.7); },
-  'mine-burst'(d, { thing, points }) { d.sound('shot', { chain: 1 }); d.sound('crackle'); d.splash(thing.x, thing.y, [0.75, 0.35, 1], 1.3); if (points) d.note(`Got him! +${digits(points)}`, thing.x, thing.y + 0.4, 'pink'); },
+  'mine-burst'(d, { thing }) { d.sound('pop'); d.splash(thing.x, thing.y, [0.75, 0.35, 1], 1); },
   trapped: (d) => d.sound('twins'),
   fish(d, { thing, points }) { d.sound('fish'); d.splash(thing.x, thing.y, [0.4, 0.95, 1], 0.7); d.note(`+${digits(points)}`, thing.x, thing.y, 'blue'); },
 

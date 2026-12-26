@@ -73,10 +73,7 @@ export class Game {
     }
   }
 
-  release(name) {
-    if (this.#mode === 'play' || this.#mode === 'pause') this.#show.release(name);
-    if (name !== 'power') this.#band.effect('release');
-  }
+  release(name) { if (name !== 'power') this.#band.effect('release'); }
   slap(side) { if (this.#mode === 'play') this.#show.slap(side); }
 
   pause() {
@@ -123,7 +120,7 @@ export class Game {
     this.#pageAge = this.#pages.current ? this.#pageAge + seconds : 0;
     this.#motion.frame(seconds);
     this.#band.tick();
-    this.#screen.toy.step(seconds, this.#input.down, this.#show.round);
+    this.#screen.toy.step(seconds, this.#input.down, this.#show.round.water.bellows);
     if (this.#mode !== 'pause') {
       this.#screen.tank.step(seconds, this.#show.round);
       if (this.#film) this.#playFilm(seconds); else this.#playOn(seconds);

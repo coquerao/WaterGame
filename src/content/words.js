@@ -30,20 +30,14 @@ export const BOSS_WORDS = {
 
 export const COMBO_WORDS = ['', '', 'Double!', 'Triple!', 'Splashing!', 'Soaking!', 'Tidal!', 'Unsinkable!', 'Oceanic!', 'RINGMASTER!'];
 
-/** What a full blast sounds like. */
-export const BLAST_WORDS = ['KABLOOSH!', 'FWOOOSH!', 'SPLASHHH!', 'Kaboom-ish!'];
-
-export const CHAIN_WORDS = { 5: 'Sharpshooter!', 10: 'UNSTOPPABLE!' };
-
 export const KNOCKS = ['Knock knock!', 'Occupied!', 'Back in a sec!', 'Shut!'];
 /** Lost the same tank before? Somebody helps, and says so. */
 export const HELP_LINES = ['Bill bribed the clock: +{n} s', 'Mildred found {n} s behind the sofa', 'The clock felt sorry: +{n} s'];
 export const NEAR_MISS = ['So close!', 'Ooooh!', 'Nearly!', 'The rim!', 'Argh!'];
 
 export const COACH = {
-  pump: 'Tap a button. FIRE!',
+  pump: 'Tap a button. Squeak!',
   other: 'Now the other one!',
-  hold: 'Hold it... and let go!',
   hook: 'Now land a ring on a peg!',
   power: 'You got a power! Hit the middle button',
 };
